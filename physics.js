@@ -1,3 +1,4 @@
+import { advanceRamp } from "./hazards.js";
 // SI units. Aircraft origin at L1, +x aft, +z toward terminal.
 import { fleet, halfBreadth } from "./fleet.js";
 export const aircraft = fleet.map((f) => [
@@ -103,7 +104,7 @@ export function metrics(s) {
 }
 // Actions are separate from motion so no key repeat can skip a stage.
 export function advance(s) {
-  if (s.failed || s.stop) return;
+  if (s.failed || s.stop || s.hazard?.phase === "removing") return;
   switch (s.phase) {
     case "clearance":
       s.wait = s.m < 2 ? 1.2 : 0;
@@ -140,6 +141,18 @@ export function advance(s) {
   }
 }
 export function step(s, k, dt) {
+  if (s.hazard?.phase === "removing") {
+    advanceRamp(s, dt);
+    return;
+  }
+  if (s.hazard?.mustRelease) {
+    if ([..."wsadrfqe"].some((key) => k[key])) return;
+    s.hazard.mustRelease = false;
+  }
+  move(s, k, dt);
+  advanceRamp(s, dt);
+}
+function move(s, k, dt) {
   if (s.stop || s.failed || s.phase === "clearance" || s.phase === "parked")
     return;
   if (s.wait > 0) {
@@ -166,11 +179,12 @@ export function step(s, k, dt) {
     return;
   }
   const [, lag, speed, rise, steering, rotation, play] = models[s.m];
-  const axis = (p, n) => +!!k[p] - !!k[n];
+  const axis = (p, n) => Number(k[p] || 0) - Number(k[n] || 0);
   const fine = k.shift ? 0.23 : 1;
   function motor(key, input, rate, t = lag) {
-    if (input && s.last[key] && input !== s.last[key]) s.delay[key] = play;
-    if (input) s.last[key] = input;
+    if (input && s.last[key] && Math.sign(input) !== s.last[key])
+      s.delay[key] = play;
+    if (input) s.last[key] = Math.sign(input);
     if (s.delay[key] > 0) {
       s.delay[key] -= dt;
       input = 0;

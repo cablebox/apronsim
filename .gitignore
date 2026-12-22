@@ -6,3 +6,4 @@ shared/
 view.jpg
 
 var/cache/fontconfig/
+sites/

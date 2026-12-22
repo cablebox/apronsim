@@ -17,7 +17,13 @@
       >
       <div id="fleet"></div>
       <div class="tools">
-        <button id="specs" title="Aircraft data and sill height" data-i="Ruler">
+        <button id="drills" title="Practice scenarios" data-i="Shuffle">
+          <span>Drills</span></button
+        ><button
+          id="specs"
+          title="Aircraft data and sill height"
+          data-i="Ruler"
+        >
           <span>Aircraft data</span>
         </button>
         <button id="sound" title="Toggle audio"></button
@@ -31,9 +37,10 @@
         <b>B12</b><span id="state"></span><time>00:00</time>
       </div>
       <nav class="panel">
-        <button data-i="Orbit">Exterior</button
-        ><button data-i="PanelTop">Cab</button
-        ><button data-i="Map">Overhead</button>
+        <button title="Operator view" data-i="PanelTop">Operator</button
+        ><button title="Look down at the bumper" data-i="ScanLine">
+          Bumper</button
+        ><button title="Wheel camera" data-i="Video">Wheel cam</button>
       </nav>
       <section class="panel">
         <div class="heading"><i data-i="ScanLine"></i>Docking guidance</div>
@@ -44,6 +51,9 @@
         ><button id="dock" data-i="Link2">Dock</button>
       </div>
       <div id="notice"></div>
+      <div id="monitor" hidden>
+        <b>LIVE · WHEEL CAM</b><button id="radio">Call ramp</button>
+      </div>
     </main>
     <footer></footer>
     <dialog>

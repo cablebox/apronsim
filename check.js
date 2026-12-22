@@ -21,7 +21,7 @@ try {
     errors.push(e.message);
     console.error(e.message);
   });
-  await p.goto("http://localhost:3000");
+  await p.goto(process.env.CHECK_URL || "http://localhost:3000");
   await p.locator("#loading").waitFor({ state: "detached", timeout: 60000 });
   console.log(b.version());
   await p.waitForTimeout(4000);

@@ -1,15 +1,18 @@
+import { drills, setDrill, requestRamp, stopped } from "./hazards.js";
+import { operatorPanel } from "./controls.js";
 import { showPlanning } from "./planning.js";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
+import "./console.css";
 import {
   createIcons,
   Plane,
   Ruler,
   ChevronDown,
-  Orbit,
-  Map,
+  Video,
+  Shuffle,
   PanelTop,
   Volume2,
   VolumeX,
@@ -31,8 +34,9 @@ const $ = (q) => document.querySelector(q),
     Plane,
     Ruler,
     ChevronDown,
-    Orbit,
-    Map,
+    Video,
+    Shuffle,
+
     PanelTop,
     Volume2,
     VolumeX,
@@ -54,6 +58,11 @@ let s = start(),
   gain,
   tone,
   backend = "Initializing";
+let selectedDrill = "random",
+  activeView = 0,
+  radioMessage = "",
+  radioUntil = 0;
+setDrill(s, selectedDrill);
 const dialog = $("dialog");
 function icon(i) {
   return '<i data-lucide="' + i + '"></i>';
@@ -89,10 +98,42 @@ $("#fleet").innerHTML = [
   )
   .join("");
 let selects = document.querySelectorAll("select");
+$("#drills").onclick = () => {
+  clearInputs();
+  $("article").innerHTML =
+    '<small>Bridge operations</small><h2>Practice scenarios</h2><p>Select a drill to start a new run. Random mixes clear stands with obstructions and a cart entering during travel.</p><div class="choices">' +
+    Object.entries(drills)
+      .map(
+        ([id, name]) =>
+          '<button aria-pressed="' +
+          (selectedDrill === id) +
+          '" data-drill="' +
+          id +
+          '">' +
+          name +
+          "</button>",
+      )
+      .join("") +
+    "</div><p>Check <b>Wheel cam</b> before moving. If the path is blocked, stop all motion and use <b>Call ramp</b>. Wait for the ground crew to clear the equipment. Check the path again before you resume.</p>";
+  $("article")
+    .querySelectorAll("[data-drill]")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          selectedDrill = b.dataset.drill;
+          dialog.close();
+          reset();
+        }),
+    );
+  dialog.showModal();
+};
 function reset() {
   const id = +selects[0].value;
   s = start(id, +selects[1].value, s.a === id ? s.preset : undefined);
-  keys = {};
+  clearInputs();
+  setDrill(s, selectedDrill);
+  radioUntil = 0;
+  panel.reset();
   setView(0);
 }
 selects.forEach(
@@ -112,33 +153,30 @@ $("#meters").innerHTML = ["Bumper gap", "Lateral", "Height", "Cab angle"]
   )
   .join("");
 let views = [...document.querySelectorAll("nav button")];
+$("#radio").onclick = () => {
+  if (requestRamp(s)) {
+    clearInputs();
+    radioUntil = 0;
+  } else {
+    radioMessage = stopped(s)
+      ? "Ramp reports path clear"
+      : "Stop all motion before calling ramp";
+    radioUntil = performance.now() + 2400;
+  }
+};
 function setView(i) {
+  activeView = i;
+  $("#monitor").hidden = i !== 2;
   views.forEach((b, j) => b.classList.toggle("selected", i === j));
   camera(i);
 }
 views.forEach((b, i) => (b.onclick = () => setView(i)));
 setView(0);
-$("footer").innerHTML =
-  [
-    ["Travel", "ws", "Forward / Reverse"],
-    ["Steer", "ad", "Left / Right"],
-    ["Lift", "rf", "Raise / Lower"],
-    ["Cab rotate", "qe", "Left / Right"],
-    ["Creep", "shift", "Hold for precision"],
-  ]
-    .map(
-      ([label, k, t]) =>
-        '<div title="' +
-        t +
-        '"><div class="keys">' +
-        (k === "shift" ? [k] : [...k])
-          .map((l) => '<button data-key="' + l + '">' + l + "</button>")
-          .join("") +
-        "</div><span>" +
-        label +
-        "</span></div>",
-    )
-    .join("") + '<button id="stop" data-i="OctagonAlert">E-stop</button>';
+const panel = operatorPanel($("footer"));
+function clearInputs() {
+  keys = {};
+  panel.release();
+}
 document
   .querySelectorAll("[data-i]")
   .forEach((e) => (e.innerHTML = icon(e.dataset.i) + e.innerHTML));
@@ -148,7 +186,7 @@ function stop() {
   if (s.failed || s.done) return;
   s.stop = !s.stop;
   s.v = s.lift = s.turn = s.spin = 0;
-  keys = {};
+  clearInputs();
   $("#stop").lastChild.textContent = s.stop ? "Resume" : "E-stop";
 }
 $("#stop").onclick = stop;
@@ -163,18 +201,27 @@ function dock() {
       (initial ? "Before moving" : "Before withdrawing") +
       "</h2><p>" +
       (initial
-        ? "The aircraft is chocked, engines shut down and beacons off. The crew and receiving team have given the all-clear. Verify the bridge path is clear."
+        ? "The aircraft is chocked, engines shut down and beacons off. The aircrew has given the all-clear. Check Wheel cam for equipment below the cab. If blocked, stop and call ramp before driving."
         : "Passenger transfer has ended. Confirm the safety shoe is stowed, aircraft door is closed, roller shutter is clear and the withdrawal path is clear.") +
       '</p><button id="confirm">' +
       (initial ? "Confirm all-clear" : "Confirm and retract") +
       "</button>";
-    keys = {};
+    clearInputs();
     dialog.showModal();
     let confirm = $("#confirm");
     confirm.onclick = () => {
       dialog.close();
       advance(s);
     };
+    if (initial && activeView !== 2) {
+      let inspect = document.createElement("button");
+      inspect.textContent = "Inspect wheel camera";
+      inspect.onclick = () => {
+        dialog.close();
+        setView(2);
+      };
+      $("article").append(inspect);
+    }
     confirm.focus();
   } else advance(s);
 }
@@ -183,23 +230,26 @@ function guide() {
   $("article").innerHTML =
     `<small>APRON OPERATIONS &nbsp; / &nbsp; B12</small><h2>Operator guide</h2>
  <p>Bring the bumper to the forward left passenger door (L1). The four gauges show errors from the target. Green means within tolerance.</p>
- <p><b>1 &nbsp; Line up.</b> Select Pre-check and confirm the all-clear. Hold A or D to turn the wheels, then W or S to drive. Steering stays where you leave it. Positive lateral error means the cab is too far right. Start near +19° (+4° on Nose Loader). Adjust as the tunnel swings. Use 1 / 2 / 3 to change views, drag to look around and scroll to zoom.</p>
+ <p><b>1 &nbsp; Line up.</b> Select Pre-check and confirm the all-clear. Hold the labelled controls or drag the joystick. Up drives forward, down reverses and sideways input turns the wheels. A/D steer and W/S drive on a keyboard. Steering stays where you leave it. Positive lateral error means the cab is too far right. Start near +19° (+4° on Nose Loader). Adjust as the tunnel swings. Use 1 / 2 / 3 for the operator view, bumper and live wheel feed. Check the wheel path before starting. Stop and use Call ramp in Wheel cam if equipment blocks the path. Drills selects a scenario. Drag to look around and scroll to zoom.</p>
  <p><b>2 &nbsp; Level and square.</b> R raises, F lowers. Aim for a floor 10 cm below the sill (height error ±5.5 cm). Use Q / E to rotate left / right. Keep angle under 3° and lateral error under 16 cm. Set height and angle before crossing the 1 m guard. These tolerances are simulator settings.</p>
- <p><b>3 &nbsp; Approach slowly.</b> Hold Shift for creep. Release early to coast. Make light bumper contact at less than 0.105 m/s. Hard or off-center contact ends the run. Space toggles the emergency stop.</p>
+ <p><b>3 &nbsp; Approach slowly.</b> Tap Creep to toggle precision speed or hold Shift. Release early to coast. Make light bumper contact at less than 0.105 m/s. Hard or off-center contact ends the run. Space toggles the emergency stop.</p>
  <p><b>4 &nbsp; Secure.</b> Use the yellow action button or Enter for each stage. Engage auto-level, deploy the canopy and inspect the seal. After service, retract and reverse 2–3 m to stand clear.</p>
  <h3>Bridge profiles</h3><p>The corrugated Jetway A2 and glass AT2 use published travel, lift and rotation rates. The AT2 has a faster travel drive and less left cab rotation. Legacy Hydraulic coasts heavily and hesitates after reversing. Nose Loader limits steering to ±9° and lateral travel to 75 cm. Changing equipment starts a new run.</p>
  <p>References include <a href="https://oshkoshaerotech.com/products-and-services/gate-equipment/jetway-passenger-boarding-bridges" target="_blank">Oshkosh AeroTech</a> and <a href="https://www.melbourneairport.com.au/corporate/aerobridge-licence-abda" target="_blank">Melbourne Airport</a>. Handling delays are estimates. This is not an operator qualification tool.</p>
  <small>${backend} · Illustrative simulation only</small>`;
-  keys = {};
+  clearInputs();
   if (gain) gain.gain.value = 0;
   dialog.showModal();
 }
 $("#help").onclick = guide;
 $("#specs").onclick = () => {
-  keys = {};
+  clearInputs();
   if (gain) gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
   showPlanning(dialog, s, (preset) => {
     s = start(s.a, s.m, preset);
+    setDrill(s, selectedDrill);
+    radioUntil = 0;
+    panel.reset();
     setView(0);
   });
 };
@@ -223,15 +273,6 @@ $("#sound").onclick = () => {
   $("#sound").innerHTML = icon(muted ? "VolumeX" : "Volume2");
   refresh();
 };
-const buttons = [...document.querySelectorAll("[data-key]")];
-for (let b of buttons) {
-  b.onpointerdown = (e) => {
-    e.preventDefault();
-    b.setPointerCapture(e.pointerId);
-    keys[b.dataset.key] = true;
-  };
-  b.onlostpointercapture = () => (keys[b.dataset.key] = false);
-}
 window.onkeydown = (e) => {
   if (dialog.open || e.target.tagName === "SELECT") return;
   let key = e.key.toLowerCase();
@@ -244,13 +285,16 @@ window.onkeydown = (e) => {
   if (key === "?") guide();
 };
 window.onkeyup = (e) => (keys[e.key.toLowerCase()] = false);
-window.onblur = () => (keys = {});
+window.onblur = clearInputs;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearInputs();
+});
 document.addEventListener("click", (e) => e.target.closest("button")?.blur());
 let out = document.querySelectorAll("output");
-function commands() {
-  return ["w", "a", "s", "d", "q", "e", "r", "f"].some((key) => keys[key]);
+function commands(input) {
+  return ["w", "a", "s", "d", "q", "e", "r", "f"].some((key) => input[key]);
 }
-function update() {
+function update(input) {
   let b = metrics(s);
   [b.edge, b.offset, b.level, s.yaw].forEach((v, i) => {
     let ok = Math.abs(v) < [0.0001, 0.16, 0.055, 3][i],
@@ -289,7 +333,9 @@ function update() {
               ? "Aligned"
               : Math.abs(s.v) > 0.005
                 ? "Moving"
-                : "Ready";
+                : s.phase === "clearance"
+                  ? "Pre-check"
+                  : "Ready";
   $("#state").classList.toggle("red", !!(s.stop || s.failed));
   $("time").textContent = [s.time / 60, s.time % 60]
     .map((n) => String(Math.floor(n)).padStart(2, "0"))
@@ -307,9 +353,9 @@ function update() {
   $("#notice").textContent = s.failed
     ? s.failed + " · Reset to retry"
     : s.stop
-      ? "Emergency stop · Space to resume"
+      ? "Emergency stop · Press Resume"
       : {
-          clearance: commands() ? "Confirm pre-check before moving" : "",
+          clearance: commands(input) ? "Confirm pre-check before moving" : "",
           drive:
             s.wait > 0
               ? "Wait to drive"
@@ -319,7 +365,7 @@ function update() {
                   (b.edge < 1.2 && !b.aligned
                     ? "Check height, angle and lateral offset"
                     : b.edge < 1
-                      ? "Hold Shift to creep into light contact"
+                      ? "Use Creep for light contact"
                       : ""),
           level: "Auto-level engaged · Deploy canopy",
           deploy: "Deploying canopy…",
@@ -330,9 +376,35 @@ function update() {
           withdraw: "Reverse 2–3 m and stop",
           parked: "Bridge clear · Cycle complete",
         }[s.phase];
+  const incident = s.hazard;
+  const clearing = incident?.phase === "removing";
+  if (incident?.phase === "clear" && incident.mustRelease && commands(input))
+    $("#notice").textContent = "Release all motion controls before resuming";
+  $("#radio").disabled = !!(clearing || s.failed || s.locked);
+  if (clearing) $("#dock").disabled = true;
+  if (!s.failed) {
+    const monitored = activeView === 2;
+    if (clearing)
+      $("#notice").textContent = "Ramp crew clearing path · Hold position";
+    else if (monitored && performance.now() < radioUntil)
+      $("#notice").textContent = radioMessage;
+    else if (incident?.late && ["arriving", "parked"].includes(incident.phase))
+      $("#notice").textContent = "Ramp alert · Stop and check Wheel cam";
+    else if (monitored && incident?.phase === "parked")
+      $("#notice").textContent = stopped(s)
+        ? "Obstruction · Call ramp"
+        : "Obstruction · Stop now";
+    else if (
+      monitored &&
+      incident?.phase === "clear" &&
+      !incident.mustRelease &&
+      !s.stop
+    )
+      $("#notice").textContent = "Ramp clear · Verify before moving";
+  }
   $("#live").textContent = Math.abs(s.v).toFixed(2) + " m/s";
   $("#wheel").textContent = (s.steer > 0 ? "+" : "") + s.steer.toFixed(1) + "°";
-  for (let b of buttons) b.classList.toggle("down", !!keys[b.dataset.key]);
+  panel.display(input, s);
   if (audio) {
     let power = !!(s.wait > 0 || s.v || s.spin || s.turn || s.lift);
     gain.gain.setTargetAtTime(
@@ -361,12 +433,13 @@ function tick(t) {
   let dt = Math.min(0.25, (t - last) / 1000);
   last = t;
   if (!dialog.open) {
+    const input = panel.read(keys);
     while (dt > 0) {
-      step(s, keys, Math.min(dt, 0.01));
+      step(s, input, Math.min(dt, 0.01));
       dt -= 0.01;
     }
     if (t >= nextUpdate) {
-      update();
+      update(input);
       nextUpdate = t + 45;
     }
     draw(s);

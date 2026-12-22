@@ -1,14 +1,26 @@
 # ApronSim
 
-Practice manual docking at gate B12 in Google Chrome. Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost URL with graphics acceleration enabled. WebGPU requires localhost or HTTPS. The operator guide (?) shows the active backend. Three.js uses WebGL 2 when Chrome cannot supply a WebGPU adapter. On software WebGPU, a second canvas presents completed frames to work around missing compositor output. Software rendering may be slow. Build static files with `npm run build`.
+[Open ApronSim](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site) in Google Chrome while signed into the owner's ChatGPT account. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
+
+## Local development
+
+Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost URL with graphics acceleration enabled. WebGPU requires a secure context. Use localhost or HTTPS for hosted builds. The operator guide (?) shows the active backend. Three.js uses WebGL 2 when Chrome cannot supply a WebGPU adapter. On software WebGPU, a second canvas presents completed frames to work around missing compositor output. Software rendering may be slow. Build static files with `npm run build`. Then run `node offline.js` to embed scripts, fonts and styles in `scratch/ApronSim.html`.
 
 ## First run
 
-1. Choose the aircraft and bridge. Open **Aircraft data** to compare turning radii, choose a forward door height or open the manufacturer manual. See the [aircraft audit](AIRCRAFT.md) for the measured changes and limitations. Select **Pre-check**, review the simulated clearance and confirm. The two Jetway presets have a short startup warning.
-2. Hold W/S for travel, A/D for wheel steering, R/F for lift, Q/E for cab rotation. Hold Shift to creep. Space latches or releases the emergency stop. Use 1/2/3 for exterior, cab and overhead views. Drag and scroll on the scene to adjust them.
+1. Choose the aircraft and bridge. Open **Aircraft data** to compare turning radii, choose a forward door height or open the manufacturer manual. See the [aircraft audit](AIRCRAFT.md) for the measured changes and limitations. Check **Wheel cam** and clear obstructions as described below. Select **Pre-check**, review the simulated clearance and confirm. The two Jetway presets have a short startup warning.
+2. Hold the labelled buttons, or drag the stick up/down for travel and sideways to steer. It springs back on release while the wheels hold their steering angle. Tap Creep to toggle precision speed. On a keyboard, hold W/S for travel, A/D for wheel steering, R/F for lift, Q/E for cab rotation. Hold Shift to creep. Space latches or releases the emergency stop. Use 1/2/3 for Operator, Bumper and Wheel cam. Drag to look around the cab and scroll to zoom.
 3. Try about 19° of right steering (4° on Nose Loader) before driving. Watch the wheel angle change as the tunnel swings. Positive lateral error means the bumper is too far right. Use short inputs, especially on Legacy Hydraulic.
 4. Set height and angle by 1 m out. Height is relative to the target floor, 10 cm below the estimated L1 sill. Bring the closest bumper edge into light contact. Use the yellow button or Enter for each action. Engage auto-level, deploy the canopy and inspect the seal. The simulated aircraft moves up or down by 50 mm as the bridge follows.
 5. Select **Undock**, confirm the simulated door and shoe checks, wait for retraction, then reverse 2–3 m and stop. Select **Stand clear** to finish. Reset repeats the same pairing.
+
+## Ramp drills
+
+Use **Drills** (shuffle icon) for a clear stand, a parked tug in the blind spot, an unattended baggage cart, a stray cone or a moving cart entering the wheel path. Random is the default. Each reset draws again from two clear outcomes and one of each obstruction.
+
+Check the **Wheel cam** before moving. If the path is blocked, stop all motion and use **Call ramp** in that view. Wait for the crew to clear the equipment and verify the route again. Release the motion controls before resuming. In the incursion drill, respond to the ramp alert during the approach. The simulated wheel carriage has a rotating rectangular footprint. Contact with the active obstacle ends the run. Background vehicles and other decorative props are outside this collision model.
+
+See the [training guide](TRAINING.md) for public assessments, operator competencies, demonstrations and supervised training options. This is an illustrative simulation, never a substitute for airport-specific instruction.
 
 ## What matches the published material
 
@@ -34,4 +46,4 @@ The code uses the sheets’ metric figures where available and converts to secon
 
 Aircraft shapes are approximate. The L1 sill presets come from manufacturer data and selected midpoints. Contact samples the bumper across a curved fuselage. There is no full-airframe, person or equipment collision model. Steering rate, inertia, approach slowdown, seal and loading animation, the 10 cm floor target, 5.5 cm height tolerance, 16 cm lateral tolerance, 3° angle and 0.105 m/s contact threshold are simulator assumptions. Wind, actual control panels, sensor failures, full interlocks and local procedures are outside this exercise. Do not use this game for operator qualification or real equipment operation.
 
-Run `npm test` for 52 docking, service and withdrawal scenarios plus five safety and limit checks and four model geometry checks. For automated rendering checks, start the dev server on port 3000 and run `CHROME=/path/to/chrome node check.js` on Linux. The browser flags are specific to the headless software graphics test.
+Run `npm test` for 52 docking, service and withdrawal scenarios plus five safety and limit checks and four model geometry checks. Additional tests exercise the four obstruction types, ramp clearance, analog steering and four recorded control sequences. Run `CHROME=/path/to/chrome node mobile.test.js` after the offline build for a touch emulation test. For automated rendering checks, start the dev server on port 3000 and run `CHROME=/path/to/chrome node check.js` on Linux. The browser flags are specific to the headless software graphics test.

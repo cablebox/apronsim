@@ -199,3 +199,49 @@ published.forEach(
     });
   },
 );
+
+import { setDrill, requestRamp } from "./hazards.js";
+import { replay } from "./replay.js";
+for (const kind of ["tug", "cart", "cone", "crossing"]) {
+  test("Unattended drive reaches " + kind, () => {
+    let s = start();
+    setDrill(s, kind);
+    advance(s);
+    run(s, { w: true }, 23);
+    assert.match(s.failed, /Wheel carriage/);
+    assert.equal(s.v, 0);
+  });
+  test("Call ramp while stopped clears " + kind, () => {
+    let s = start();
+    setDrill(s, kind);
+    advance(s);
+    run(s, { w: true }, 4);
+    assert.equal(requestRamp(s), false);
+    run(s, {}, 3);
+    assert.ok(requestRamp(s));
+    const z = s.z;
+    run(s, { w: true }, 3);
+    assert.equal(s.z, z);
+    run(s, {}, 4);
+    assert.equal(s.hazard.phase, "clear");
+    run(s, { w: true }, 12);
+    assert.ok(s.z < z);
+    assert.equal(s.failed, "");
+  });
+}
+test("Joystick deflection scales rate and does not retrigger backlash", () => {
+  const s = start(0, 2);
+  advance(s);
+  run(s, { d: 0.3 }, 1);
+  run(s, { d: 0.4 }, 1);
+  assert.ok(s.steer > 9 && s.steer < 15);
+  assert.ok(!s.delay.turn);
+});
+for (let i = 0; i < 4; i++)
+  test("Filmed operator run " + i, () => {
+    const last = replay(i, [0, 2, 2, 1][i], i < 2 ? "success" : "failure").at(
+      -1,
+    ).s;
+    if (i < 2) assert.ok(last.done);
+    else assert.equal(last.failed, "Unsafe contact");
+  });

@@ -1,3 +1,5 @@
+import { hazardModel } from "./hazard-models.js";
+let obstacle;
 import * as T from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { aircraft, rad, canopyReach } from "./physics.js";
@@ -543,6 +545,8 @@ function build(s) {
       g.traverse((o) => {
         if (o.isMesh && ![cube, ball, rod].includes(o.geometry))
           o.geometry.dispose();
+        if (o === obstacle && o.isMesh) o.material.dispose();
+        if (o.parent === obstacle && o.isMesh) o.material.dispose();
         if (o === canopy) {
           o.material.dispose();
           materials.delete(o.material);
@@ -556,6 +560,9 @@ function build(s) {
     }
   plane = airplane(s.a);
   bridge = group();
+  obstacle = s.hazard ? hazardModel(s.hazard.kind) : null;
+  if (obstacle) bridge.add(obstacle);
+
   let glazed = s.m === 1;
   tunnel = group(bridge);
   sleeve = group(tunnel);
@@ -731,7 +738,7 @@ export async function init(el) {
   c.onpointerdown = (e) => c.setPointerCapture(e.pointerId);
   c.onpointermove = (e) => {
     if (c.hasPointerCapture(e.pointerId)) {
-      orbit -= e.movementX * 0.005;
+      orbit = T.MathUtils.clamp(orbit - e.movementX * 0.005, -1.05, 1.45);
       pitch = T.MathUtils.clamp(pitch + e.movementY * 0.005, -0.33, 1);
     }
   };
@@ -759,6 +766,8 @@ export function draw(s) {
   beacon.material.emissive.setHex(blink ? 0xff9a0a : 0);
   let key = [
     blink,
+    s.hazard?.x,
+    s.hazard?.phase,
     s.heave,
     s.x,
     s.z,
@@ -775,6 +784,10 @@ export function draw(s) {
   ].join();
   if (key === stamp) return;
   stamp = key;
+  if (obstacle) {
+    obstacle.visible = s.hazard.phase !== "clear";
+    obstacle.position.set(s.hazard.x, 0, s.hazard.z);
+  }
   positionAircraft(plane, s);
   let ang = Math.atan2(s.px - s.x, s.pz - s.z),
     length = Math.hypot(s.x - s.px, s.z - s.pz);
@@ -789,26 +802,19 @@ export function draw(s) {
   hoist.position.set(s.x, 0.68, s.z);
   hoist.rotation.y = ang;
   hoist.scale.y = s.h - 0.82;
-  let big = s.a >= 2,
-    sc = big ? 1.36 : 1;
-  cam.fov = 43;
-  if (view === 0) {
-    let target = new V(-1.46, 3.38 * sc, 3.85 * sc);
-    let a = orbit + 0.64,
-      p = T.MathUtils.clamp(0.198 + pitch, 0.025, 1.47),
-      d = 15.8 * sc * zoom * Math.max(1, 1.56 / cam.aspect);
-    cam.position
-      .set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p))
-      .multiplyScalar(d)
-      .add(target);
-    cam.lookAt(target);
-  } else if (view === 1) {
-    cam.fov = 76 * Math.min(1.35, zoom);
-    cam.position.copy(cab.localToWorld(new V(-0.76, 1.57, -0.47)));
-    cam.rotation.set(-0.32 - pitch, -s.yaw * rad - 0.16 + orbit, 0, "YXZ");
-  } else {
-    cam.position.set(0, 17 * zoom * Math.max(1, 1 / cam.aspect), s.z * 0.59);
-    cam.rotation.set(-Math.PI / 2, orbit, 0, "YXZ");
+  // The wheel feed is a fixed under-cab safety camera.
+  cam.fov = Math.min(105, (cam.aspect < 1 ? 89 : 76) * zoom);
+  cam.position.copy(cab.localToWorld(new V(-0.62, 1.57, -0.48)));
+  cam.rotation.set(
+    T.MathUtils.clamp(-(view === 1 ? 0.78 : 0.25) - pitch, -1.42, 0.69),
+    -s.yaw * rad - (view === 2 ? 0.84 : 0.18) + orbit,
+    0,
+    "YXZ",
+  );
+  if (view === 2) {
+    cam.position.set(s.x, s.h - 0.54, s.z - 0.46);
+    cam.rotation.set(-0.97, -s.yaw * rad, 0, "YXZ");
+    cam.fov = cam.aspect < 1 ? 111 : 86;
   }
   cam.updateProjectionMatrix();
   renderer.render(scene, cam);
