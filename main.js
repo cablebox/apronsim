@@ -1,3 +1,4 @@
+import { showPlanning } from "./planning.js";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
@@ -5,6 +6,7 @@ import "./style.css";
 import {
   createIcons,
   Plane,
+  Ruler,
   ChevronDown,
   Orbit,
   Map,
@@ -27,6 +29,7 @@ import { init, draw, camera } from "./scene";
 const $ = (q) => document.querySelector(q),
   icons = {
     Plane,
+    Ruler,
     ChevronDown,
     Orbit,
     Map,
@@ -87,7 +90,8 @@ $("#fleet").innerHTML = [
   .join("");
 let selects = document.querySelectorAll("select");
 function reset() {
-  s = start(+selects[0].value, +selects[1].value);
+  const id = +selects[0].value;
+  s = start(id, +selects[1].value, s.a === id ? s.preset : undefined);
   keys = {};
   setView(0);
 }
@@ -191,6 +195,14 @@ function guide() {
   dialog.showModal();
 }
 $("#help").onclick = guide;
+$("#specs").onclick = () => {
+  keys = {};
+  if (gain) gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
+  showPlanning(dialog, s, (preset) => {
+    s = start(s.a, s.m, preset);
+    setView(0);
+  });
+};
 $("#close").onclick = () => dialog.close();
 $("#full").onclick = () =>
   document.fullscreenElement

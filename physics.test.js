@@ -1,3 +1,4 @@
+import { fleet } from "./fleet.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -13,53 +14,65 @@ function run(s, k, t) {
   for (let i = 0; i < Math.round(t * 100); i++) step(s, k, 0.01);
 }
 for (let a in aircraft)
-  for (let m in models)
-    test(aircraft[a][0] + " / " + models[m][0], () => {
-      let s = start(+a, +m),
-        [, lag, speed, lift, steer, spin] = models[m];
-      advance(s);
-      run(s, {}, 1.3);
-      function pulse(key, seconds) {
-        run(s, { [key]: true }, seconds);
-        run(s, {}, lag * 9);
-      }
-      let heading = Math.atan2(-s.x, 4.87) / rad;
-      pulse("d", heading / steer);
-      let level = metrics(s).level;
-      pulse(level > 0 ? "f" : "r", Math.abs(level) / lift);
-      // Advance in small pulses and compensate for the tunnel swing
-      for (let i = 0; i < 70 && !metrics(s).ready; i++) {
-        let b = metrics(s);
-        if (Math.abs(s.yaw) > 1)
-          pulse(s.yaw > 0 ? "q" : "e", Math.abs(s.yaw) / spin);
-        let error = heading - s.steer;
-        if (Math.abs(error) > 0.35)
-          pulse(error > 0 ? "d" : "a", Math.abs(error) / steer);
-        if (b.edge < 0.22) {
-          run(s, { w: true, shift: true }, 15);
-          run(s, {}, 2);
-          break;
-        }
-        pulse("w", Math.min(0.4, Math.max(0.01, b.gap - 0.1)) / speed);
-      }
-      assert.ok(metrics(s).ready, JSON.stringify(metrics(s)));
-      advance(s);
-      advance(s);
-      run(s, {}, 3.2);
-      advance(s);
-      assert.ok(s.done);
-      run(s, {}, 12);
-      assert.equal(s.heave, -0.05);
-      assert.ok(Math.abs(metrics(s).level) < 0.055);
-      advance(s);
-      run(s, {}, 3.2);
-      assert.equal(s.phase, "withdraw");
-      for (let i = 0; i < 5000 && metrics(s).edge < 2.2; i++)
-        step(s, { s: true }, 0.01);
-      run(s, {}, 5);
-      advance(s);
-      assert.equal(s.phase, "parked");
-    });
+  for (const preset of fleet[a].sills.keys())
+    for (let m in models)
+      test(
+        aircraft[a][0] +
+          " at " +
+          fleet[a].sills[preset] +
+          " m / " +
+          models[m][0],
+        () => {
+          let s = start(+a, +m, preset),
+            [, lag, speed, lift, steer, spin] = models[m];
+          advance(s);
+          run(s, {}, 1.3);
+          function pulse(key, seconds) {
+            run(s, { [key]: true }, seconds);
+            run(s, {}, lag * 9);
+          }
+          let heading = Math.atan2(-s.x, 4.87) / rad;
+          pulse("d", heading / steer);
+          let level = metrics(s).level;
+          pulse(level > 0 ? "f" : "r", Math.abs(level) / lift);
+          // Advance in small pulses and compensate for the tunnel swing
+          for (let i = 0; i < 70 && !metrics(s).ready; i++) {
+            let b = metrics(s);
+            if (Math.abs(s.yaw) > 1)
+              pulse(s.yaw > 0 ? "q" : "e", Math.abs(s.yaw) / spin);
+            let error = heading - s.steer;
+            if (Math.abs(error) > 0.35)
+              pulse(error > 0 ? "d" : "a", Math.abs(error) / steer);
+            if (b.edge < 0.22) {
+              run(s, { w: true, shift: true }, 15);
+              run(s, {}, 2);
+              break;
+            }
+            pulse("w", Math.min(0.4, Math.max(0.01, b.gap - 0.1)) / speed);
+          }
+          assert.ok(metrics(s).ready, JSON.stringify(metrics(s)));
+          advance(s);
+          advance(s);
+          run(s, {}, 3.2);
+          advance(s);
+          assert.ok(s.done);
+          run(s, {}, 12);
+          assert.equal(Math.abs(s.heave), 0.05);
+          assert.ok(
+            s.sill + s.heave >= fleet[a].sills[0] - 1e-8 &&
+              s.sill + s.heave <= fleet[a].sills.at(-1) + 1e-8,
+          );
+          assert.ok(Math.abs(metrics(s).level) < 0.055);
+          advance(s);
+          run(s, {}, 3.2);
+          assert.equal(s.phase, "withdraw");
+          for (let i = 0; i < 5000 && metrics(s).edge < 2.2; i++)
+            step(s, { s: true }, 0.01);
+          run(s, {}, 5);
+          advance(s);
+          assert.equal(s.phase, "parked");
+        },
+      );
 test("misaligned contact", () => {
   let s = start();
   advance(s);
@@ -90,9 +103,10 @@ test("centred fast strike still fails", () => {
   s.wait = 0;
   s.x = 0;
   s.yaw = 0;
-  s.z = 1.85 + aircraft[0][3] / 2 + 0.001;
+
   s.v = 0.27;
   s.h = aircraft[0][4] - 0.1;
+  s.z -= metrics(s).edge - 0.001;
   step(s, { w: true }, 0.01);
   assert.ok(s.failed);
 });
@@ -104,3 +118,84 @@ test("glass cab stops at published left rotation limit", () => {
     Math.abs(s.yaw - Math.atan2(s.x - s.px, s.pz - s.z) / rad + 32.5) < 1e-6,
   );
 });
+
+// Measure actual merged geometry, independently of the configuration values.
+// The only excluded geometry is the decorative canvas-textured nameplate.
+import { airplane, positionAircraft } from "./scene.js";
+import { Box3, Vector3 } from "three/webgpu";
+import { canopyReach } from "./physics.js";
+import { halfBreadth } from "./fleet.js";
+const published = [
+  // length, span, nose to L1, tail height, default sill, outline width & height, NLG, wheelbase, track
+  [39.47, 35.92, 5.03, 12.3, 2.92, 0.8636, 1.8288, 4.09, 15.6, 5.72],
+  [31.68, 26, 5.085, 9.86, 2.59, 0.75, 1.82, 4.13, 11.4, 5.2],
+  [62.81, 60.12, 6.3, 17.02, 4.52, 1.283, 2.1, 5.41, 25.83, 9.8],
+  [66.8, 64.75, 6.82, 17.26, 5.04, 1.26, 2.16, 4.63, 28.665, 10.6],
+];
+function near(actual, expected, tolerance = 0.0001) {
+  assert.ok(
+    Math.abs(actual - expected) < tolerance,
+    actual + " vs " + expected,
+  );
+}
+function bounds(group, paint, include) {
+  let box = new Box3();
+  group.traverse((o) => {
+    if (o.material?.color.getHex() !== paint) return;
+    let attr = o.geometry.attributes.position;
+    for (let i = 0; i < attr.count; i++) {
+      let p = new Vector3()
+        .fromBufferAttribute(attr, i)
+        .applyMatrix4(o.matrixWorld);
+      if (include(p)) box.expandByPoint(p);
+    }
+  });
+  assert.ok(!box.isEmpty());
+  return box;
+}
+published.forEach(
+  ([length, span, nose, tail, sill, width, height, nlg, base, track], i) => {
+    test(fleet[i].name + " mesh and contact surface", () => {
+      const model = airplane(i, false);
+      const box = new Box3().setFromObject(model, true),
+        size = box.getSize(new Vector3());
+      near(size.x, length);
+      near(size.z, span);
+      near(box.max.y, tail);
+      near(-box.min.x, nose);
+      const gear = model.getObjectByName("gear");
+      const front = bounds(gear, 0x171c22, (p) => p.x < 2).getCenter(
+        new Vector3(),
+      );
+      const main = bounds(gear, 0x171c22, (p) => p.x > 2 && p.z > 0).getCenter(
+        new Vector3(),
+      );
+      near(front.x + nose, nlg);
+      near(main.x - front.x, base);
+      near(main.z * 2, track);
+      for (let preset of fleet[i].sills.keys()) {
+        let s = start(i, 0, preset);
+        positionAircraft(model, s);
+        model.updateMatrixWorld(true);
+        let door = bounds(model, 0x586571, (p) => p.z > 0 && p.x < 2);
+        // The outline has a 26 mm painted stroke.
+        near(door.min.y + 0.013, s.sill, 0.004);
+        near(door.max.y - 0.013, s.sill + height, 0.004);
+        near(door.max.x - 0.013, width / 2, 0.004);
+        near(door.min.x + 0.013, -width / 2, 0.004);
+        near(new Box3().setFromObject(gear, true).min.y, 0);
+        s.h = s.sill - 0.1;
+        s.yaw = 0;
+        s.x = 0;
+        s.z -= metrics(s).edge;
+        assert.ok(metrics(s).ready);
+        for (let u of [-1.365, 0, 1.365]) {
+          let v = height + 0.24,
+            d = canopyReach(s, u, v);
+          near(s.z - d, halfBreadth(fleet[i], u, sill - 0.1 + v));
+        }
+      }
+      model.removeFromParent();
+    });
+  },
+);

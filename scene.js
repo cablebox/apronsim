@@ -1,6 +1,7 @@
 import * as T from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { aircraft, rad } from "./physics";
+import { aircraft, rad, canopyReach } from "./physics.js";
+import { fleet, halfBreadth } from "./fleet.js";
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(42, 1, 0.04, 700);
 let present,
@@ -266,44 +267,18 @@ function apron() {
   }
   batch(g);
 }
-function airplane(id) {
-  let g = group(),
+export function airplane(id, decals = true) {
+  const f = fleet[id],
+    g = group(),
     [name, L, span, width, h, nose, tail] = aircraft[id],
     r = width / 2,
-    y = h + 0.23 * r + (id === 1 ? 0.18 : 0),
-    end = L - nose,
-    big = id > 1;
-  // varying elliptical fuselage sections
-  let profile = [
-    [-nose, 0.02, -0.27],
-    [-nose * 0.97, 0.2, -0.25],
-    [-nose * 0.9, 0.36, -0.22],
-    [-nose * 0.78, 0.54, -0.14],
-    [-nose * 0.66, 0.7, -0.06],
-    [-nose * 0.5, 0.86, -0.02],
-    [-nose * 0.28, 0.97, 0],
-    [-nose * 0.13, 1, 0],
-    [end * 0.72, 1, 0],
-    [end * 0.8, 0.94, 0.052],
-    [end * 0.87, 0.75, 0.19],
-    [end * 0.94, 0.43, 0.43],
-    [end, 0.047, 0.64],
-  ];
-  function cross(x) {
-    let i = 1;
-    while (profile[i][0] < x && i < profile.length - 1) i++;
-    let [a, b, c] = profile[i - 1],
-      [d, e, f] = profile[i],
-      t = (x - a) / (d - a);
-    return [r * (b + (e - b) * t), y + r * (c + (f - c) * t)];
-  }
+    y = f.center,
+    ry = f.depth / 2,
+    end = f.body - nose,
+    big = id > 1,
+    profile = f.profile;
   function surface(x, Y, side = 1, pad = 0.014) {
-    let [R, C] = cross(x);
-    return [
-      x,
-      Y,
-      side * (Math.sqrt(Math.max(0.001, R * R - (Y - C) ** 2)) + pad),
-    ];
+    return [x, Y, side * (halfBreadth(f, x, Y) + pad)];
   }
   function patch(pts, c) {
     let geo = new T.BufferGeometry().setFromPoints(pts.map((p) => new V(...p)));
@@ -317,7 +292,7 @@ function airplane(id) {
       b = ((j + 1) * Math.PI) / 32;
     let p = ([x, t, k], v) => [
       x,
-      y + r * (k + t * Math.sin(v)),
+      y + ry * (k + t * Math.sin(v)),
       r * t * Math.cos(v),
     ];
     let pts = profile.flatMap((q) => [new V(...p(q, a)), new V(...p(q, b))]);
@@ -367,45 +342,57 @@ function airplane(id) {
         0x132535,
       );
     }
+    const doors = side === -1 && f.right ? f.right : f.doors;
     for (let x = 1.24; x < end * 0.78; x += big ? 0.76 : 0.56) {
-      if (big && Math.abs(x - end * 0.18) < 0.9) continue;
+      if (
+        doors.some(
+          ([station, w]) => Math.abs(x + nose - station) < w / 2 + 0.24,
+        )
+      )
+        continue;
       let [X, Y, Z] = surface(x, h + 1.04, side);
       oval(g, X, Y, Z, 0.096, 0.158, 0.044, glass);
     }
-    for (let x of big ? [0, end * 0.18, end * 0.76] : [0, end * 0.77]) {
+    for (let [station, w, height, delta] of doors) {
+      const x = station - nose,
+        base = h + delta;
       let prev;
       for (let i = 0; i <= 48; i++) {
         let a = (i * Math.PI) / 24,
           pt = surface(
-            x + 0.46 * Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.3,
-            h +
-              0.96 +
-              0.96 * Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.3,
+            x + (w / 2) * Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.3,
+            base +
+              height / 2 +
+              (height / 2) *
+                Math.sign(Math.sin(a)) *
+                Math.abs(Math.sin(a)) ** 0.3,
             side,
             0.024,
           );
         if (prev) beam(g, prev, pt, 0.026, 0x586571);
         prev = pt;
       }
-      oval(g, ...surface(x, h + 1.28, side, 0.025), 0.095, 0.14, 0.038, glass);
-      box(g, ...surface(x, h + 0.87, side, 0.026), 0.21, 0.04, 0.03, dark);
+      oval(
+        g,
+        ...surface(x, base + 1.28, side, 0.025),
+        0.095,
+        0.14,
+        0.038,
+        glass,
+      );
+      box(g, ...surface(x, base + 0.87, side, 0.026), 0.21, 0.04, 0.03, dark);
       box(
         g,
-        ...surface(x, h + 0.77, side, 0.026),
+        ...surface(x, base + 0.77, side, 0.026),
         0.12,
         0.032,
         0.022,
         0xc83125,
       );
     }
-    let engine = group(
-        g,
-        L * 0.305 - nose,
-        big ? 2.55 : 1.47,
-        side * span * 0.155,
-      ),
-      R = big ? 1.82 : id === 1 ? 0.86 : 1.09;
-    engine.scale.setScalar(R);
+    const { face, offset, clearance, radius: R } = f.engine;
+    let engine = group(g, face + 1.21 * R - nose, clearance + R, side * offset);
+    engine.scale.set(R, R, id === 3 ? 1.97 : R);
     cyl(engine, 0, 0, 0, 1, 2.24, blue, "x");
     cyl(engine, 0.99, 0, 0, 0.79, 1.34, dark, "x");
     cyl(engine, -1.13, 0, 0, 1, 0.16, metal, "x");
@@ -423,21 +410,39 @@ function airplane(id) {
         0x394454,
       ).rotation.x = a + 0.23;
     }
-    oval(engine, -1.27, 0, 0, 0.26, 0.24, 0.24, metal);
+    oval(engine, -1.13, 0, 0, 0.08, 0.24, 0.24, metal);
     box(engine, 1, 1, 0, 2.5, 0.75, 0.29, metal);
     for (let tailplane of [false, true]) {
-      let X = tailplane ? end * 0.82 : L * 0.32 - nose,
+      const tipOffset = tailplane ? 0 : big ? 0 : 0.45;
+      const X = tailplane ? end * 0.82 : L * 0.32 - nose,
         Y = tailplane ? y + 0.48 * r : y - 0.55 * r,
-        Z = span * (tailplane ? 0.21 : 0.5) * side,
+        Z = (tailplane ? f.stabilizer / 2 : span / 2 - tipOffset) * side,
         chord = L * (tailplane ? 0.11 : 0.206);
-      let tip = X + L * (tailplane ? 0.105 : 0.195),
-        up = Y + span * (tailplane ? 0.038 : 0.066);
+      const edge = (tailplane ? L : f.wing[1]) - nose,
+        tip = tailplane ? edge - L * 0.038 : f.wing[0] - nose,
+        up = tailplane ? Y + span * 0.038 : f.wing[2] - (big ? 0 : 1.78);
       let a = [X, Y, 0],
         b = [X + chord, Y, 0],
-        c = [tip + chord * 0.19, up, Z],
+        c = [edge, up, Z],
         d = [tip, up, Z];
       patch([a, b, c, d], 0xb9c5d0);
-      beam(g, a, d, tailplane ? 0.12 : 0.21, metal);
+      beam(
+        g,
+        a,
+        [tip - 0.13, up, Z - side * 0.14],
+        tailplane ? 0.12 : 0.21,
+        metal,
+      );
+      if (!tailplane && !id)
+        patch(
+          [
+            c,
+            d,
+            [tip + 0.58, 2.95, (side * span) / 2],
+            [tip + 1.2, 2.95, (side * span) / 2],
+          ],
+          blue,
+        );
       if (!tailplane && !big)
         patch(
           [
@@ -469,23 +474,67 @@ function airplane(id) {
       ],
       0x05aec9,
     );
-  for (let z of [0, -span * 0.08, span * 0.08]) {
-    let x = z ? L * 0.45 - nose : -0.5,
-      R = z ? 0.56 : 0.38;
-    cyl(g, x, h / 2, z, 0.108, h, metal);
-    beam(g, [x, R, z], [x + 1.1, h, z], 0.126, metal);
-    for (let s of [-1, 1])
-      for (let j = 0; j < (z && big ? 2 : 1); j++) {
-        cyl(g, x + j * 1.15, R, z + s * 0.195, R, 0.34, rubber, "z");
-        cyl(g, x + j * 1.15, R, z + s * 0.195, R * 0.55, 0.354, metal, "z");
+  if (decals)
+    label(g, 2.4, y - 0.25, r + 0.016, 2.2, 0.34, name, "", "#203e64");
+  batch(g);
+  // Grounded tires stay on the apron when the sprung fuselage settles.
+  const legs = group(g);
+  legs.name = "gear";
+  const gear = f.gear;
+  for (let z of [0, -gear.track / 2, gear.track / 2]) {
+    const x = gear.nose + (z ? gear.base : 0) - nose;
+    const [diameter, tireWidth, spacing] = z ? gear.mainTire : gear.noseTire,
+      R = diameter / 2;
+    cyl(legs, x, h / 2, z, 0.108, h, metal);
+    beam(legs, [x, R, z], [x + 1.1, h, z], 0.126, metal);
+    const axles = z && gear.axles ? [-gear.axles / 2, gear.axles / 2] : [0];
+    if (axles.length > 1)
+      box(legs, x, R, z, 0.19, 0.24, gear.axles, dark).rotation.y = Math.PI / 2;
+    for (const dx of axles) {
+      cyl(legs, x + dx, R, z, 0.095, spacing, metal, "z");
+      for (const sign of [-1, 1]) {
+        const wheelZ = z + (sign * spacing) / 2;
+        cyl(legs, x + dx, R, wheelZ, R, tireWidth, rubber, "z");
+        cyl(legs, x + dx, R, wheelZ, R * 0.55, tireWidth + 0.014, metal, "z");
       }
+    }
     if (!z)
       for (let j of [-1, 1])
-        box(g, x + j * 0.39, 0.096, 0, 0.2, 0.19, 0.91, yellow);
+        box(
+          legs,
+          x + j * (R + 0.04),
+          0.096,
+          0,
+          0.2,
+          0.19,
+          spacing + tireWidth + 0.1,
+          yellow,
+        );
   }
-  label(g, 2.4, y - 0.25, r + 0.016, 2.2, 0.34, name, "", "#203e64");
-  batch(g);
+  batch(legs);
   return g;
+}
+function fitCanopy(skirt, s) {
+  if (skirt.userData.seal === s.seal) return;
+  skirt.userData.seal = s.seal;
+  const pos = skirt.geometry.attributes.position;
+  const top = fleet[s.a].doors[0][2] + 0.24;
+  skirt.userData.path.forEach(([x, fraction], row) => {
+    const reach = s.seal ? canopyReach(s, x, fraction * top) : 1.82;
+    for (let j = 0; j <= 16; j++) {
+      const u = j / 16;
+      const folds = j % 2 ? 0.023 : 0;
+      const y = fraction * (2.43 + (top - 2.43) * u * s.seal + folds);
+      pos.setXYZ(
+        row * 17 + j,
+        x * (1 + folds),
+        y,
+        -1.74 - u * (0.08 + s.seal * (reach - 1.82)),
+      );
+    }
+  });
+  pos.needsUpdate = true;
+  skirt.geometry.computeVertexNormals();
 }
 function build(s) {
   for (let g of [plane, bridge])
@@ -494,6 +543,10 @@ function build(s) {
       g.traverse((o) => {
         if (o.isMesh && ![cube, ball, rod].includes(o.geometry))
           o.geometry.dispose();
+        if (o === canopy) {
+          o.material.dispose();
+          materials.delete(o.material);
+        }
         if (o.material?.map) {
           o.material.map.dispose();
           o.material.dispose();
@@ -570,7 +623,16 @@ function build(s) {
   }
   box(cab, 0, -0.01, -1.45, 2.78, 0.17, 0.7, dark);
   box(cab, 0, 0, -1.79, 2.78, 0.18, 0.12, rubber);
-  box(cab, -0.46, 0.095, -1.485, 0.034, 0.02, 0.58, 0xff4725);
+  box(
+    cab,
+    -fleet[s.a].doors[0][1] / 2,
+    0.095,
+    -1.485,
+    0.034,
+    0.02,
+    0.58,
+    0xff4725,
+  );
   for (let j = -6; j <= 6; j++)
     box(cab, j * 0.2, 0.08, -1.67, 0.104, 0.02, 0.15, yellow).rotation.y = 0.45;
   beacon = cyl(cab, 1, 2.84, 0, 0.115, 0.19, 0xff8200);
@@ -594,13 +656,21 @@ function build(s) {
       ).rotation.x = 0.42;
   }
   batch(cab);
-  canopy = group(cab, 0, 0, -1.77);
-  for (let side of [-1, 1])
-    box(canopy, 1.365 * side, 1.19, -0.095, 0.14, 2.4, 0.19, rubber);
-  box(canopy, 0, 2.39, -0.44, 2.85, 0.15, 0.88, rubber);
-  for (let i = 0; i < 8; i++)
-    box(canopy, 0, 2.46, -0.1 * i, 2.8, 0.065, 0.042, dark);
-  batch(canopy);
+  // A flexible skirt spans both jambs and the roof. Keep vertex order
+  // fixed so the GPU can reuse the buffers as the seal follows the skin.
+  const path = [];
+  for (let i = 0; i < 25; i++) path.push([-1.365, i / 24]);
+  for (let i = 1; i <= 24; i++) path.push([-1.365 + (i * 2.73) / 24, 1]);
+  for (let i = 1; i <= 24; i++) path.push([1.365, 1 - i / 24]);
+  const fabric = new T.PlaneGeometry(1, 1, 16, path.length - 1);
+  const coating = new T.MeshStandardMaterial({
+    color: rubber,
+    side: T.DoubleSide,
+    roughness: 0.85,
+  });
+  canopy = mesh(cab, fabric, coating);
+  canopy.userData.path = path;
+  canopy.frustumCulled = false;
   bogie = group(bridge);
   hoist = group(bridge);
   for (let d of [-1, 1]) {
@@ -705,7 +775,7 @@ export function draw(s) {
   ].join();
   if (key === stamp) return;
   stamp = key;
-  plane.position.y = s.heave;
+  positionAircraft(plane, s);
   let ang = Math.atan2(s.px - s.x, s.pz - s.z),
     length = Math.hypot(s.x - s.px, s.z - s.pz);
   tunnel.position.set(s.px, 3.55, s.pz);
@@ -713,8 +783,7 @@ export function draw(s) {
   sleeve.position.z = Math.hypot(length, s.h - 3.55) - 15.55;
   cab.position.set(s.x, s.h, s.z);
   cab.rotation.y = -s.yaw * rad;
-  canopy.scale.z =
-    0.04 + (s.seal * (s.z - aircraft[s.a][3] / 2 - 1.77 + 0.69)) / 0.88;
+  fitCanopy(canopy, s);
   bogie.position.set(s.x, 0.001, s.z);
   bogie.rotation.y = -s.steer * rad;
   hoist.position.set(s.x, 0.68, s.z);
@@ -761,4 +830,9 @@ export function draw(s) {
       ),
     );
   }
+}
+
+export function positionAircraft(model, s) {
+  model.position.y = s.heave + s.sill - aircraft[s.a][4];
+  model.getObjectByName("gear").position.y = -model.position.y;
 }

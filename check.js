@@ -27,6 +27,15 @@ try {
   await p.waitForTimeout(4000);
   await p.screenshot({ path: "view.jpg", quality: 92 });
   assert.ok(statSync("view.jpg").size > 75000, "Empty frame");
+  await p.click("#specs");
+  await p.screenshot({ path: "scratch/planning.jpg", quality: 92 });
+  assert.match(await p.textContent(".radii"), /22.30 m/);
+  await p.click('[data-turn="0"]');
+  assert.match(await p.textContent(".radii"), /34.10 m/);
+  await p.click('[data-sill="2"]');
+  await p.waitForFunction(() =>
+    document.querySelectorAll("output")[2].textContent.includes("0.41"),
+  );
   await p.click("#help");
   let guide = await p.textContent("article");
   assert.ok(guide.includes(process.env.GL ? "WebGL" : "WebGPU"));

@@ -1,10 +1,14 @@
 // SI units. Aircraft origin at L1, +x aft, +z toward terminal.
-export const aircraft = [
-  ["737 MAX 8", 39.52, 35.92, 3.76, 2.68, 3.65, 12.3],
-  ["E175", 31.68, 26, 3.01, 2.02, 3.25, 9.73],
-  ["787-9", 62.81, 60.12, 5.77, 4.85, 5.5, 17.02],
-  ["A350-900", 66.8, 64.75, 5.96, 5.02, 5.8, 17.05],
-];
+import { fleet, halfBreadth } from "./fleet.js";
+export const aircraft = fleet.map((f) => [
+  f.name,
+  f.length,
+  f.span,
+  f.width,
+  f.sills[f.nominal],
+  f.doors[0][0],
+  f.tail,
+]);
 export const models = [
   // name, response time, travel speed, lift speed, steer rate, cab rate, backlash
   ["Jetway A2-72/111", 0.23, 0.3048, 1.1 / 60, 24, 145 / 60, 0],
@@ -13,10 +17,12 @@ export const models = [
   ["Nose Loader", 0.34, 0.36, 0.053, 14, 3, 0.08],
 ];
 export const rad = Math.PI / 180;
-export function start(a = 0, m = 0) {
+export function start(a = 0, m = 0, preset = fleet[a].nominal) {
   let nose = m === 3;
   return {
     a,
+    preset,
+    sill: fleet[a].sills[preset],
     m,
     x: nose ? -0.36 : -1.65,
     z: aircraft[a][3] / 2 + 6.8,
@@ -40,14 +46,44 @@ export function start(a = 0, m = 0) {
     pz: aircraft[a][3] / 2 + 24,
   };
 }
+// Ray from a point in the cab opening along the rotated cab axis.
+// The cab is locked within 3 degrees of square before this is called.
+export function canopyReach(s, u, v) {
+  const f = fleet[s.a],
+    angle = s.yaw * rad;
+  const y = s.h + v - s.heave - s.sill + aircraft[s.a][4];
+  let lo = 1.74,
+    hi = 5.6;
+  for (let i = 0; i < 16; i++) {
+    const d = (lo + hi) / 2;
+    const x = s.x + u * Math.cos(angle) + d * Math.sin(angle);
+    if (s.z + u * Math.sin(angle) - d * Math.cos(angle) > halfBreadth(f, x, y))
+      lo = d;
+    else hi = d;
+  }
+  return hi;
+}
 export function metrics(s) {
-  let [, , , width, sill] = aircraft[s.a],
-    r = width / 2;
+  const f = fleet[s.a],
+    sill = s.sill;
+  // Check the near face across the full rubber bumper against the same hull as the mesh.
+  const center = s.h - s.heave - (sill - aircraft[s.a][4]);
+  const height = Math.max(center - 0.09, Math.min(f.center, center + 0.09));
   let angle = s.yaw * rad,
     offset = s.x + 1.85 * Math.sin(angle),
-    gap = s.z - 1.85 * Math.cos(angle) - r;
+    front = s.z - 1.85 * Math.cos(angle),
+    gap = front - halfBreadth(f, offset, height);
   let level = s.h - sill - s.heave + 0.1,
-    edge = gap - 1.38 * Math.abs(Math.sin(angle));
+    edge = gap;
+  for (let i = -8; i <= 8; i++) {
+    const u = (i * 1.39) / 8;
+    edge = Math.min(
+      edge,
+      front +
+        u * Math.sin(angle) -
+        halfBreadth(f, offset + u * Math.cos(angle), height),
+    );
+  }
   let aligned =
     Math.abs(offset) < 0.16 && Math.abs(level) < 0.055 && Math.abs(s.yaw) < 3;
   return {
@@ -117,7 +153,8 @@ export function step(s, k, dt) {
     } else if (s.phase === "service") {
       // Follow a gradual simulated 50 mm load change.
       const old = s.heave;
-      s.heave = Math.max(-0.05, old - dt * 0.005);
+      const direction = s.sill - fleet[s.a].sills[0] < 0.04999 ? 1 : -1;
+      s.heave = direction * Math.min(0.05, Math.abs(old) + dt * 0.005);
       s.h += s.heave - old;
     } else if (s.phase === "retract") {
       s.seal = Math.max(0, s.seal - dt / 3);
