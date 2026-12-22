@@ -1,0 +1,37 @@
+# ApronSim
+
+Practice manual docking at gate B12 in Google Chrome. Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost URL with graphics acceleration enabled. WebGPU requires localhost or HTTPS. The operator guide (?) shows the active backend. Three.js uses WebGL 2 when Chrome cannot supply a WebGPU adapter. On software WebGPU, a second canvas presents completed frames to work around missing compositor output. Software rendering may be slow. Build static files with `npm run build`.
+
+## First run
+
+1. Choose the aircraft and bridge. Select **Pre-check**, review the simulated clearance and confirm. The two Jetway presets have a short startup warning.
+2. Hold W/S for travel, A/D for wheel steering, R/F for lift, Q/E for cab rotation. Hold Shift to creep. Space latches or releases the emergency stop. Use 1/2/3 for exterior, cab and overhead views. Drag and scroll on the scene to adjust them.
+3. Try about 19° of right steering (4° on Nose Loader) before driving. Watch the wheel angle change as the tunnel swings. Positive lateral error means the bumper is too far right. Use short inputs, especially on Legacy Hydraulic.
+4. Set height and angle by 1 m out. Height is relative to the target floor, 10 cm below the estimated L1 sill. Bring the closest bumper edge into light contact. Use the yellow button or Enter for each action. Engage auto-level, deploy the canopy and inspect the seal. The simulated aircraft settles by 50 mm as the bridge follows.
+5. Select **Undock**, confirm the simulated door and shoe checks, wait for retraction, then reverse 2–3 m and stop. Select **Stand clear** to finish. Reset repeats the same pairing.
+
+## What matches the published material
+
+I could verify manufacturer specification sheets, safety information and airport operating documents. I could not verify complete OEM operator manuals. Oshkosh offers [equipment training](https://oshkoshaerotech.com/customer-care/training). The simulation combines selected elements from several airports. No airport or manufacturer has validated the resulting procedure.
+
+| Published Jetway parameter | [Corrugated A2-72/111, p. 2](https://oshkoshaerotech.com/hubfs/images/Corrugated_Sell-Sheet_2025.2-1.pdf) | [Glass AT2 66/105, p. 2](https://oshkoshaerotech.com/hubfs/images/Jetway%20SteelGlass_Truss_Sell-Sheet_2025.pdf) |
+|---|---:|---:|
+| Maximum travel | 60 ft/min | 27 m/min |
+| Lift | 1.10 m/min | 1.09 m/min |
+| Cab rotation | 145°/min | 145°/min |
+| Cab arc relative to tunnel, CCW / CW | 92.5° / 32.5° | 32.5° / 92.5° |
+| Operational limits used for rotunda-to-cab travel | 19.81–29.26 m | 17.466–27.504 m |
+
+The code uses the sheets’ metric figures where available and converts to seconds. The AT2 sheet also quotes 90 ft/min, rounded to 27 m/min. Operational travel is distinct from the nominal model length. The custom gate envelope further constrains reachable positions.
+
+- [Oshkosh safety features](https://oshkoshaerotech.com/customer-care/safety/gate-equipment) informed the stop, motion warning and optional wait-to-drive behavior. The 1.2 s delay at simulated clearance is an estimate. The game substitutes held buttons for the enable switch.
+- [Melbourne practical assessment v6.0](https://www.melbourneairport.com.au/_assets/be08d7b0-97a1-02f9-2be6-a0c139c3c337/afba702c-b491-4d3d-ac67-afe7916d1074/Aerobridge%20Driver%20Authority%20Practical%20Assesment%20APAM-1830-TE-CHK-0002%206.0.pdf), pp. 2–3, informs the clearance, parallel height/angle check at 1 m, auto-level, canopy and initial 2–3 m withdrawal. The 1 m protective stop is a game aid. Door, shoe and personnel checks are summarized. The exercise ends before pushback and return HOME.
+- [Perth AOS004](https://www.perthairport.com.au/-/media/Files/CORPORATE/Work-with-us/Airport-Operating-Standards/AOS004-Aircraft-Turnaround.pdf), p. 9, calls for chocks, engine shutdown, beacons off, crew and receiving staff clearance and light contact.
+- [Manchester ASI 026](https://assets.live.dxp.maginfrastructure.com/f/73114/x/802372ec9b/egcc-i-aops-026-asi-026-airbridge-operations.pdf), §7, requires full canopy deployment around the doorway.
+- [ADELTE](https://www.adelte.com/airports/passenger-boarding-bridges/) describes hydraulic and electromechanical elevation and steel and glazed telescoping tunnels. [TK Elevator](https://www.tkelevator.com/global-en/products/airport-solutions/) describes flexible apron drives and confined nose loaders. Legacy Hydraulic and Nose Loader are generic scenarios. Their response, backlash and movement envelopes are original estimates.
+
+## Limits and validation
+
+Aircraft shapes and sill heights are approximate. Contact uses the nearer bumper end against a tangent plane at L1. There is no full-airframe, person or equipment collision model. Steering rate, inertia, approach slowdown, seal and loading animation, the 10 cm floor target, 5.5 cm height tolerance, 16 cm lateral tolerance, 3° angle and 0.105 m/s contact threshold are simulator assumptions. Wind, actual control panels, sensor failures, full interlocks and local procedures are outside this exercise. Do not use this game for operator qualification or real equipment operation.
+
+Run `npm test` for all 16 docking, service and withdrawal combinations plus five safety and limit checks. For automated rendering checks, start the dev server on port 3000 and run `CHROME=/path/to/chrome node check.js` on Linux. The browser flags are specific to the headless software graphics test.
