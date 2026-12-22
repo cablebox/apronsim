@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>ApronSim • Jet Bridge Simulator</title></head><body><header>
+<strong><svg viewBox="0 0 40 34" width="38" fill="currentColor"><path d="M1 31 17 3h8L9 31zm12 0L27 7l12 24H20l4-7h4l-2-4-6 11z"/></svg>ApronSim</strong>
+<div id="fleet"></div><div class="tools"><button id="sound" title="Toggle audio"></button><button id="help" title="Operator guide" data-i="CircleHelp"></button><button id="full" title="Fullscreen" data-i="Maximize"></button></div></header>
+<main><div id="loading">Preparing apron…</div>
+<div id="status" class="panel"><b>B12</b><span id="state"></span><time>00:00</time></div>
+<nav class="panel"><button data-i="Orbit">Exterior</button><button data-i="PanelTop">Cab</button><button data-i="Map">Overhead</button></nav>
+<section class="panel"><div class="heading"><i data-i="ScanLine"></i>Docking guidance</div>
+<div id="meters"></div></section>
+<div id="actions"><button class="panel" id="reset" data-i="RotateCcw">Reset</button><button id="dock" data-i="Link2">Dock</button></div>
+<div id="notice"></div></main>
+<footer></footer>
+<dialog><button id="close" data-i="X"></button><article></article></dialog>
+<script type="module" src="/main.js"></script></body></html>
