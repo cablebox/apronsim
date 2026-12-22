@@ -3,7 +3,10 @@ let obstacle;
 import * as T from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { aircraft, rad, canopyReach } from "./physics.js";
-import { fleet, halfBreadth } from "./fleet.js";
+import { fuselage } from "./fuselage.js";
+import { liftingSurfaces } from "./lifting-surfaces.js";
+import { landingGear } from "./landing-gear.js";
+import { fleet } from "./fleet.js";
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(42, 1, 0.04, 700);
 let present,
@@ -114,7 +117,7 @@ function batch(g) {
   let by = new Map(),
     inv = g.matrixWorld.clone().invert();
   g.traverse((o) => {
-    if (!o.isMesh || o.material.transparent) return;
+    if (!o.isMesh || o.material.transparent || o.material.map) return;
     let list = by.get(o.material) || [];
     by.set(o.material, list);
     list.push(o);
@@ -270,249 +273,14 @@ function apron() {
   batch(g);
 }
 export function airplane(id, decals = true) {
-  const f = fleet[id],
-    g = group(),
-    [name, L, span, width, h, nose, tail] = aircraft[id],
-    r = width / 2,
-    y = f.center,
-    ry = f.depth / 2,
-    end = f.body - nose,
-    big = id > 1,
-    profile = f.profile;
-  function surface(x, Y, side = 1, pad = 0.014) {
-    return [x, Y, side * (halfBreadth(f, x, Y) + pad)];
-  }
-  function patch(pts, c) {
-    let geo = new T.BufferGeometry().setFromPoints(pts.map((p) => new V(...p)));
-    geo.setIndex([0, 1, 2, 0, 2, 3]);
-    geo.computeVertexNormals();
-    let o = mesh(g, geo, c);
-    o.material.side = T.DoubleSide;
-  }
-  for (let j = 0; j < 64; j++) {
-    let a = (j * Math.PI) / 32,
-      b = ((j + 1) * Math.PI) / 32;
-    let p = ([x, t, k], v) => [
-      x,
-      y + ry * (k + t * Math.sin(v)),
-      r * t * Math.cos(v),
-    ];
-    let pts = profile.flatMap((q) => [new V(...p(q, a)), new V(...p(q, b))]);
-    let geo = new T.BufferGeometry().setFromPoints(pts),
-      idx = [];
-    for (let i = 0; i < pts.length - 2; i += 2)
-      idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
-    geo.setIndex(idx);
-    geo.computeVertexNormals();
-    for (let i = 0; i < pts.length; i++) {
-      let v = i % 2 ? b : a;
-      geo.attributes.normal.setXYZ(
-        i,
-        geo.attributes.normal.getX(i),
-        Math.sin(v),
-        Math.cos(v),
-      );
-    }
-    mesh(
-      g,
-      geo,
-      Math.sin((a + b) / 2) < -0.63
-        ? blue
-        : Math.sin((a + b) / 2) < -0.55
-          ? 0x07a1bd
-          : white,
-    );
-  }
-  for (let side of [-1, 1]) {
-    let pts = [
-      [-0.83, 0.022, 0.1],
-      [-0.77, 0.016, 0.32],
-      [-0.65, 0.035, 0.36],
-      [-0.5, 0.07, 0.35],
-      [-0.35, 0.115, 0.305],
-    ];
-    for (let i = 0; i < 4; i++) {
-      let [x, l, u] = pts[i],
-        [X, L, U] = pts[i + 1];
-      patch(
-        [
-          surface(x * nose + 0.012, y + l * r, side, 0.04),
-          surface(X * nose - 0.012, y + L * r, side, 0.04),
-          surface((X + 0.035) * nose - 0.012, y + U * r, side, 0.04),
-          surface((x + 0.035) * nose + 0.012, y + u * r, side, 0.04),
-        ],
-        0x132535,
-      );
-    }
-    const doors = side === -1 && f.right ? f.right : f.doors;
-    for (let x = 1.24; x < end * 0.78; x += big ? 0.76 : 0.56) {
-      if (
-        doors.some(
-          ([station, w]) => Math.abs(x + nose - station) < w / 2 + 0.24,
-        )
-      )
-        continue;
-      let [X, Y, Z] = surface(x, h + 1.04, side);
-      oval(g, X, Y, Z, 0.096, 0.158, 0.044, glass);
-    }
-    for (let [station, w, height, delta] of doors) {
-      const x = station - nose,
-        base = h + delta;
-      let prev;
-      for (let i = 0; i <= 48; i++) {
-        let a = (i * Math.PI) / 24,
-          pt = surface(
-            x + (w / 2) * Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.3,
-            base +
-              height / 2 +
-              (height / 2) *
-                Math.sign(Math.sin(a)) *
-                Math.abs(Math.sin(a)) ** 0.3,
-            side,
-            0.024,
-          );
-        if (prev) beam(g, prev, pt, 0.026, 0x586571);
-        prev = pt;
-      }
-      oval(
-        g,
-        ...surface(x, base + 1.28, side, 0.025),
-        0.095,
-        0.14,
-        0.038,
-        glass,
-      );
-      box(g, ...surface(x, base + 0.87, side, 0.026), 0.21, 0.04, 0.03, dark);
-      box(
-        g,
-        ...surface(x, base + 0.77, side, 0.026),
-        0.12,
-        0.032,
-        0.022,
-        0xc83125,
-      );
-    }
-    const { face, offset, clearance, radius: R } = f.engine;
-    let engine = group(g, face + 1.21 * R - nose, clearance + R, side * offset);
-    engine.scale.set(R, R, id === 3 ? 1.97 : R);
-    cyl(engine, 0, 0, 0, 1, 2.24, blue, "x");
-    cyl(engine, 0.99, 0, 0, 0.79, 1.34, dark, "x");
-    cyl(engine, -1.13, 0, 0, 1, 0.16, metal, "x");
-    cyl(engine, -1.22, 0, 0, 0.903, 0.04, rubber, "x");
-    for (let i = 0; i < 24; i++) {
-      let a = (i * Math.PI) / 12;
-      box(
-        engine,
-        -1.25,
-        0.54 * Math.cos(a),
-        0.54 * Math.sin(a),
-        0.04,
-        0.65,
-        0.066,
-        0x394454,
-      ).rotation.x = a + 0.23;
-    }
-    oval(engine, -1.13, 0, 0, 0.08, 0.24, 0.24, metal);
-    box(engine, 1, 1, 0, 2.5, 0.75, 0.29, metal);
-    for (let tailplane of [false, true]) {
-      const tipOffset = tailplane ? 0 : big ? 0 : 0.45;
-      const X = tailplane ? end * 0.82 : L * 0.32 - nose,
-        Y = tailplane ? y + 0.48 * r : y - 0.55 * r,
-        Z = (tailplane ? f.stabilizer / 2 : span / 2 - tipOffset) * side,
-        chord = L * (tailplane ? 0.11 : 0.206);
-      const edge = (tailplane ? L : f.wing[1]) - nose,
-        tip = tailplane ? edge - L * 0.038 : f.wing[0] - nose,
-        up = tailplane ? Y + span * 0.038 : f.wing[2] - (big ? 0 : 1.78);
-      let a = [X, Y, 0],
-        b = [X + chord, Y, 0],
-        c = [edge, up, Z],
-        d = [tip, up, Z];
-      patch([a, b, c, d], 0xb9c5d0);
-      beam(
-        g,
-        a,
-        [tip - 0.13, up, Z - side * 0.14],
-        tailplane ? 0.12 : 0.21,
-        metal,
-      );
-      if (!tailplane && !id)
-        patch(
-          [
-            c,
-            d,
-            [tip + 0.58, 2.95, (side * span) / 2],
-            [tip + 1.2, 2.95, (side * span) / 2],
-          ],
-          blue,
-        );
-      if (!tailplane && !big)
-        patch(
-          [
-            c,
-            d,
-            [tip + 0.59, up + 1.78, Z + side * 0.45],
-            [tip + 1.07, up + 1.73, Z + side * 0.45],
-          ],
-          blue,
-        );
-    }
-  }
-  patch(
-    [
-      [end * 0.74, y, 0],
-      [end * 0.966, y, 0],
-      [end * 0.966, tail, 0],
-      [end * 0.9, tail, 0],
-    ],
-    blue,
-  );
-  for (let side of [-1, 1])
-    patch(
-      [
-        [end * 0.82, y + r, side * 0.02],
-        [end * 0.87, y + r, side * 0.02],
-        [end * 0.966, tail - 0.6, side * 0.02],
-        [end * 0.966, tail, side * 0.02],
-      ],
-      0x05aec9,
-    );
-  if (decals)
-    label(g, 2.4, y - 0.25, r + 0.016, 2.2, 0.34, name, "", "#203e64");
+  const g = group(),
+    helpers = { mesh, group, box, cyl, oval, beam, texture };
+  fuselage(g, id, decals, helpers);
+  liftingSurfaces(g, id, helpers);
   batch(g);
-  // Grounded tires stay on the apron when the sprung fuselage settles.
   const legs = group(g);
   legs.name = "gear";
-  const gear = f.gear;
-  for (let z of [0, -gear.track / 2, gear.track / 2]) {
-    const x = gear.nose + (z ? gear.base : 0) - nose;
-    const [diameter, tireWidth, spacing] = z ? gear.mainTire : gear.noseTire,
-      R = diameter / 2;
-    cyl(legs, x, h / 2, z, 0.108, h, metal);
-    beam(legs, [x, R, z], [x + 1.1, h, z], 0.126, metal);
-    const axles = z && gear.axles ? [-gear.axles / 2, gear.axles / 2] : [0];
-    if (axles.length > 1)
-      box(legs, x, R, z, 0.19, 0.24, gear.axles, dark).rotation.y = Math.PI / 2;
-    for (const dx of axles) {
-      cyl(legs, x + dx, R, z, 0.095, spacing, metal, "z");
-      for (const sign of [-1, 1]) {
-        const wheelZ = z + (sign * spacing) / 2;
-        cyl(legs, x + dx, R, wheelZ, R, tireWidth, rubber, "z");
-        cyl(legs, x + dx, R, wheelZ, R * 0.55, tireWidth + 0.014, metal, "z");
-      }
-    }
-    if (!z)
-      for (let j of [-1, 1])
-        box(
-          legs,
-          x + j * (R + 0.04),
-          0.096,
-          0,
-          0.2,
-          0.19,
-          spacing + tireWidth + 0.1,
-          yellow,
-        );
-  }
+  landingGear(legs, id, helpers);
   batch(legs);
   return g;
 }
@@ -703,6 +471,60 @@ export function camera(i) {
   zoom = 1;
   view = i;
 }
+const wheelCamera = new T.PerspectiveCamera(102, 1, 0.035, 700);
+let displayCanvas;
+
+// The instrument face is a transparent window in the console overlay.
+// Measure the visible canvas (SwiftShader presents to a second canvas).
+function consoleLayout() {
+  const canvas = displayCanvas.getBoundingClientRect();
+  const panel = document.getElementById("cctv")?.getBoundingClientRect();
+  const footer = document.querySelector("footer")?.getBoundingClientRect();
+  const width = displayCanvas.clientWidth;
+  const height = displayCanvas.clientHeight;
+  const visible = footer?.height
+    ? T.MathUtils.clamp(Math.round(footer.top - canvas.top), 1, height)
+    : height;
+  const layout = { width, height, visible };
+  if (!panel?.width || !panel.height) return layout;
+  const x = Math.max(0, Math.floor(panel.left - canvas.left));
+  const y = Math.max(0, Math.floor(panel.top - canvas.top));
+  const w = Math.min(width, Math.ceil(panel.right - canvas.left)) - x;
+  const h = Math.min(height, Math.ceil(panel.bottom - canvas.top)) - y;
+  if (w > 1 && h > 1) layout.screen = [x, y, w, h];
+  return layout;
+}
+
+function aimWheelCamera(s, camera, aspect) {
+  // Fixed to the cab's underside, looking down the travel path with
+  // the wheel carriage in the lower foreground as a clearance reference.
+  camera.position.copy(cab.localToWorld(new V(0, -0.51, -0.34)));
+  camera.rotation.set(-1.21, -s.yaw * rad, 0, "YXZ");
+  camera.aspect = aspect;
+  camera.fov = aspect < 1 ? 113 : 102;
+  camera.updateProjectionMatrix();
+}
+
+function renderMonitor(s, { width, height, screen }) {
+  if (!screen) return;
+  aimWheelCamera(s, wheelCamera, screen[2] / screen[3]);
+  // WebGPURenderer uses a top-left viewport on both backends. Preserve
+  // main-view color while starting with fresh depth for the second lens.
+  const clear = renderer.autoClearColor;
+  try {
+    renderer.autoClearColor = false;
+    renderer.setViewport(...screen);
+    renderer.setScissor(...screen);
+    renderer.setScissorTest(true);
+    renderer.render(scene, wheelCamera);
+  } finally {
+    renderer.setScissorTest(false);
+    renderer.setScissor(0, 0, width, height);
+    renderer.setViewport(0, 0, width, height);
+    renderer.autoClearColor = clear;
+  }
+}
+
 export async function init(el) {
   renderer = new T.WebGPURenderer({ antialias: true });
   renderer.shadowMap.enabled = true;
@@ -714,6 +536,7 @@ export async function init(el) {
     info?.isFallbackAdapter ||
     /swiftshader/i.test(info?.architecture + " " + info?.description);
   const c = software ? document.createElement("canvas") : renderer.domElement;
+  displayCanvas = c;
   if (software)
     present = c.getContext("2d", { alpha: false, willReadFrequently: true });
   el.prepend(c);
@@ -724,8 +547,8 @@ export async function init(el) {
     renderer.setPixelRatio(Math.min(1.6, devicePixelRatio));
     renderer.setSize(w, h);
     if (present) {
-      c.width = renderer.domElement.width;
-      c.height = renderer.domElement.height;
+      // Retain the previous image until the first new frame arrives.
+      presented = frameId;
       c.style.width = w + "px";
       c.style.height = h + "px";
     }
@@ -751,8 +574,15 @@ export async function init(el) {
 let last,
   stamp,
   frameId = 0,
-  presented = 0;
+  presented = 0,
+  pendingFrame = false;
 export function draw(s) {
+  // Software readback can lag by many frames. Drop stale intermediate
+  // renders while keeping operator inputs and physics responsive.
+  if (pendingFrame) return;
+  const layout = consoleLayout();
+  if (!layout.width || !layout.height) return;
+  cam.aspect = layout.width / layout.visible;
   if (last !== s) {
     last = s;
     build(s);
@@ -765,6 +595,8 @@ export function draw(s) {
   );
   beacon.material.emissive.setHex(blink ? 0xff9a0a : 0);
   let key = [
+    layout.visible,
+    layout.screen,
     blink,
     s.hazard?.x,
     s.hazard?.phase,
@@ -812,20 +644,33 @@ export function draw(s) {
     "YXZ",
   );
   if (view === 2) {
-    cam.position.set(s.x, s.h - 0.54, s.z - 0.46);
-    cam.rotation.set(-0.97, -s.yaw * rad, 0, "YXZ");
-    cam.fov = cam.aspect < 1 ? 111 : 86;
+    aimWheelCamera(s, cam, cam.aspect);
   }
-  cam.updateProjectionMatrix();
+  // Keep the optical center above the desk as its height changes.
+  cam.setViewOffset(
+    layout.width,
+    layout.visible,
+    0,
+    0,
+    layout.width,
+    layout.height,
+  );
   renderer.render(scene, cam);
+  renderMonitor(s, layout);
   if (present) {
+    pendingFrame = true;
     const id = ++frameId;
     queueMicrotask(() =>
       renderer.domElement.toBlob(
         async (blob) => {
-          if (!blob || id < presented) return;
+          pendingFrame = false;
+          if (!blob || id <= presented) return;
           const img = await createImageBitmap(blob);
           if (id > presented) {
+            if (present.canvas.width !== img.width)
+              present.canvas.width = img.width;
+            if (present.canvas.height !== img.height)
+              present.canvas.height = img.height;
             present.drawImage(img, 0, 0);
             presented = id;
           }

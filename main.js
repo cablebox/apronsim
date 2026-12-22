@@ -6,6 +6,7 @@ import "@fontsource/inter/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
 import "./console.css";
+import "./selector.css";
 import {
   createIcons,
   Plane,
@@ -226,6 +227,17 @@ function dock() {
   } else advance(s);
 }
 $("#dock").onclick = dock;
+$(".keyBank").insertAdjacentHTML(
+  "beforebegin",
+  `
+  <div class="selector">
+    <button id="modeKey" title="Operate / auto-level selector">OPERATE<i></i></button>
+    <button id="hood" title="Deploy canopy">CANOPY ↓</button>
+  </div>`,
+);
+const modeKey = $("#modeKey"),
+  hood = $("#hood");
+modeKey.onclick = hood.onclick = () => $("#dock").click();
 function guide() {
   $("article").innerHTML =
     `<small>APRON OPERATIONS &nbsp; / &nbsp; B12</small><h2>Operator guide</h2>
@@ -404,6 +416,19 @@ function update(input) {
   }
   $("#live").textContent = Math.abs(s.v).toFixed(2) + " m/s";
   $("#wheel").textContent = (s.steer > 0 ? "+" : "") + s.steer.toFixed(1) + "°";
+  const auto = ["level", "deploy", "secure", "service"].includes(s.phase);
+  const off = ["clearance", "parked"].includes(s.phase);
+  modeKey.style.setProperty("--turn", off ? "-46deg" : auto ? "46deg" : "0deg");
+  modeKey.disabled =
+    $("#dock").disabled || !["clearance", "drive", "service"].includes(s.phase);
+  modeKey.setAttribute(
+    "aria-label",
+    "Mode selector · " +
+      (off ? "Off" : auto ? "Auto level" : "Operate") +
+      " · " +
+      action,
+  );
+  hood.disabled = $("#dock").disabled || s.phase !== "level";
   panel.display(input, s);
   if (audio) {
     let power = !!(s.wait > 0 || s.v || s.spin || s.turn || s.lift);

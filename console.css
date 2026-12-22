@@ -1,176 +1,7 @@
-footer {
-  display: grid;
-  grid-template-columns: 116px repeat(4, 1fr) 1.1fr;
-  gap: 10px 1.35vw;
-  padding: 10px 2vw max(16px, env(safe-area-inset-bottom));
-  border-top: 1px solid #425064;
-}
-footer > div {
-  display: grid;
-  gap: 6px;
-}
-footer .consoleBar {
-  grid-column: 1/-1;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  color: #becbdb;
-  font-size: 13px;
-}
-.consoleBar b {
-  color: white;
-  font-size: 14px;
-}
-footer .axis {
-  grid-template-rows: auto 44px 44px;
-}
-.axis b {
-  color: #a2b4c8;
-  text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 1px;
-  text-align: center;
-}
-.axis button,
-#creep {
-  background: #263342;
-  border: 1px solid #435265;
-  box-shadow: 0 2px #080d14;
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 700;
-}
-.axis button {
-  position: relative;
-}
-.axis button:hover:not(:disabled),
-#creep:hover {
-  background: #38495e;
-}
-.axis button.down,
-.axis button.down:hover,
-#creep[aria-pressed="true"] {
-  background: var(--yellow);
-  color: var(--ink);
-  border-color: var(--yellow);
-}
-kbd {
-  position: absolute;
-  left: 9px;
-  font: 12px "IBM Plex Mono";
-  text-transform: uppercase;
-  opacity: 0.74;
-}
-.safety {
-  align-self: end;
-}
-#creep span {
-  font: 12px "IBM Plex Mono";
-  text-transform: uppercase;
-}
-footer #stop {
-  height: 44px;
-}
-.stick {
-  position: relative;
-  border-radius: 100%;
-  aspect-ratio: 1;
-  touch-action: none;
-  cursor: grab;
-  border: 1px solid #55687b;
-  box-shadow: inset 0 4px 14px #0009;
-  background:
-    linear-gradient(#52606f, #52606f) center/1px 58% no-repeat,
-    linear-gradient(#52606f, #52606f) center/58% 1px no-repeat,
-    #0a1119;
-}
-.stick i {
-  position: absolute;
-  width: 36%;
-  height: 36%;
-  top: 32%;
-  left: 32%;
-  background: radial-gradient(at 50% 30%, #576777, #26303c 67%);
-  border: 2px solid #ffcb52;
-  border-radius: 100%;
-  box-shadow: 0 3px 5px #0009;
-}
-.stick span {
-  position: absolute;
-  font: 11px "IBM Plex Mono";
-  pointer-events: none;
-}
-.stick span:nth-child(1) {
-  top: 4%;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.stick span:nth-child(4) {
-  bottom: 4%;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.stick span:nth-child(2) {
-  left: 8%;
-}
-.stick span:nth-child(3) {
-  right: 8%;
-}
 #notice {
   pointer-events: none;
 }
-@media (max-width: 1050px) {
-  footer {
-    column-gap: 7px;
-    grid-template-columns: 110px repeat(5, 1fr);
-  }
-  kbd {
-    display: none;
-  }
-  .axis button,
-  #creep,
-  footer #stop {
-    padding: 3px;
-    font-size: 13px;
-    gap: 4px;
-  }
-}
 @media (max-width: 760px) {
-  footer {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    padding: 10px 10px max(10px, env(safe-area-inset-bottom));
-  }
-  footer .consoleBar {
-    font-size: 12px;
-    gap: 4px;
-  }
-  .consoleBar b {
-    font-size: 13px;
-  }
-  footer .stick {
-    grid-column: 1/3;
-    grid-row: 2;
-    width: 116px;
-    justify-self: center;
-  }
-  footer .safety {
-    grid-column: 3/5;
-    grid-row: 2;
-    align-self: center;
-  }
-  footer > div.axis {
-    display: grid;
-    width: auto;
-    gap: 5px;
-  }
-  .axis b {
-    font-size: 10px;
-    letter-spacing: 0.3px;
-  }
-  .axis button {
-    font-size: 13px;
-  }
   #actions {
     flex-direction: row;
     bottom: 110px;
@@ -226,15 +57,6 @@ footer #stop {
   }
 }
 @media (max-height: 740px) and (max-width: 760px) and (orientation: portrait) {
-  footer .stick {
-    width: 90px;
-  }
-  footer {
-    row-gap: 4px;
-  }
-  footer .safety {
-    gap: 4px;
-  }
   main {
     --pad: 7px;
   }
@@ -245,30 +67,6 @@ footer #stop {
 @media (orientation: landscape) and (max-height: 530px) {
   header {
     height: 42px;
-  }
-  footer {
-    grid-template-columns: 87px repeat(5, 1fr);
-    padding: 4px 9px 6px;
-    gap: 6px;
-  }
-  footer .consoleBar {
-    display: none;
-  }
-  footer .stick,
-  footer .safety {
-    grid-area: auto;
-    width: 100%;
-  }
-  footer .axis {
-    grid-template-rows: 12px 35px 35px;
-    gap: 3px;
-  }
-  footer .axis button,
-  footer #creep,
-  footer #stop {
-    min-height: 35px;
-    height: 35px;
-    font-size: 12px;
   }
   main {
     --pad: 6px;
@@ -487,7 +285,717 @@ footer #stop {
     padding: 0 8px;
   }
 }
-footer .safety #stop {
+/* The wheel feed is a second viewport of the same WebGPU surface.
+   The monitor bezel paints the deck around the clear opening. */
+:root {
+  --deck: clamp(170px, 22vh, 205px);
+}
+main #actions,
+main section.panel,
+main #monitor {
+  margin-bottom: var(--deck);
+}
+footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--deck);
+  padding: 13px 2vw max(13px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 0.88fr 0.51fr 1.62fr 2fr 0.84fr;
+  gap: 1.55vw;
+  isolation: isolate;
+  overflow: hidden;
+  border-top: 3px solid #f6f6ee;
+  box-shadow: 0 -3px 12px #0a0e1670;
+  --case: #d7d9d3;
+}
+footer:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 5px 7px -4px #666960,
+    inset 0 -10px 12px -9px #343d47;
+}
+footer > div {
+  position: relative;
+  min-width: 0;
   width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  color: #1e252a;
+  font:
+    bold 11px Arial,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+footer .cameraCase {
+  padding: 7px 6px 23px;
+  height: 94%;
+}
+#cctv {
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+  box-shadow: 0 0 0 100vw var(--case);
+  touch-action: manipulation;
+}
+#cctv:focus-visible {
+  outline: 3px solid #00cdf8;
+  outline-offset: -4px;
+}
+.cameraCase:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: solid #202427;
+  border-width: 7px 6px 23px;
+  border-radius: 7px;
+  box-shadow:
+    0 2px 4px #0008,
+    0 -1px 2px #0008,
+    inset 0 0 7px #000a;
+}
+.cameraTrim {
+  position: absolute;
+  bottom: 0;
+  left: 7px;
+  right: 7px;
+  height: 23px;
+  z-index: 1;
+  color: #cad2d5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  pointer-events: none;
+}
+.cameraTrim span {
+  width: 5px;
+  height: 5px;
+  background: #84ed78;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #5efd7d;
+}
+.cameraTrim svg {
+  width: 14px;
+  height: 14px;
+}
+.safety {
+  align-items: center;
+  gap: 17px;
+}
+footer .safety #stop {
+  flex-shrink: 0;
+  width: clamp(52px, 4.5vw, 65px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  font: bold 11px Arial;
+  color: white;
+  text-shadow: 0 1px 2px #5f0000;
+  letter-spacing: 0.2px;
+  border-radius: 50%;
+  border: 2px solid #800707;
+  background: radial-gradient(
+    ellipse at 39% 28%,
+    #ff5b4d 0,
+    #e71b16 36%,
+    #ad090b 78%
+  );
+  box-shadow:
+    inset 0 2px 3px #ffc5ae9c,
+    0 4px #630609,
+    0 5px 6px #390500ba,
+    0 0 0 4px #8c7553,
+    0 0 0 10px #ffbd23,
+    0 2px 2px 11px #a06800;
+}
+footer .safety #stop.latched {
+  transform: translateY(3px);
+  background: #9d0404;
+  box-shadow:
+    0 0 0 5px #640a09,
+    0 0 0 11px #ffcd38;
+}
+footer .safety #stop:hover {
+  filter: brightness(1.15);
+}
+#creep,
+.axis button {
+  border: 2px solid #18252a;
+  border-radius: 4px;
+  background: linear-gradient(#187196, #135776);
+  box-shadow:
+    0 2px 0 #080c0f,
+    0 4px 4px #0005,
+    inset 0 1px 1px #fff7;
+  color: white;
+  padding: 2px;
+  gap: 5px;
+  font: bold 12px Arial;
+  height: 100%;
+}
+#creep {
+  width: min(100%, 96px);
+  height: 37px;
+  background: linear-gradient(#425360, #23333c);
+}
+#creep span {
+  color: #c6d0d4;
+  font: bold 10px Arial;
+  text-transform: uppercase;
+}
+#creep[aria-pressed="true"],
+.axis button.down {
+  color: #1f2727;
+  background: #ffce63;
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 1px #0009,
+    inset 0 0 6px #f98701;
+}
+#creep[aria-pressed="true"] span {
+  color: #473300;
+}
+#creep:hover,
+.axis button:hover {
+  filter: brightness(1.12);
+}
+.hmi {
+  background: linear-gradient(155deg, #163e59, #092338 74%);
+  border: 8px solid #151c22;
+  border-radius: 6px;
+  box-shadow:
+    0 -2px 1px #555c61,
+    0 3px 5px #0009,
+    inset 0 0 8px #000a;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 20px minmax(0, 1fr) auto 20px;
+  color: #e5f5fa;
+  text-align: center;
+}
+.hmiBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #081722;
+  padding: 0 8px;
+  letter-spacing: 1px;
+  font: 700 11px Inter;
+}
+#mode {
+  color: #69edc2;
+  font: 11px "IBM Plex Mono";
+}
+#mode.fault {
+  color: #ff7959;
+}
+.hmiGraphic {
+  display: grid;
+  grid-template-columns: 72% 28%;
+  padding: 0 6px;
+}
+.hmiGraphic svg {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.hmiValues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 10px;
+  color: #aac6d9;
+}
+.hmiValues div {
+  border: 1px solid #ffffff1f;
+  padding: 3px 0;
+}
+.hmiValues div:nth-child(n + 4) {
+  display: none;
+}
+.hmiValues span {
+  color: white;
+  font: 13px "IBM Plex Mono";
+  padding-left: 5px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#instruction {
+  background: #0b1c28;
+  color: #ffdb68;
+  font: 12px "IBM Plex Mono";
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 20px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.keyBank {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(5px, 0.7vw, 13px);
+  background: #b5c7a5;
+  border-radius: 5px;
+  padding: 11px;
+  box-shadow:
+    0 0 0 1px #919b85,
+    0 1px #fff;
+}
+.axis {
+  display: grid;
+  grid-template-rows: 16px repeat(2, minmax(0, 1fr));
+  text-align: center;
+  min-width: 0;
+  gap: 8px;
+}
+.axis b {
+  white-space: nowrap;
+  align-self: center;
+}
+.axis:nth-child(n + 3) button {
+  background-image: linear-gradient(#177c74, #0d524b);
+}
+.axis:nth-child(n + 3) button.down {
+  background: #ffce63;
+}
+.axis kbd {
+  font: 11px "IBM Plex Mono";
+  text-transform: uppercase;
+  border: 1px solid #ffffff55;
+  min-width: 16px;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+.drivePod {
+  background: linear-gradient(115deg, #fafaf4, #d4d4c9);
+  border-radius: 5px;
+  box-shadow:
+    0 2px 4px #161f2966,
+    0 0 0 1px #b2b4ae;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.driveLights {
+  display: flex;
+  width: 100%;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  gap: 4px;
+}
+.driveLights span {
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.1px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+}
+.driveLights span:after {
+  content: "";
+  background: radial-gradient(circle at 38% 30%, #b49f68, #8f620a 50%, #734700);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  box-shadow:
+    0 0 0 2px #343838,
+    0 2px 3px 2px #0007;
+}
+#driveLamp:after {
+  background: radial-gradient(circle at 38% 30%, #699e8e, #056d54 50%, #054739);
+}
+#waitLamp.lit:after {
+  background: radial-gradient(circle at 38% 30%, #fff4ae, #ffb918 45%, #ec7400);
+  box-shadow:
+    0 0 0 2px #8b6113,
+    0 0 10px 3px #ffb61790;
+}
+#driveLamp.lit:after {
+  background: radial-gradient(circle at 38% 30%, #dbffdd, #2cffb7 45%, #00bd8a);
+  box-shadow:
+    0 0 0 2px #115643,
+    0 0 10px 3px #1bff9b80;
+}
+.stick {
+  position: relative;
+  height: 64%;
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+}
+.stick:before {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  border-radius: 10%;
+  background: repeating-radial-gradient(
+      circle,
+      #161b1f 0,
+      #101317 4px,
+      #424a50 6px,
+      #14191d 8px
+    )
+    center/100% 100%;
+  border: 3px solid #24292d;
+  box-shadow: 0 2px 5px #0008;
+}
+.stick:active {
+  cursor: grabbing;
+}
+.stick i {
+  position: absolute;
+  inset: 27%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 40% 32%,
+    #555f66,
+    #30363b 58%,
+    #121416 62%
+  );
+  border: 2px solid #22282d;
+  box-shadow:
+    0 6px 1px #111416,
+    0 8px 9px #000b,
+    inset 0 2px 2px #9099a2;
+}
+.stick span {
+  width: 13%;
+  height: 15%;
+  clip-path: polygon(
+    50% 0,
+    100% 56%,
+    70% 56%,
+    70% 100%,
+    30% 100%,
+    30% 56%,
+    0 56%
+  );
+  background: #333a3f;
+  position: absolute;
+}
+.stick span:first-child {
+  top: 0;
+}
+.stick span:nth-child(2) {
+  left: 0;
+  transform: rotate(-90deg);
+}
+.stick span:nth-child(3) {
+  right: 0;
+  transform: rotate(90deg);
+}
+.stick span:nth-child(4) {
+  bottom: 0;
+  transform: rotate(180deg);
+}
+.legacy .hmi {
+  grid-template-rows: 20px 1fr 20px;
+  background: #101928;
+}
+.legacy .hmiGraphic {
+  display: none;
+}
+.legacy .hmiValues {
+  gap: 4px;
+  padding: 5px;
+}
+.legacy .hmiValues div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(150deg, #2d609f, #143e7b);
+  border: 1px solid #7799bc;
+  color: #f2fbff;
+  border-radius: 2px;
+}
+.legacy .hmiValues span {
+  padding: 0;
+}
+.legacy .keyBank {
+  color: #eee;
+  background: #303537;
+  box-shadow:
+    inset 0 0 4px #000b,
+    0 1px 2px #fff;
+}
+.legacy .axis:nth-child(n + 3) button:not(.down) {
+  background: linear-gradient(#ae412f, #782315);
+}
+.legacy #instruction {
+  color: #78edba;
+}
+@media (max-width: 1320px) {
+  .axis kbd {
+    display: none;
+  }
+  .axis b {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .hmiValues span {
+    display: block;
+    padding: 0;
+    font-size: 12px;
+  }
+  .hmiValues div {
+    font-size: 9px;
+  }
+  .driveLights span {
+    font-size: 8px;
+  }
+  footer {
+    column-gap: 1.35vw;
+    padding-inline: 1.35vw;
+  }
+}
+@media (max-width: 1100px) {
+  footer {
+    grid-template-columns: 1fr 0.62fr 1.5fr 2.1fr 0.87fr;
+  }
+  .keyBank {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    padding: 7px;
+  }
+  .axis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 13px 1fr;
+    gap: 3px;
+  }
+  .axis b {
+    grid-column: 1/-1;
+  }
+  .axis button {
+    font-size: 11px;
+  }
+  .hmiBar {
+    font-size: 10px;
+    letter-spacing: 0;
+    padding: 0 3px;
+  }
+  #instruction {
+    font-size: 10px;
+  }
+  .hmi {
+    border-width: 6px;
+  }
+  .stick {
+    max-height: 96px;
+  }
+  .safety {
+    gap: 17px;
+  }
+  #creep {
+    font-size: 11px;
+    flex-direction: column;
+    gap: 0;
+  }
+}
+@media (max-width: 900px) {
+  footer {
+    grid-template-columns: 0.85fr 75px 1.25fr 2fr 105px;
+    gap: 10px;
+    padding-inline: 10px;
+  }
+  .cameraCase {
+    max-height: 118px;
+  }
+  .cameraTrim {
+    font-size: 9px;
+  }
+  .cameraTrim svg {
+    width: 12px;
+  }
+  .hmiBar,
+  #mode {
+    font-size: 9px;
+  }
+  #instruction {
+    font-size: 9px;
+  }
+  .axis button {
+    font-size: 10px;
+  }
+  .hmiValues span {
+    font-size: 11px;
+  }
+  .driveLights span {
+    max-width: 40px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait),
+  (max-width: 760px) and (min-height: 531px) {
+  :root {
+    --deck: clamp(218px, 30vh, 272px);
+  }
+  footer {
+    grid-template-columns: 1fr 72px 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 9px max(9px, env(safe-area-inset-bottom));
+  }
+  footer .cameraCase {
+    height: 100%;
+    max-height: none;
+  }
+  footer > div.drivePod {
+    grid-area: 1/3/2/4;
+    width: 100%;
+    max-width: none;
+    flex-direction: column;
+  }
+  .hmi {
+    display: none;
+  }
+  .keyBank {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .axis {
+    grid-template-columns: 1fr;
+    grid-template-rows: 13px 1fr 1fr;
+    gap: 5px;
+  }
+  .axis button {
+    font-size: 12px;
+  }
+  .axis b {
+    font-size: 10px;
+  }
+  .safety {
+    gap: 12px;
+  }
+  #creep {
+    height: 33px;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .driveLights span {
+    flex-direction: row;
+    max-width: 50px;
+  }
+  .driveLights span:after {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+  }
+  .stick {
+    height: 74%;
+  }
+  .legacy .keyBank {
+    padding: 2px;
+  }
+  footer .safety #stop {
+    width: 46px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  :root {
+    --deck: 109px;
+  }
+  footer {
+    grid-template-columns: minmax(90px, 1fr) 68px minmax(0, 1.54fr) minmax(
+        230px,
+        2.12fr
+      ) 91px;
+    gap: 9px;
+    padding: 5px 9px 6px;
+  }
+  .axis {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 10px 1fr;
+    gap: 2px;
+  }
+  .axis b {
+    font-size: 9px;
+    grid-column: 1/-1;
+  }
+  .axis button {
+    font-size: 10px;
+  }
+  .axis kbd {
+    display: none;
+  }
+  .keyBank {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 2px;
+  }
+  footer .safety #stop {
+    width: 42px;
+    font-size: 9px;
+    box-shadow:
+      inset 0 2px 3px #ffc5ae9c,
+      0 2px #630609,
+      0 0 0 6px #ffbd23,
+      0 2px 2px 7px #a06800;
+  }
+  #creep {
+    height: 28px;
+    flex-direction: row;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .safety {
+    gap: 13px;
+  }
+  .hmi,
+  .legacy .hmi {
+    grid-template-rows: 14px 1fr auto 0;
+    border-width: 4px;
+  }
+  .hmiValues div {
+    padding: 0;
+  }
+  .legacy .hmiValues {
+    grid-row: 2;
+    gap: 2px;
+  }
+  .legacy .hmiValues div {
+    padding: 0;
+    font-size: 8px;
+  }
+  #instruction {
+    display: none;
+  }
+  .stick {
+    height: 69%;
+  }
+  .driveLights span {
+    font-size: 7px;
+    max-width: 38px;
+  }
+  .driveLights span:after {
+    width: 9px;
+    height: 9px;
+  }
+}
+@media (max-width: 670px) and (max-height: 530px) and (orientation: landscape) {
+  footer {
+    grid-template-columns: 1fr 63px 2fr 80px;
+  }
+  .hmi {
+    display: none;
+  }
 }

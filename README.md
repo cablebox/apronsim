@@ -2,6 +2,12 @@
 
 [Open ApronSim](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site) in Google Chrome while signed into the owner's ChatGPT account. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
 
+## Operator station
+
+The two Jetway presets use a screen with a bridge diagram, steering dial and live length, floor and steering readings. On full-size desktops, click the rotary selector to start pre-check, engage auto-level once aligned or begin withdrawal after service. The canopy switch becomes active after auto-level. The yellow action button and Enter provide the same sequence on smaller screens. The legacy and nose-loader presets use a tile display. Portrait phone mode keeps the joystick, motion buttons and camera in view and hides the instrument screen.
+
+The under-cab monitor renders the same simulated apron as the forward view. Click it to expand or return. Its aim prioritizes the wheels and nearby obstructions. The bumper view and exact alignment readouts are simulator aids. See the [console evidence and differences](CONSOLES.md).
+
 ## Local development
 
 Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost URL with graphics acceleration enabled. WebGPU requires a secure context. Use localhost or HTTPS for hosted builds. The operator guide (?) shows the active backend. Three.js uses WebGL 2 when Chrome cannot supply a WebGPU adapter. On software WebGPU, a second canvas presents completed frames to work around missing compositor output. Software rendering may be slow. Build static files with `npm run build`. Then run `node offline.js` to embed scripts, fonts and styles in `scratch/ApronSim.html`.

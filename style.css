@@ -471,10 +471,6 @@ article b {
   .keys {
     gap: 3px;
   }
-  footer > div:nth-child(5) {
-    flex-direction: row;
-    width: 54%;
-  }
   #stop {
     width: 43%;
   }

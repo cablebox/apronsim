@@ -8,35 +8,97 @@ export function operatorPanel(footer) {
     ["Cab rotation", "qe", "Left", "Right"],
   ];
   footer.setAttribute("aria-label", "Jet bridge controls");
-  footer.innerHTML =
-    '<div class="consoleBar"><b>Bridge controls</b><span id="instruction"></span></div>' +
-    '<div class="stick" title="Drag up or down to drive, sideways to steer" aria-label="Travel and steering joystick"><span>FWD</span><span>L</span><span>R</span><span>REV</span><i></i></div>' +
-    groups
-      .map(
-        ([name, pair, ...labels]) =>
-          '<div class="axis"><b>' +
-          name +
-          "</b>" +
-          [...pair]
-            .map(
-              (k, i) =>
-                '<button aria-label="' +
-                name +
-                " " +
-                labels[i] +
-                '" data-key="' +
-                k +
-                '"><kbd>' +
-                k +
-                "</kbd>" +
-                labels[i] +
-                "</button>",
-            )
-            .join("") +
-          "</div>",
-      )
-      .join("") +
-    '<div class="safety"><button id="creep" aria-pressed="false">Creep <span>Off</span></button><button id="stop" data-i="OctagonAlert">E-stop</button></div>';
+  const axes = groups
+    .map(
+      ([name, pair, ...labels]) => `
+    <div class="axis"><b>${name}</b>
+      ${[...pair]
+        .map(
+          (k, i) => `<button aria-label="${name} ${labels[i]}" data-key="${k}">
+        <kbd>${k}</kbd><span>${labels[i]}</span>
+      </button>`,
+        )
+        .join("")}
+    </div>`,
+    )
+    .join("");
+  footer.innerHTML = `
+    <div class="cameraCase">
+      <div id="cctv" role="button" tabindex="0" aria-label="Expand wheel camera" title="Expand wheel camera"></div>
+      <div class="cameraTrim"><span></span>WHEEL CAM <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7V2h5M11 2h5v5M2 11v5h5M11 16h5v-5"/></svg></div>
+    </div>
+    <div class="safety">
+      <button id="stop" title="Emergency stop (Space)">E-stop</button>
+      <button id="creep" aria-pressed="false" title="Precision speed (Shift)">Creep <span>Off</span></button>
+    </div>
+    <div class="hmi">
+      <div class="hmiBar"><b id="hmiName"></b><span id="mode"></span></div>
+      <div class="hmiGraphic">
+        <svg viewBox="0 0 200 66" aria-hidden="true">
+          <defs>
+            <pattern id="corrugation" width="4" height="22" patternUnits="userSpaceOnUse"><rect width="4" height="22" fill="#9cbede"/><path d="M0 0V22" stroke="#377093" stroke-width="2"/></pattern>
+          </defs>
+          <path d="M4 59H196" stroke="#7596aa" stroke-dasharray="4 2"/>
+          <rect x="15" y="30" width="7" height="27" fill="#9bb5c8"/>
+          <g id="hmiShaft">
+            <rect x="17" y="13" width="66" height="19" fill="url(#corrugation)" stroke="#cacfdc"/>
+            <rect id="hmiTunnel" x="58" y="12" width="78" height="22" fill="url(#corrugation)" stroke="#dee5ec"/>
+          </g>
+          <path d="M6 31V13L11 9H25L28 13V31Z" fill="#b7d5e8" stroke="#e7f0f9"/>
+          <path d="M10 14V29M16 14V29M23 14V29" stroke="#527991" stroke-width="2"/>
+          <g id="hmiBogie"><rect x="-2" y="16" width="5" height="36" fill="#83a1ad"/><rect x="-9" y="48" width="19" height="5" rx="1" fill="#f5b643"/>
+          <g fill="#101a2b" stroke="#a2c3dc" stroke-width="2"><circle r="5" cx="-6" cy="53"/><circle r="5" cx="6" cy="53"/></g></g>
+          <g id="hmiCab"><path d="M-6 -12H15L19 -7V12H-6Z" fill="#bfdaef" stroke="white"/><path fill="#365872" d="M5 -9H15V1H5Z"/>
+          <path d="M21 -9V13" stroke-width="3" stroke="#f9c14d"/></g>
+        </svg>
+        <svg viewBox="0 0 76 70" aria-label="Wheel heading indicator">
+          <circle cx="38" cy="34" r="30" fill="#9aafb8" stroke="#7398aa"/>
+          <circle cx="38" cy="34" r="26" stroke="#416375" stroke-width="4" stroke-dasharray=".9 5.9" fill="none"/>
+          <path d="M38 3V12M7 34H16M60 34H69" stroke="white"/>
+          <g id="hmiWheel">
+            <rect x="27" y="31" width="22" height="6" fill="#153446"/>
+            <rect x="22" y="24" width="8" height="20" rx="2" fill="#0a1d29"/>
+            <rect x="46" y="24" width="8" height="20" rx="2" fill="#0a1d29"/>
+          </g>
+          <path d="M38 15L44 28H32Z" fill="#ea252f" stroke="#842128" stroke-width=".7"/>
+        </svg>
+      </div>
+      <div class="hmiValues">
+        <div>Length<span id="hmiLength"></span></div>
+        <div>Floor<span id="hmiHeight"></span></div>
+        <div>Steer<span id="hmiSteer"></span></div>
+        <div>Cab<span id="hmiAngle"></span></div>
+        <div>Speed<span id="hmiSpeed"></span></div>
+        <div>Canopy<span id="hmiSeal"></span></div>
+      </div>
+      <div id="instruction"></div>
+    </div>
+    <div class="keyBank">${axes}</div>
+    <div class="drivePod">
+      <div class="driveLights"><span id="waitLamp">Wait to drive</span><span id="driveLamp">Drive enabled</span></div>
+      <div class="stick" title="Drag up or down to drive, sideways to steer" aria-label="Travel and steering joystick">
+        <span></span><span></span><span></span><span></span><i></i>
+      </div>
+    </div>`;
+  const find = (id) => footer.querySelector("#" + id);
+  const cctv = find("cctv");
+  cctv.onclick = () => {
+    const views = document.querySelectorAll("nav button");
+    views[views[2].classList.contains("selected") ? 0 : 2].click();
+  };
+  cctv.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.stopPropagation();
+      e.preventDefault();
+      cctv.click();
+    }
+  };
+  const instruments = Object.fromEntries(
+    [...footer.querySelectorAll("[id]")].map((el) => [el.id, el]),
+  );
+  function set(id, v) {
+    if (instruments[id].textContent !== v) instruments[id].textContent = v;
+  }
   const pad = footer.querySelector(".stick"),
     knob = pad.querySelector("i"),
     creep = footer.querySelector("#creep");
@@ -119,19 +181,89 @@ export function operatorPanel(footer) {
     const on = !!input.shift;
     creep.setAttribute("aria-pressed", String(on));
     creep.querySelector("span").textContent = on ? "On" : "Off";
-    footer.querySelector("#instruction").textContent = s.failed
-      ? "Reset after contact"
-      : s.stop
-        ? "Stopped · Press Resume"
-        : s.phase === "clearance"
-          ? "Begin with Pre-check"
-          : s.wait > 0
-            ? "Wait to drive"
-            : s.locked
-              ? "Drive locked"
-              : s.done
-                ? "Cycle complete"
-                : "Hold buttons or drag the stick";
+    const locked =
+      s.stop ||
+      s.failed ||
+      s.locked ||
+      s.done ||
+      s.hazard?.phase === "removing" ||
+      s.hazard?.mustRelease;
+    const waiting = s.phase === "clearance" || s.wait > 0;
+    const enabled = !locked && !waiting;
+    footer.classList.toggle("legacy", s.m >= 2);
+    instruments.stop.classList.toggle("latched", s.stop);
+    instruments.waitLamp.classList.toggle("lit", !!waiting && !locked);
+    instruments.driveLamp.classList.toggle("lit", enabled);
+    instruments.mode.classList.toggle("fault", !!(s.stop || s.failed));
+    set(
+      "hmiName",
+      ["Jetway A2", "Jetway AT2", "Hydraulic", "Nose Loader"][s.m],
+    );
+    set(
+      "mode",
+      s.failed
+        ? "Fault"
+        : s.stop
+          ? "Stop"
+          : s.phase === "parked"
+            ? "Clear"
+            : s.phase === "retract"
+              ? "Retract"
+              : s.locked
+                ? "Auto level"
+                : waiting
+                  ? "Standby"
+                  : on
+                    ? "Creep"
+                    : "Operate",
+    );
+    const length = Math.hypot(s.x - s.px, s.z - s.pz);
+    set("hmiLength", length.toFixed(2) + " m");
+    set("hmiHeight", s.h.toFixed(2) + " m");
+    set("hmiSteer", s.steer.toFixed(1) + "°");
+    set("hmiAngle", s.yaw.toFixed(1) + "°");
+    set("hmiSpeed", s.v.toFixed(2) + " m/s");
+    set("hmiSeal", Math.round(s.seal * 100) + "%");
+    // Side elevation with fixed rotunda and moving bogie. Match the true tunnel grade.
+    const reach = length * 5.1;
+    const grade = Math.atan2(3.55 - s.h, length);
+    const cabX = 17 + reach,
+      cabY = 23 + reach * Math.tan(grade);
+    instruments.hmiTunnel.setAttribute("width", reach - 41);
+    instruments.hmiShaft.setAttribute(
+      "transform",
+      `rotate(${(grade * 180) / Math.PI} 17 23)`,
+    );
+    instruments.hmiBogie.setAttribute("transform", `translate(${cabX - 13} 0)`);
+    instruments.hmiCab.setAttribute("transform", `translate(${cabX} ${cabY})`);
+    instruments.hmiWheel.setAttribute("transform", `rotate(${s.steer} 38 34)`);
+    set(
+      "instruction",
+      s.failed
+        ? "Contact · Reset required"
+        : s.stop
+          ? "Stopped · Press Resume"
+          : s.hazard?.phase === "removing"
+            ? "Ramp crew clearing path"
+            : s.phase === "clearance"
+              ? "Begin with Pre-check"
+              : s.wait > 0
+                ? "Wait to drive"
+                : s.phase === "parked"
+                  ? "Cycle complete"
+                  : s.phase === "withdraw"
+                    ? "Reverse 2–3 m"
+                    : s.limit ||
+                      (s.locked
+                        ? "Drive locked"
+                        : "Hold buttons or drag stick"),
+    );
+    if (owner === null) {
+      const dx = Number(input.d || 0) - Number(input.a || 0),
+        dy = Number(input.s || 0) - Number(input.w || 0);
+      knob.style.transform =
+        dx || dy ? `translate(${dx * 52}%,${dy * 52}%)` : "";
+    }
   }
   return { read, display, release, reset };
 }

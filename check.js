@@ -40,7 +40,11 @@ try {
   let guide = await p.textContent("article");
   assert.ok(guide.includes(process.env.GL ? "WebGL" : "WebGPU"));
   await p.click("#close");
-  await p.click("#dock");
+  await p.click("#cctv");
+  await p.waitForSelector("#radio");
+  await p.click("#cctv");
+  await p.waitForSelector("#radio", { state: "hidden" });
+  await p.click("#modeKey");
   await p.click("#confirm");
   await p.waitForFunction(
     () =>
@@ -53,6 +57,11 @@ try {
     () => parseFloat(document.querySelector("#wheel").textContent) > 0,
   );
   await p.keyboard.up("d");
+  assert.ok(parseFloat(await p.textContent("#hmiSteer")) > 0);
+  assert.match(
+    await p.getAttribute("#hmiWheel", "transform"),
+    /^rotate\([1-9.0]+/,
+  );
   await p.keyboard.press("Space");
   await p.waitForSelector("#state.red");
   await p.click("#reset");

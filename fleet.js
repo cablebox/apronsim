@@ -168,13 +168,45 @@ export const fleet = [
 for (const f of fleet) {
   const nose = f.doors[0][0],
     end = f.body - nose;
-  f.profile = [
-    [-nose, 0.02, -0.27],
-    [-nose * 0.97, 0.2, -0.25],
-    [-nose * 0.9, 0.36, -0.22],
-    [-nose * 0.78, 0.54, -0.14],
-    [-nose * 0.66, 0.7, -0.06],
-    [-nose * 0.5, 0.86, -0.02],
+  // Approximate radome, flight deck brow and crown stations. Keep the
+  // docking region in the same loft used by the seal contact solver.
+  const forebody = [
+    [
+      [0.99, 0.095, -0.28],
+      [0.94, 0.236, -0.262],
+      [0.85, 0.366, -0.213],
+      [0.78, 0.46, -0.16],
+      [0.65, 0.71, -0.05],
+      [0.51, 0.88, -0.015],
+    ],
+    [
+      [0.99, 0.107, -0.22],
+      [0.94, 0.244, -0.21],
+      [0.85, 0.405, -0.155],
+      [0.78, 0.53, -0.115],
+      [0.65, 0.747, -0.05],
+      [0.51, 0.875, -0.01],
+    ],
+    [
+      [0.99, 0.113, -0.16],
+      [0.94, 0.28, -0.145],
+      [0.85, 0.48, -0.1],
+      [0.78, 0.59, -0.075],
+      [0.65, 0.755, -0.032],
+      [0.51, 0.869, -0.008],
+    ],
+    [
+      [0.99, 0.106, -0.185],
+      [0.94, 0.267, -0.16],
+      [0.85, 0.467, -0.122],
+      [0.78, 0.592, -0.078],
+      [0.65, 0.766, -0.031],
+      [0.51, 0.894, -0.009],
+    ],
+  ][fleet.indexOf(f)];
+  const stations = [
+    [-nose, 0, forebody[0][2]],
+    ...forebody.map(([x, r, k]) => [-nose * x, r, k]),
     [-nose * 0.28, 0.97, 0],
     [-nose * 0.13, 1, 0],
     [end * 0.76, 1, 0],
@@ -183,10 +215,40 @@ for (const f of fleet) {
     [end * 0.94, 0.43, 0.43],
     [end, 0.047, 0.64],
   ];
+  f.profile = [];
+  for (let i = 0; i < stations.length - 1; i++) {
+    const a = stations[Math.max(0, i - 1)],
+      b = stations[i],
+      c = stations[i + 1],
+      d = stations[Math.min(i + 2, stations.length - 1)];
+    const dx = c[0] - b[0],
+      steps = i === 8 ? 1 : 8;
+    for (let j = 0; j < steps; j++) {
+      const t = j / steps;
+      f.profile.push(
+        b.map((v, k) => {
+          if (!k || i === 7 || i === 8) return v + (c[k] - v) * t;
+          const m = ((c[k] - a[k]) * dx) / (c[0] - a[0]),
+            n = ((d[k] - v) * dx) / (d[0] - b[0]);
+          return (
+            v +
+            (c[k] - v) * t * t * (3 - 2 * t) +
+            t * (1 - t) * ((1 - t) * m - t * n)
+          );
+        }),
+      );
+    }
+  }
+  f.profile.push(stations.at(-1));
 }
 export function halfBreadth(f, x, y) {
-  let i = 1;
-  while (i < f.profile.length - 1 && f.profile[i][0] < x) i++;
+  let lo = 1,
+    i = f.profile.length - 1;
+  while (lo < i) {
+    const mid = (lo + i) >> 1;
+    if (f.profile[mid][0] < x) lo = mid + 1;
+    else i = mid;
+  }
   const [a, b, c] = f.profile[i - 1],
     [d, e, k] = f.profile[i];
   const t = Math.max(0, Math.min(1, (x - a) / (d - a)));
