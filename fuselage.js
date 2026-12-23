@@ -1,0 +1,280 @@
+import { aircraftFinish } from "./finish.js";
+import { cockpit } from "./flight-deck.js";
+import * as T from "three/webgpu";
+import { fleet, halfBreadth } from "./fleet.js";
+import { cabinWindows } from "./cabin-windows.js";
+import { cutDoor, doorPanel, doorOutline } from "./door-panel.js";
+import { paintDoor } from "./door-paint.js";
+
+const ink = "#112d52",
+  aqua = "#11aeb5";
+function path(c, points, color, stroke, width = 0.01) {
+  c.beginPath();
+  points.forEach((p) => c.lineTo(...p));
+  if (color) {
+    c.closePath();
+    c.fillStyle = color;
+    c.fill();
+  }
+  if (stroke) {
+    c.lineWidth = width;
+    c.strokeStyle = stroke;
+    c.stroke();
+  }
+}
+function paint(c, W, H, f, id, side, start, end) {
+  const n = f.doors[0][0],
+    h = f.sills[f.nominal] - f.center,
+    big = id > 1;
+  c.scale(W / (end - start), H / f.depth);
+  c.translate(-start, f.depth / 2);
+  const skin = c.createLinearGradient(0, -f.depth * 0.5, 0, f.depth * 0.5);
+  ["#e4e9ed", "#fafbfc", "#f0f3f5", "#c4cdd8", "#9aaaba"].forEach((v, i) =>
+    skin.addColorStop([0, 0.225, 0.55, 0.86, 1][i], v),
+  );
+  c.fillStyle = skin;
+  c.fillRect(start, -f.depth / 2, end - start, f.depth);
+  const belt = f.depth * 0.285;
+  for (let [pad, color] of [
+    [0, aqua],
+    [0.058, "#f3f7f8"],
+    [0.079, ink],
+  ]) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(-n, belt + 0.48 + pad);
+    c.bezierCurveTo(
+      -n * 0.5,
+      belt + 0.13 + pad,
+      1,
+      belt + 0.005 + pad,
+      8,
+      belt + pad,
+    );
+    c.bezierCurveTo(
+      f.body * 0.43,
+      belt + pad,
+      f.body * 0.63,
+      belt + pad,
+      f.body * 0.89,
+      -f.depth * 0.36 + pad,
+    );
+    c.lineTo(f.body, 4);
+    c.lineTo(-n, 4);
+    c.fill();
+  }
+  for (let x = -n * 0.68; x < f.body; x += 1.08) {
+    if (x < start - 1 || x > end) continue;
+    path(
+      c,
+      [
+        [x, -4],
+        [x, 4],
+      ],
+      null,
+      "#3b536822",
+      0.003,
+    );
+    for (let y = -3; y < 3; y += 0.049) {
+      c.fillStyle = "#2038542b";
+      c.fillRect(x + 0.013, y, 0.004, 0.005);
+    }
+  }
+  for (let y of [-1.29, -0.065, 0.63])
+    path(
+      c,
+      [
+        [-n * 0.72, y],
+        [f.body * 0.71, y],
+      ],
+      null,
+      "#172f481c",
+      0.004,
+    );
+  const doors = side < 0 && f.right ? f.right : f.doors;
+  cabinWindows(c, id, f, side);
+  c.fillStyle = ink;
+  c.font = "italic bold " + (big ? 0.806 : 0.52) + "px sans-serif";
+  c.save();
+  const titleY = -h - (big ? 1.63 : 1.38);
+  c.translate(big ? 1.96 : 1.58, titleY);
+  c.scale(1.21, 1);
+  c.fillText("NORTHSTAR", 0, 0);
+  c.restore();
+  const scale = big ? 0.44 : 0.3;
+  c.save();
+  c.translate(big ? 1.38 : 1.13, titleY - scale * 0.59);
+  c.scale(scale, scale);
+  for (let i = 0; i < 4; i++) {
+    path(
+      c,
+      [
+        [0, 0],
+        [0.18, -0.21],
+        [0, -1],
+        [-0.19, -0.21],
+      ],
+      i % 2 ? ink : aqua,
+    );
+    c.rotate(Math.PI / 2);
+  }
+  c.restore();
+  c.font = "bold .115px sans-serif";
+  c.fillStyle = ink;
+  c.fillText(
+    ["BOEING 737 MAX 8", "EMBRAER 175", "BOEING 787-9", "AIRBUS A350-900"][id],
+    0.96,
+    -h + 0.015,
+  );
+
+  const seam = [1.37, 1.12, 1.21, 1.49][id] - n;
+  path(
+    c,
+    [
+      [seam, -1.2],
+      [seam, 0.12],
+      [seam, 2],
+    ],
+    null,
+    "#97a2ab",
+    0.007,
+  );
+  for (let [x, y, w, l] of [
+    [-1.38, 0.27, 0.28, 0.19],
+    [-1.1, 0.265, 0.075, 0.13],
+    [-1.01, 0.265, 0.075, 0.13],
+    [-2, 0.52, 0.124, 0.095],
+    [-0.48, 0.75, 0.21, 0.106],
+  ]) {
+    c.beginPath();
+    c.roundRect(x, y, w, l, 0.015);
+    c.lineWidth = 0.006;
+    c.strokeStyle = "#79838c";
+    c.stroke();
+    c.fillStyle = "#778799";
+    c.fillRect(x + 0.015, y + 0.02, 0.027, 0.011);
+  }
+  for (let [station, w, height, delta] of doors) {
+    c.save();
+    c.translate(station - n, -h - delta - height);
+    paintDoor(c, id, w, height, side === 1 && station === n);
+    c.restore();
+  }
+}
+export function fuselage(g, id, decals, { mesh, texture, beam, oval }) {
+  const f = fleet[id],
+    n = f.doors[0][0],
+    h = f.sills[f.nominal],
+    r = f.width / 2,
+    ry = f.depth / 2,
+    end = f.body - n;
+  for (let side of [1, -1]) {
+    const pos = (x, y, d = 0.009) => [x, y, side * (halfBreadth(f, x, y) + d)];
+    for (const [start, stop, W, H] of [
+      [-n, 8, 4096, 1536],
+      [8, end, 3072, 512],
+    ]) {
+      const map = decals
+        ? texture(W, H, (c, w, l) => paint(c, w, l, f, id, side, start, stop))
+        : null;
+      const geo = new T.BufferGeometry(),
+        v = [],
+        uv = [],
+        idx = [],
+        steps = 96;
+      const sections = f.profile.filter(([x]) => x >= start && x <= stop);
+      const barrel = [8, f.center + ry, f.center - ry, r];
+      if (start === 8) sections.unshift(barrel);
+      else sections.push(barrel);
+      const opening =
+        start < 0
+          ? cockpit(
+              g,
+              id,
+              f,
+              side,
+              decals,
+              { mesh, texture, beam },
+              sections,
+              steps,
+              map,
+            )
+          : null;
+      const normals = [];
+      for (const [row, [x, top, bottom, width]] of sections.entries()) {
+        const prev = sections[Math.max(0, row - 1)],
+          next = sections[Math.min(sections.length - 1, row + 1)];
+        const dx = next[0] - prev[0],
+          dy = top - bottom;
+        for (let j = 0; j <= steps; j++) {
+          const t = Math.PI * (j / steps - 0.5),
+            sn = Math.sin(t),
+            cs = Math.cos(t),
+            u = (sn + 1) * 0.5,
+            i = v.length / 3;
+          const Y = bottom + dy * u;
+          v.push(x, Y, side * width * cs);
+          uv.push((x - start) / (stop - start), 0.5 + (Y - f.center) / f.depth);
+          if (!width) normals.push(-1, 0, 0);
+          else {
+            const ny = (2 * sn) / dy,
+              nz = cs / width,
+              nx =
+                -(
+                  (next[1] - prev[1]) * u * ny +
+                  (next[2] - prev[2]) * (1 - u) * ny +
+                  (next[3] - prev[3]) * cs * nz
+                ) / dx,
+              len = Math.hypot(nx, ny, nz);
+            normals.push(nx / len, ny / len, (side * nz) / len);
+          }
+          if (j && i > steps && !opening?.(row, j)) {
+            const a = i - steps - 2;
+            idx.push(a, i - 1, i, a, i, a + 1);
+          }
+        }
+      }
+      if (side < 0) idx.reverse();
+      const material = decals ? aircraftFinish(map) : 0xf0f3f5;
+      if (decals && side === 1 && start < 0) {
+        const [, width, height, delta] = f.doors[0];
+        geo.setIndex(cutDoor(v, normals, uv, idx, width, height, h + delta));
+        doorPanel(g, id, material, { mesh, texture }, f);
+      } else geo.setIndex(idx);
+      geo.setAttribute("position", new T.Float32BufferAttribute(v, 3));
+      geo.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
+      geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      mesh(g, geo, material);
+    }
+    for (let [station, w, height, delta] of side < 0 && f.right
+      ? f.right
+      : f.doors) {
+      const x = station - n,
+        base = h + delta;
+      const pts = doorOutline(x, w, height, base);
+      pts.forEach(([a, b], i) => {
+        const [u, v] = pts[(i + 1) % pts.length],
+          steps = Math.ceil(Math.hypot(u - a, v - b) / 0.1);
+        const pt = (t) => pos(a + (u - a) * t, b + (v - b) * t, -0.008);
+        for (let j = 0; j < steps; j++)
+          beam(
+            g,
+            pt(j / steps),
+            pt((j + 1) / steps),
+            0.026,
+            0x586571,
+          ).castShadow = false;
+      });
+    }
+    for (let [x, y] of [
+      [-0.531, id === 1 ? -0.17 : -0.115],
+      [-0.431, 0.008],
+    ]) {
+      const a = pos(x * n, f.center + y * ry),
+        b = [a[0] - 0.066, a[1] - 0.013, a[2] + side * 0.14];
+      oval(g, ...a, 0.067, 0.043, 0.016, 0x81909a);
+      beam(g, a, b, 0.031, 0x9da9b1);
+      beam(g, b, [b[0] - 0.165, b[1], b[2]], 0.018, 0xc8cbd1);
+    }
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+scratch/
+library-files/
+shared/
+view.jpg
+
+var/cache/fontconfig/
+sites/

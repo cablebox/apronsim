@@ -1,0 +1,55 @@
+#weather {
+  font-size: 12px;
+  color: white;
+}
+#weather svg,
+#weather.active {
+  color: var(--yellow);
+}
+.wx .choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.wx .choices:last-of-type {
+  grid-template-columns: repeat(2, 1fr);
+}
+.wx h3 {
+  margin: 15px 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #cbd8e6;
+}
+.wx p {
+  font-size: 13px;
+  margin: 12px 0;
+}
+.wx button {
+  justify-content: center;
+  min-height: 40px;
+}
+.wx #wxInfo {
+  color: #aebfce;
+}
+.wx #applyWeather {
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+  width: 100%;
+}
+@media (max-width: 1330px) {
+  #weather span {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  #fleet label {
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 540px) {
+  dialog:has(.wx) {
+    max-height: 94vh;
+    padding: 18px 24px;
+  }
+}

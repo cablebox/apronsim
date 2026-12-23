@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10171f">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <title>ApronSim · Jet bridge replays</title>
+  <style>
+    * { box-sizing: border-box }
+    :root {
+      --gold: #ffc332;
+      --line: #2c3947;
+      --sub: #aebdcd;
+      background: #0b121b;
+      color: #f6f8fc;
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    body, h1, h2, p { margin: 0 }
+    a { color: inherit; text-decoration: none }
+    a:focus-visible { outline: 3px solid white; outline-offset: 4px }
+    header { background: #10171f; border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top) }
+    nav, main {
+      max-width: 1120px;
+      margin: auto;
+      padding-left: max(18px, env(safe-area-inset-left));
+      padding-right: max(18px, env(safe-area-inset-right));
+    }
+    nav, .brand, .play, .caption, .section-title, .meta {
+      display: flex;
+      align-items: center;
+    }
+    nav, .caption, .section-title { justify-content: space-between; gap: 12px }
+    nav { min-height: 72px; padding-block: 10px }
+    .brand { font-size: 23px; font-weight: 750; letter-spacing: -1px }
+    .brand svg { margin-right: 8px; fill: var(--gold) }
+    .brand span, .meta svg, .caption::after, .download { color: var(--gold) }
+    .play {
+      justify-content: center;
+      gap: 9px;
+      background: var(--gold);
+      color: #111822;
+      border-radius: 9px;
+      padding: 11px 16px;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .play:hover { background: #ffda72 }
+    main { padding-top: clamp(24px,4vw,46px); padding-bottom: calc(44px + env(safe-area-inset-bottom)) }
+    h1, h2 { letter-spacing: -.035em; line-height: 1.14 }
+    h1 { font-size: clamp(29px,4vw,44px) }
+    h2 { font-size: clamp(23px,3vw,30px) }
+    .meta { color: var(--sub); gap: 8px; margin: 9px 0 19px; font-size: 15px }
+    video, img { width: 100%; height: auto; display: block; background: #070c12 }
+    video { border-radius: 14px; max-height: 75vh; outline: 1px solid var(--line) }
+    .download { display: inline-block; font-size: 14px; font-weight: 600; padding: 12px 0 }
+    .download:hover { text-decoration: underline }
+    .section-title { margin: 22px 0 18px; align-items: baseline; flex-wrap: wrap; row-gap: 4px }
+    .section-title p { font-size: 14px; color: var(--sub) }
+    .gallery { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 18px }
+    .shot {
+      display: block;
+      grid-column: span 2;
+      background: #131e2b;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .shot:nth-child(-n+2) { grid-column: span 3 }
+    .shot:hover, .shot:active { border-color: var(--gold) }
+    .caption { padding: 14px 16px }
+    .caption strong { display: block; font-size: 17px; letter-spacing: -.02em }
+    .caption small { display: block; color: var(--sub); font-size: 14px; margin-top: 1px }
+    .caption::after { content: ""; width: 11px; height: 11px; border-top: 2px solid; border-right: 2px solid; background: linear-gradient(-45deg,transparent 44%,currentColor 45% 55%,transparent 56%) }
+    @media(max-width: 800px) {
+      .gallery { gap: 14px }
+      .shot, .shot:nth-child(-n+2) { grid-column: span 3 }
+      .shot:nth-child(3) { grid-column: 1/-1 }
+    }
+    @media(max-width: 580px) {
+      nav { min-height: 64px }
+      .brand { font-size: 20px }
+      .brand svg { width: 28px; margin-right: 5px }
+      .play { font-size: 13px; padding-inline: 12px; gap: 5px }
+      .meta { font-size: 14px }
+      video { border-radius: 9px }
+      .gallery { display: flex; flex-direction: column }
+      .caption { padding: 12px 14px }
+      .section-title { margin-top: 14px }
+    }
+    .chapters {display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 2px}
+    .chapters button {border-radius:8px; padding:10px 12px; min-height:44px; font-weight:600; font-family:inherit; font-size:14px; color:inherit; background:#131e2b; border:1px solid var(--line); cursor:pointer}
+    .chapters time {font-variant-numeric:tabular-nums; color:var(--gold); margin-right:7px}
+    .chapters button[aria-current], .chapters button:hover {border-color:var(--gold)}
+    video {aspect-ratio: 1280 / 880; object-fit: contain}
+    #training,#sound-demo,#equipment, #conditions, #aircraft {scroll-margin-top: 16px}
+    .fleet .shot {grid-column:span 3}
+    .pair {display:flex; justify-content:space-between; padding:0 15px 5px; gap:6px; flex-wrap:wrap}
+    .pair a {font-size:14px; color:var(--gold); display:flex; align-items:center; min-height:44px}
+    .pair a:last-child {color:var(--sub)}
+    .pair a:hover {text-decoration:underline}
+    .fleet .caption {padding-bottom:0}
+    .detail {color:var(--sub); font-size:14px; margin:14px 0 35px}
+    .jump {color:var(--gold); margin-left:22px}
+    @media(max-width:580px){.jump {display:block; margin-left:0; padding-bottom:8px}}
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="ApronSim">
+      <a class="brand" href="./" aria-label="ApronSim home">
+        <svg aria-hidden="true" viewBox="0 0 40 34" width="35" height="32"><path d="M1 31 17 3h8L9 31zm12 0L27 7l12 24H20l4-7h4l-2-4-6 11z"/></svg>
+        Apron<span>Sim</span>
+      </a>
+      <a class="play" href="./">Open simulator <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <h1>Jet bridge replays</h1>
+    <p><a class="download" href="#training">New training screenshots</a><a class="download jump" href="#sound-demo">Listen to the new audio</a></p>
+    <section id="turnaround">
+      <div class="section-title"><h2>Docking and undocking at B12</h2><p>2 min 10 sec · Stereo · Accelerated replay</p></div>
+      <video controls playsinline preload="metadata" poster="./turnaround-b12-v1.jpg" aria-label="Full jet bridge procedure with sound and three failures">
+        <source src="./turnaround-b12-v2.mp4" type="video/mp4">
+        <a href="./turnaround-b12-v2.mp4">Open the turnaround video</a>
+      </video>
+      <div class="chapters" role="group" aria-label="Jump to an operating step or failure">
+        <button data-start="0"><time>0:00</time>Clearance</button>
+        <button data-start="11.65"><time>0:12</time>Approach</button>
+        <button data-start="34.05"><time>0:34</time>Canopy deployment</button>
+        <button data-start="49.55"><time>0:50</time>Service</button>
+        <button data-start="58.8"><time>0:59</time>Undocking</button>
+        <button data-start="61.05"><time>1:01</time>Canopy retraction</button>
+        <button data-start="80.05"><time>1:20</time>Parking</button>
+        <button data-start="97.5"><time>1:38</time>Excess speed</button>
+        <button data-start="108.15"><time>1:48</time>Canopy gap</button>
+        <button data-start="118.65"><time>1:59</time>Tracking loss</button>
+      </div>
+      <a class="download" href="./turnaround-b12-v2.mp4">Open the full video directly (MP4)</a>
+      <p class="meta">The yellow highlight shows the selected action. Travel and waits are shortened. The simulator supplies the sounds and illustrates one exercise procedure.</p>
+    </section>
+    <div class="section-title"><h2>Earlier approach drills</h2></div>
+    <p class="meta">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></svg>
+      49 seconds · Earlier clear-day replays · No audio
+    </p>
+    <video controls playsinline muted preload="metadata" poster="./approach.jpg" aria-label="Earlier clear-day replays of simulated jet bridge operations">
+      <source src="./demo.mp4" type="video/mp4">
+      <a href="./demo.mp4">Watch the MP4</a>
+    </video>
+    <div class="chapters" role="group" aria-label="Jump to a replay">
+      <button data-start="0"><time>0:00</time>Ramp check</button>
+      <button data-start="6.9"><time>0:07</time>737 MAX 8</button>
+      <button data-start="21.9"><time>0:22</time>E175</button>
+      <button data-start="33.8"><time>0:34</time>787-9</button>
+      <button data-start="41"><time>0:41</time>A350-900</button>
+    </div>
+    <script>
+      for (const player of document.querySelectorAll("video")) {
+      const buttons = Array.from(player.nextElementSibling.querySelectorAll("[data-start]"));
+      player.addEventListener("play", () => {
+        for (const other of document.querySelectorAll("video, audio")) if (other !== player) other.pause();
+      });
+      for (const button of buttons) button.onclick = () => {
+        player.currentTime = Number(button.dataset.start) + .04;
+        player.play().catch(() => player.focus());
+      };
+      function markChapter(){
+        const active = buttons.filter(b => Number(b.dataset.start) <= player.currentTime).pop();
+        for(const b of buttons) {
+          if (b === active) b.setAttribute("aria-current", "true");
+          else b.removeAttribute("aria-current");
+        }
+      }
+      player.addEventListener("timeupdate", markChapter);
+      markChapter();
+      }
+      document.addEventListener("play", event => {
+        if (event.target.tagName === "AUDIO") document.querySelectorAll("video").forEach(v=>v.pause());
+      },true);
+    </script>
+    <a class="download" href="./demo.mp4">Open video directly (MP4) <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" fill="none" d="M1 11L11 1M2 1h9v9"/></svg></a>
+    <a class="download jump" href="#aircraft">Browse aircraft close-ups</a>
+    <a class="download jump" href="#conditions">View weather and ramp drills</a>
+    <a class="download jump" href="#equipment">View updated ramp equipment</a>
+    <section id="sound-demo">
+      <div class="section-title"><h2>Inside the cab</h2><p>22 seconds · Live sound engine sample</p></div>
+      <audio controls preload="none" style="width:100%" src="./cab-sound-v1.mp3"></audio>
+      <p class="meta">Rain, start warning, steering, travel and lift. At 13 seconds the sample cuts to canopy deployment, followed by the auto-level alarm.</p>
+      <a class="download" href="./cab-sound-v1.mp3">Play MP3 directly</a>
+    </section>
+    <section id="training">
+      <div class="section-title"><h2>Full procedure</h2><p>Tap a screenshot to open its own image file.</p></div>
+      <div class="gallery fleet">
+        <a class="shot" href="./training-seal-64a9456652.jpg">
+          <img src="./training-seal-64a9456652.jpg" alt="737 MAX 8 · Canopy inspection" style="aspect-ratio:8/5">
+          <div class="caption"><strong>737 MAX 8 · Canopy inspection</strong></div>
+        </a>
+        <a class="shot" href="./training-open-3c5ea5164d.jpg">
+          <img src="./training-open-3c5ea5164d.jpg" alt="737 MAX 8 · Crew opens L1" style="aspect-ratio:8/5">
+          <div class="caption"><strong>737 MAX 8 · Crew opens L1</strong></div>
+        </a>
+        <a class="shot" href="./training-door1-f5c0b686de.jpg">
+          <img src="./training-door1-f5c0b686de.jpg" alt="E175 · Stacked displays" style="aspect-ratio:8/5">
+          <div class="caption"><strong>E175 · Stacked displays</strong></div>
+        </a>
+        <a class="shot" href="./training-door2-765c03210a.jpg">
+          <img src="./training-door2-765c03210a.jpg" alt="787-9 · L1 threshold" style="aspect-ratio:8/5">
+          <div class="caption"><strong>787-9 · L1 threshold</strong></div>
+        </a>
+        <a class="shot" href="./training-door3-caa15cff87.jpg">
+          <img src="./training-door3-caa15cff87.jpg" alt="A350-900 · Galley view" style="aspect-ratio:8/5">
+          <div class="caption"><strong>A350-900 · Galley view</strong></div>
+        </a>
+        <a class="shot" href="./training-alarm-4622279c9e.jpg">
+          <img src="./training-alarm-4622279c9e.jpg" alt="737 MAX 8 · Tracking alarm" style="aspect-ratio:8/5">
+          <div class="caption"><strong>737 MAX 8 · Tracking alarm</strong></div>
+        </a>
+        <a class="shot" href="./training-driver-1e5b955f4a.jpg">
+          <img src="./training-driver-1e5b955f4a.jpg" alt="787-9 · Tug recovery" style="aspect-ratio:8/5">
+          <div class="caption"><strong>787-9 · Tug recovery</strong></div>
+        </a>
+        <a class="shot" href="./training-pickup-ac76f4bddd.jpg">
+          <img src="./training-pickup-ac76f4bddd.jpg" alt="E175 · Cone pickup" style="aspect-ratio:8/5">
+          <div class="caption"><strong>E175 · Cone pickup</strong></div>
+        </a>
+        <a class="shot" href="./training-hardware-e2398d2dd1.jpg">
+          <img src="./training-hardware-e2398d2dd1.jpg" alt="Under the bridge · Wheel guard" style="aspect-ratio:8/5">
+          <div class="caption"><strong>Under the bridge · Wheel guard</strong></div>
+        </a>
+        <a class="shot" href="./training-courses-e44cc738ae.jpg">
+          <img src="./training-courses-e44cc738ae.jpg" alt="Drills · Choose an exercise" style="aspect-ratio:8/5">
+          <div class="caption"><strong>Drills · Choose an exercise</strong></div>
+        </a>
+      </div>
+    </section>
+    <section id="equipment">
+      <div class="section-title"><h2>Wheel camera</h2><a href="./audit.html">Read the realism reviews ↗</a></div>
+      <div class="gallery fleet">
+        <a class="shot" href="./ground-tug.jpg">
+          <img src="./ground-tug.jpg" alt="Open baggage tractor in the wheel path" width="1440" height="900" style="height:auto">
+          <div class="caption"><strong>Open baggage tractor</strong></div>
+        </a>
+        <a class="shot" href="./ground-cart.jpg">
+          <img src="./ground-cart.jpg" alt="Loaded baggage cart in the wheel path" width="1440" height="900" style="height:auto">
+          <div class="caption"><strong>Loaded baggage cart</strong></div>
+        </a>
+        <a class="shot" href="./ground-pushback.jpg">
+          <img src="./ground-pushback.jpg" alt="Pushback tractor in the wheel path" width="1440" height="900" style="height:auto">
+          <div class="caption"><strong>Pushback tractor</strong></div>
+        </a>
+        <a class="shot" href="./ground-wet.jpg">
+          <img src="./ground-wet.jpg" alt="Pushback in rain in the wheel path" width="1440" height="900" style="height:auto">
+          <div class="caption"><strong>Pushback in rain</strong></div>
+        </a>
+      </div>
+    </section>
+    <section id="conditions" aria-labelledby="conditions-title">
+      <div class="section-title">
+        <h2 id="conditions-title">Weather and ramp drills</h2>
+        <p>Earlier 737 MAX 8 renders · Prior equipment and stand markings</p>
+      </div>
+      <div class="gallery fleet">
+        <a class="shot" href="./weather-day.jpg">
+          <img src="./weather-day.jpg" width="1440" height="900" style="height:auto" alt="Clear day at gate B12">
+          <div class="caption"><strong>Clear day</strong></div>
+        </a>
+        <a class="shot" href="./weather-day-fog.jpg">
+          <img src="./weather-day-fog.jpg" width="1440" height="900" style="height:auto" alt="Daytime fog at gate B12">
+          <div class="caption"><strong>Daytime fog</strong></div>
+        </a>
+        <a class="shot" href="./weather-dusk-clear.jpg">
+          <img src="./weather-dusk-clear.jpg" width="1440" height="900" style="height:auto" alt="Clear dusk at gate B12">
+          <div class="caption"><strong>Clear dusk</strong></div>
+        </a>
+        <a class="shot" href="./weather-dusk-rain.jpg">
+          <img src="./weather-dusk-rain.jpg" width="1440" height="900" style="height:auto" alt="Rain at dusk at gate B12">
+          <div class="caption"><strong>Rain at dusk</strong></div>
+        </a>
+        <a class="shot" href="./weather-night-clear.jpg">
+          <img src="./weather-night-clear.jpg" width="1440" height="900" style="height:auto" alt="Clear night at gate B12">
+          <div class="caption"><strong>Clear night</strong></div>
+        </a>
+        <a class="shot" href="./weather-night-rain.jpg">
+          <img src="./weather-night-rain.jpg" width="1440" height="900" style="height:auto" alt="Night rain at gate B12">
+          <div class="caption"><strong>Night rain</strong></div>
+        </a>
+        <a class="shot" href="./weather-hold.jpg">
+          <img src="./weather-hold.jpg" width="1440" height="900" style="height:auto" alt="Wind hold on the operator console at gate B12">
+          <div class="caption"><strong>Wind hold on the operator console</strong></div>
+        </a>
+        <a class="shot" href="./weather-tug-rain.jpg">
+          <img src="./weather-tug-rain.jpg" width="1440" height="900" style="height:auto" alt="Wheel camera · Parked tug in rain at gate B12">
+          <div class="caption"><strong>Wheel camera · Parked tug in rain</strong></div>
+        </a>
+      </div>
+    </section>
+    <section id="aircraft" aria-labelledby="models">
+      <div class="section-title">
+        <h2 id="models">Aircraft close-ups</h2>
+        <p>Tap a render for the full image or compare it with the operator’s view.</p>
+      </div>
+      <div class="gallery fleet">
+        <article class="shot">
+          <a href="./737-max-nose.jpg">
+            <img src="./737-max-nose.jpg" alt="Boeing 737 MAX 8 nose and glazing from the apron">
+            <div class="caption"><strong>Boeing 737 MAX 8</strong></div>
+          </a>
+          <div class="pair"><a href="./737-max.jpg">Operator view</a><a href="https://www.flight1.com/vendors/flt1sf/iflymax8/12.jpg" target="_blank" rel="noopener noreferrer">iFly reference</a></div>
+        </article>
+        <article class="shot">
+          <a href="./e175-nose.jpg">
+            <img src="./e175-nose.jpg" alt="Embraer E175 nose and glazing from the apron">
+            <div class="caption"><strong>Embraer E175</strong></div>
+          </a>
+          <div class="pair"><a href="./e175.jpg">Operator view</a><a href="https://www.xcrafts.com/ejets-family" target="_blank" rel="noopener noreferrer">X-Crafts reference</a></div>
+        </article>
+        <article class="shot">
+          <a href="./787-nose.jpg">
+            <img src="./787-nose.jpg" alt="Boeing 787-9 nose and glazing from the apron">
+            <div class="caption"><strong>Boeing 787-9</strong></div>
+          </a>
+          <div class="pair"><a href="./787.jpg">Operator view</a><a href="https://www.qualitywingssim.com/images/v.2.0.1.8/screenshots-787-8-9/787-28.jpg" target="_blank" rel="noopener noreferrer">QualityWings reference</a></div>
+        </article>
+        <article class="shot">
+          <a href="./a350-nose.jpg">
+            <img src="./a350-nose.jpg" alt="Airbus A350-900 nose and glazing from the apron">
+            <div class="caption"><strong>Airbus A350-900</strong></div>
+          </a>
+          <div class="pair"><a href="./a350.jpg">Operator view</a><a href="https://inibuilds.com/cdn/shop/files/FlightSimulator2024_cpVHkz3KzX.png?v=1741540528" target="_blank" rel="noopener noreferrer">iniBuilds reference</a></div>
+        </article>
+      </div>
+      <p class="detail">These exterior angles are for model inspection. The simulator uses the operator’s viewpoint. Reference links open third-party flight simulator examples.</p>
+    </section>
+    <section aria-labelledby="shots">
+      <div class="section-title">
+        <h2 id="shots">Screenshots</h2>
+        <p>Select an image to see it full size.</p>
+      </div>
+      <div class="gallery">
+        <a class="shot" href="./approach.jpg">
+          <img src="./approach.jpg" alt="Jet bridge approaching the forward door of a Boeing 737 MAX 8">
+          <div class="caption"><div><strong>737 MAX 8</strong><small>Bridge in motion</small></div></div>
+        </a>
+        <a class="shot" href="./docked.jpg">
+          <img src="./docked.jpg" alt="Bridge docked at an Embraer E175">
+          <div class="caption"><div><strong>E175</strong><small>Docking complete</small></div></div>
+        </a>
+        <a class="shot" href="./tug.jpg">
+          <img src="./tug.jpg" loading="lazy" alt="Wheel camera showing a tug blocking the bridge path">
+          <div class="caption"><div><strong>Wheel camera</strong><small>Tug blocking the path</small></div></div>
+        </a>
+        <a class="shot" href="./speed.jpg">
+          <img src="./speed.jpg" loading="lazy" alt="Simulated 787-9 approach at excessive speed">
+          <div class="caption"><div><strong>787-9</strong><small>Excessive approach speed</small></div></div>
+        </a>
+        <a class="shot" href="./offset.jpg">
+          <img src="./offset.jpg" loading="lazy" alt="Bridge misaligned with the Airbus A350-900 door">
+          <div class="caption"><div><strong>A350-900</strong><small>Off-center approach</small></div></div>
+        </a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

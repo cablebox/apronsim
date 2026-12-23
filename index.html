@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>ApronSim • Jet Bridge Simulator</title>
+  </head>
+  <body>
+    <div
+      id="loading"
+      role="status"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #10171f;
+        color: white;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        padding: 20px;
+        font: 16px/1.5 system-ui;
+      "
+    >
+      <b style="color: #ffc332; letter-spacing: 2px">APRON SIM · B12</b>
+      <p id="loadStage">Loading simulator…</p>
+      <a href="?compat" style="padding: 12px; color: #ffc332"
+        >Try low graphics mode</a
+      >
+      <small
+        >If loading stalls inside an app, open this page in Safari or
+        Chrome.</small
+      >
+      <noscript>JavaScript is required to play.</noscript>
+    </div>
+    <header>
+      <strong
+        ><svg viewBox="0 0 40 34" width="38" fill="currentColor">
+          <path
+            d="M1 31 17 3h8L9 31zm12 0L27 7l12 24H20l4-7h4l-2-4-6 11z"
+          /></svg
+        >ApronSim</strong
+      >
+      <div id="fleet"></div>
+      <div class="tools">
+        <button
+          id="weather"
+          aria-label="Ramp conditions"
+          title="Weather"
+          data-i="CloudSun"
+        >
+          <span>Weather</span>
+        </button>
+        <button id="drills" title="Practice scenarios" data-i="Shuffle">
+          <span>Drills</span></button
+        ><button
+          id="specs"
+          title="Aircraft data and sill height"
+          data-i="Ruler"
+        >
+          <span>Aircraft data</span>
+        </button>
+        <button
+          id="sound"
+          aria-pressed="false"
+          title="Enable simulator audio"
+        ></button
+        ><button
+          id="graphics"
+          data-i="Settings"
+          title="Graphics settings"
+          aria-label="Graphics settings"
+        ></button
+        ><button id="help" title="Operator guide" data-i="CircleHelp"></button
+        ><button id="full" title="Fullscreen" data-i="Maximize"></button>
+        <button
+          id="more"
+          title="More tools"
+          aria-label="More tools"
+          data-i="Ellipsis"
+        ></button>
+      </div>
+    </header>
+    <main>
+      <div id="status" class="panel">
+        <b>B12</b><span id="state"></span><time>00:00</time>
+      </div>
+      <nav class="panel">
+        <button title="Operator view" data-i="PanelTop">Operator</button
+        ><button title="Look down at the bumper" data-i="ScanLine">
+          Bumper</button
+        ><button title="Wheel camera" data-i="Video">Wheel cam</button>
+      </nav>
+      <section class="panel">
+        <div class="heading"><i data-i="ScanLine"></i>Docking guidance</div>
+        <div id="meters"></div>
+      </section>
+      <div id="actions">
+        <button class="panel" id="reset" data-i="RotateCcw">Reset</button
+        ><button id="dock" data-i="Link2">Dock</button>
+      </div>
+      <div id="notice"></div>
+      <div id="monitor" hidden>
+        <b>LIVE · WHEEL CAM</b><button id="radio">Call ramp</button>
+      </div>
+    </main>
+    <footer></footer>
+    <dialog>
+      <button id="close" data-i="X"></button>
+      <article></article>
+    </dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
