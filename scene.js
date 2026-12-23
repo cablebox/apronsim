@@ -715,6 +715,7 @@ export function draw(s) {
   beacon.material.emissive.setHex(blink ? 0xff9a0a : 0);
   let key = [
     layout.visible,
+    s.sway,
     s.light,
     s.weather,
     layout.screen,
@@ -771,9 +772,15 @@ export function draw(s) {
   hoist.scale.y = s.h - 1.04;
   // The wheel feed is a fixed under-cab safety camera.
   cam.fov = Math.min(105, (cam.aspect < 1 ? 89 : 76) * zoom);
-  cam.position.copy(cab.localToWorld(new V(-0.14, 1.57, -0.48)));
+  cam.position.copy(
+    cab.localToWorld(new V(-0.14, 1.57, -0.48 + (s.sway || 0))),
+  );
   cam.rotation.set(
-    T.MathUtils.clamp(-(view === 1 ? 0.78 : 0.25) - pitch, -1.42, 0.69),
+    T.MathUtils.clamp(
+      -(view === 1 ? 0.78 : 0.25) - pitch + (s.sway || 0),
+      -1.42,
+      0.69,
+    ),
     -s.yaw * rad - (view === 2 ? 0.84 : 0.08) + orbit,
     0,
     "YXZ",

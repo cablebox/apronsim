@@ -13,10 +13,10 @@ export const aircraft = fleet.map((f) => [
 ]);
 export const models = [
   // name, response time, travel speed, lift speed, steer rate, cab rate, backlash
-  ["Jetway A2-72/111", 0.23, 0.3048, 1.1 / 60, 24, 145 / 60, 0],
-  ["Jetway AT2 66/105", 0.46, 27 / 60, 1.09 / 60, 17, 145 / 60, 0.12],
+  ["Jetway A2-72/111", 0.23, 0.3048, 1.1 / 60, 24, 145 / 60, 0.09],
+  ["Jetway AT2 66/105", 0.46, 27 / 60, 1.09 / 60, 17, 145 / 60, 0.18],
   ["Legacy Hydraulic", 0.78, 0.58, 0.078, 20, 5, 0.32],
-  ["Nose Loader", 0.34, 0.36, 0.053, 14, 3, 0.08],
+  ["Nose Loader", 0.34, 0.36, 0.053, 14, 3, 0.14],
 ];
 export const rad = Math.PI / 180;
 // Fit the bumper to the local hull at the target floor height. Use a
@@ -54,8 +54,10 @@ export function start(a = 0, m = 0, preset = fleet[a].nominal) {
     phase: "clearance",
     heave: 0,
     wind: null,
-    delay: {},
-    last: {},
+    lash: {},
+    engagement: 0,
+    sway: 0,
+    swayRate: 0,
     px: nose ? 0 : m === 1 ? -12.6 : -18,
     pz: aircraft[a][3] / 2 + 24,
   };
@@ -160,6 +162,55 @@ export function advance(s) {
       break;
   }
 }
+// Signed clearance is measured in seconds of full motor travel from
+// one loaded face to the other. These wear profiles are simulation values.
+function takeUp(s, key, input, rate, lag, play, dt) {
+  const drive = key === "v";
+  const sign = Math.sign(input);
+  const half = play / 2;
+  // Travel starts centered. The other axes begin with the load seated.
+  const gear = (s.lash[key] ??= {
+    position: drive ? 0 : null,
+    pulse: 0,
+    surge: 0,
+  });
+  let target = input * rate;
+  let loadedTime = dt;
+  if (sign) {
+    gear.position ??= sign * half;
+    const remaining = half - sign * gear.position;
+    if (remaining > 0) {
+      const moved = dt * Math.sqrt(Math.abs(input));
+      gear.position = sign * (half - Math.max(0, remaining - moved));
+      gear.free = true;
+      loadedTime = dt * Math.max(0, 1 - remaining / moved);
+      if (loadedTime < 1e-9) target = 0;
+    }
+    if (target && (gear.free || (drive && !gear.held && !s[key]))) {
+      // Release stored torque as the driven face seats. The pulse rises
+      // faster than it decays, separately from the main motor response.
+      gear.pulse = target * (0.32 + play) * (drive ? 1 : 0.36);
+      gear.free = false;
+      if (drive) s.engagement++;
+    }
+  }
+  gear.held = !!target;
+  // A limit, E-stop or contact can clamp the output between steps.
+  if (!s[key]) gear.surge = 0;
+  const base = s[key] - gear.surge;
+  const kick = target ? gear.pulse * (1 - Math.exp(-loadedTime / 0.032)) : 0;
+  gear.pulse = target ? gear.pulse - kick : 0;
+  gear.surge = gear.surge * Math.exp(-dt / 0.145) + kick;
+  s[key] =
+    base * Math.exp(-dt / lag) +
+    target * (1 - Math.exp(-loadedTime / lag)) +
+    gear.surge;
+  // Spring brake grabs the last bit of roll after releasing travel.
+  const stopSpeed = drive && !input ? 0.011 : 0.0001;
+  if (Math.abs(s[key]) < stopSpeed) s[key] = 0;
+  return s[key] * dt;
+}
+
 export function step(s, k, dt) {
   stepWind(s, dt);
   // The hold inhibits the bridge, but moving apron hazards remain live.
@@ -171,7 +222,13 @@ export function step(s, k, dt) {
     if ([..."wsadrfqe"].some((key) => k[key])) return;
     s.hazard.mustRelease = false;
   }
+  const previous = s.v;
   move(s, k, dt);
+  // Damped fore-aft cab flex, driven by actual acceleration only.
+  s.swayRate += (s.v - previous) * 0.55 - (18 * s.swayRate + 270 * s.sway) * dt;
+  s.sway += s.swayRate * dt;
+  if (Math.abs(s.sway) + Math.abs(s.swayRate) < 0.00001)
+    s.sway = s.swayRate = 0;
   advanceRamp(s, dt);
 }
 function move(s, k, dt) {
@@ -211,16 +268,7 @@ function move(s, k, dt) {
   const axis = (p, n) => Number(k[p] || 0) - Number(k[n] || 0);
   const fine = k.shift ? 0.23 : 1;
   function motor(key, input, rate, t = lag) {
-    if (input && s.last[key] && Math.sign(input) !== s.last[key])
-      s.delay[key] = play;
-    if (input) s.last[key] = Math.sign(input);
-    if (s.delay[key] > 0) {
-      s.delay[key] -= dt;
-      input = 0;
-    }
-    s[key] += (input * rate - s[key]) * (1 - Math.exp(-dt / t));
-    if (Math.abs(s[key]) < 0.0001) s[key] = 0;
-    return s[key] * dt;
+    return takeUp(s, key, input, rate, t, play, dt);
   }
   const clamp = (v, l) => Math.min(l, Math.max(-l, v));
   let before = metrics(s);

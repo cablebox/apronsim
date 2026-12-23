@@ -47,8 +47,8 @@ export function stepWind(s, dt) {
     wind.phase = "hold";
     wind.remaining = holdSeconds;
     s.v = s.turn = s.lift = s.spin = 0;
-    s.delay = {};
-    s.last = {};
+    s.lash = {};
+    s.sway = s.swayRate = 0;
     s.limit = "";
   } else if (wind.phase === "hold") {
     wind.remaining -= dt;

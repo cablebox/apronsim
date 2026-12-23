@@ -254,7 +254,7 @@ test("Joystick deflection scales rate and does not retrigger backlash", () => {
   run(s, { d: 0.3 }, 1);
   run(s, { d: 0.4 }, 1);
   assert.ok(s.steer > 9 && s.steer < 15);
-  assert.ok(!s.delay.turn);
+  assert.ok(s.lash.turn.held);
 });
 for (let i = 0; i < 4; i++)
   test("Filmed operator run " + i, () => {
@@ -467,4 +467,56 @@ test("Service tracking responds with lag and E-stop holds the cab", () => {
   const held = s.h;
   run(s, {}, 2);
   assert.equal(s.h, held);
+});
+
+function enabledBridge(m) {
+  const s = start(0, m);
+  advance(s);
+  run(s, {}, 1.3);
+  return s;
+}
+test("Legacy travel takes up slack, breaks free, then settles under load", () => {
+  const s = enabledBridge(2);
+  const z = s.z;
+  run(s, { w: true }, 0.15);
+  assert.equal(s.z, z);
+  run(s, { w: true }, 0.1);
+  const surge = s.v;
+  assert.ok(surge > 0.25 && s.sway > 0);
+  run(s, { w: true }, 0.2);
+  assert.ok(s.v < surge - 0.03);
+  run(s, { w: 0.75 }, 1);
+  assert.equal(s.engagement, 1);
+  run(s, {}, 5);
+  assert.equal(s.v, 0);
+  assert.equal(s.sway, 0);
+});
+test("Reversed travel only crosses the remaining slack under power", () => {
+  const s = enabledBridge(2);
+  run(s, { w: true }, 1);
+  run(s, {}, 5);
+  const z = s.z;
+  run(s, { s: true }, 0.12);
+  run(s, {}, 2);
+  run(s, { s: true }, 0.19);
+  assert.equal(s.z, z);
+  run(s, { s: true }, 0.04);
+  assert.ok(s.z > z);
+  assert.equal(s.engagement, 2);
+});
+test("Creep scales engagement and emergency stop leaves no stored motion", () => {
+  for (let m = 0; m < models.length; m++) {
+    const s = enabledBridge(m),
+      slow = structuredClone(s);
+    run(s, { w: true }, 0.24);
+    run(slow, { w: true, shift: true }, 0.24);
+    assert.ok(s.v > 0 && Math.abs(slow.v / s.v - 0.23) < 0.001);
+    s.stop = true;
+    s.v = 0;
+    const z = s.z;
+    run(s, { w: true }, 0.5);
+    s.stop = false;
+    run(s, {}, 1);
+    assert.equal(s.z, z);
+  }
 });

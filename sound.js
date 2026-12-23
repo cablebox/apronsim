@@ -112,6 +112,15 @@ export function createSound(context, outputNode) {
     ],
     0.05,
   );
+  const coupling = strike(
+    0.32,
+    [
+      [68, 0.11, 0.068],
+      [138, 0.055, 0.042],
+      [386, 0.022, 0.025],
+    ],
+    0.065,
+  );
   const bell = strike(
     0.96,
     [
@@ -183,6 +192,8 @@ export function createSound(context, outputNode) {
 
     const contact = !off && !!s.contactHeld;
     if (prev) {
+      if (manual && s.engagement !== prev.engagement && s.v)
+        coupling(1.1 - models[s.m][6]);
       if (
         (s.failed && !prev.failed) ||
         (contact && !prev.contact) ||
@@ -223,6 +234,7 @@ export function createSound(context, outputNode) {
     }
     previous = {
       run: s,
+      engagement: s.engagement,
       time: now,
       phase: s.phase,
       height: s.h,
