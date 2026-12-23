@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Visual and equipment review · ApronSim</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101720;
+      color: #edf3f7;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 22px 20px 72px;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    nav {
+      display: flex;
+      gap: 20px;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #3b4752;
+    }
+    a {
+      color: #ffca55;
+      text-underline-offset: 0.2em;
+    }
+    nav a {
+      text-decoration: none;
+      font-weight: 650;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 46px);
+      margin: 35px 0 15px;
+    }
+    h1,
+    h2,
+    h3 {
+      line-height: 1.15;
+      letter-spacing: -0.028em;
+    }
+    h2 {
+      margin: 40px 0 12px;
+      border-top: 1px solid #3b4752;
+      padding-top: 26px;
+    }
+    h3 {
+      font-size: 19px;
+      margin: 25px 0 8px;
+    }
+    p,
+    li {
+      color: #c9d5de;
+      margin: 0 0 14px;
+    }
+    strong {
+      color: #fff;
+    }
+    img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+    }
+    figure {
+      margin: 24px 0;
+    }
+    figcaption {
+      color: #9faeba;
+      font-size: 14px;
+      margin: 9px 0;
+    }
+    ol {
+      padding-left: 22px;
+    }
+  </style>
+  <nav>
+    <a href="/">ApronSim</a><a href="/media.html#aircraft">View renders ↗</a>
+  </nav>
+  <main>
+    <h1>Rendering and ramp equipment</h1>
+    <p>
+      ApronSim runs in Chrome with
+      <a href="https://threejs.org/docs/pages/WebGPURenderer.html"
+        >Three.js r188</a
+      >. WebGPU is the primary graphics API. WebGL 2 is the fallback. The cab
+      and wheel monitor share a scene and a filtered shadow map.
+    </p>
+    <figure>
+      <a href="/tug.jpg"
+        ><img src="/tug.jpg" alt="Wheel camera showing the current yellow tug"
+      /></a>
+      <figcaption>
+        The current tug measures 3.40 m long, 1.55 m wide and 1.25 m high. The
+        simulation uses the same length and width for collision checks.
+      </figcaption>
+    </figure>
+    <h2>Ground equipment candidates</h2>
+    <p>
+      These are research candidates. The live simulator still uses its original
+      vehicles. A replacement must fit the wheel camera, steering clearance,
+      starting location and route used when ramp personnel clear the
+      obstruction.
+    </p>
+    <h3>Downloadable candidates with clear attribution terms</h3>
+    <p>
+      <a
+        href="https://sketchfab.com/3d-models/airport-baggage-tractor-cart-free-sample-fe59d72c444c4812a48df894803185ec"
+        >Airport Baggage Tractor &amp; Cart</a
+      >
+      by promptkettle includes an electric tractor, covered cart, cone and
+      chocks. Its listing reports 183,916 faces for the kit. Inspect wheel
+      pivots, scale and material cost before using it in the two camera views.
+    </p>
+    <p>
+      <a
+        href="https://sketchfab.com/3d-models/airport-baggage-equipment-cart-lowpoly-7ae8444bb5044376a04ee7bb0664ff39"
+        >Airport baggage equipment (cart) lowpoly</a
+      >
+      by menX1151 lists 1,974 faces. Both listings specify
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      Credit the creator, link the source and license, and identify
+      modifications. The meshes themselves have not been tested in ApronSim.
+    </p>
+    <p>
+      Compare the tractor against the
+      <a
+        href="https://www.mulag.de/fileadmin/content/media/01_flughafenfahrzeuge/produkte/flughafenschlepper/mulag_gbf_comet_product_overview_dok0320_464en_web.pdf#page=9"
+        >MULAG Comet 3E drawings</a
+      >. This cabbed tractor is 3.45 × 1.32 × 2.035 m before the hitch. The
+      <a
+        href="https://fastglobalsolutions.s3.us-east-2.amazonaws.com/FAST+Open+Cart+Data+Sheet.pdf#page=2"
+        >FAST Open Cart</a
+      >
+      is 3.023 × 1.524 m before the hitch and towbar. The current cart is only
+      2.20 × 1.25 m, so a FAST-sized cart would require updated collision checks
+      and crossing timing.
+    </p>
+    <h3>Best fit for the existing drill</h3>
+    <p>
+      The current yellow tug combines a baggage tractor’s footprint with an
+      unusually low enclosed cab. The
+      <a href="https://textrongse.txtsv.com/products/tractors/tug-ma"
+        >Textron TUG MA</a
+      >
+      is a closer starting point. With both hitches it measures 3.20 × 1.397 m.
+      Its 1.499 m wheelbase is about half a metre shorter than the current one.
+      Height rises from 1.613 m open to 2.070 m with a cab.
+      <a
+        href="https://textrongse.txtsv.com/sites/default/files/2026-09/GSE-0926_MA_SS_82718-G3_DIGITAL.pdf"
+        >Manufacturer dimensions, page 2</a
+      >
+    </p>
+    <p>
+      Start with an open driving position. The wheels, hood, hitch and seat are
+      all prominent from above. Verify vertical clearance under the E175 bridge,
+      since the current collision test only compares the ground footprints.
+    </p>
+    <h3>Dedicated pushback scenarios</h3>
+    <p>
+      The
+      <a
+        href="https://textrongse.txtsv.com/sites/default/files/_images/content/GSE_TUG_ALPHA1_Sell_Sheet.pdf"
+        >TUG ALPHA 1</a
+      >
+      measures 4.862 × 2.184 m before hitches. Its forward cab, central coupling
+      and rear deck make it a useful conventional pushback reference. Compare
+      the
+      <a
+        href="https://www.fsdreamteam.com/images_new/gsx_pro/gsx_pro_shot_48.jpg"
+        >GSX Pro towbar setup</a
+      >.
+    </p>
+    <p>
+      The
+      <a
+        href="https://oshkoshaerotech.com/hubfs/Lektro%20Commercial%20Brochure%202024.pdf"
+        >LEKTRO brochure</a
+      >
+      shows how a towbarless tractor captures the nose wheel. BetterPushback for
+      X-Plane has source directories for the
+      <a
+        href="https://github.com/skiselkov/BetterPushbackC/tree/master/objects/src/Lektro%20AP88"
+        >LEKTRO AP88</a
+      >
+      and
+      <a
+        href="https://github.com/skiselkov/BetterPushbackC/tree/master/objects/src/AST-3F%20210"
+        >Goldhofer AST-3F 210</a
+      >. The latter model’s author gives a 6.99 × 3.00 m footprint. It needs a
+      larger operating area and clearance route.
+    </p>
+    <h3>Other flight simulator model libraries</h3>
+    <ul>
+      <li>
+        <a
+          href="https://gitlab.com/flightgear/fgdata/-/tree/next/Models/Airport/Pushback"
+          >FlightGear airport pushback directory</a
+        >
+        includes Douglas and Goldhofert tug meshes and a forklift.
+      </li>
+      <li>
+        <a
+          href="https://github.com/FGMEMBERS/737-300/tree/832d6691a7b210afd4b90ac046e838a1bade2e1f/Models/Services"
+          >FlightGear 737-300 ground services</a
+        >
+        includes a ground power unit and passenger stairs.
+      </li>
+      <li>
+        <a
+          href="https://github.com/FGMEMBERS/787/blob/d979e8b3bba60e010b7ce0922fceadd82449ae96/Models/Services/Baggage/cargo_ramp.ac"
+          >FlightGear 787 cargo ramp</a
+        >
+        includes conveyor belt and trailer parts.
+      </li>
+      <li>
+        <a
+          href="https://github.com/FGMEMBERS/A350XWB/tree/04da937ab1ba0b07dabfd71d91aa33eb38316b90/Models/Ground/Services"
+          >FlightGear A350 services</a
+        >
+        includes a catering high loader, fuel truck and de-icing truck.
+      </li>
+    </ul>
+    <p>
+      FlightGear repositories use various GPL versions. BetterPushback publishes
+      a CDDL license. Before distributing a converted model, verify its mesh,
+      textures, liveries, attribution and source requirements. GSX imagery is a
+      visual reference only. No third-party ground equipment assets have been
+      imported.
+    </p>
+    <h2>Renderer options</h2>
+    <p>
+      <strong>Keep Three.js for the next pass.</strong>
+      <a href="https://doc.babylonjs.com/setup/support/webGPU">Babylon.js</a>
+      and
+      <a
+        href="https://api.playcanvas.com/engine/functions/createGraphicsDevice.html"
+        >PlayCanvas</a
+      >
+      also support browser WebGPU. Moving would require reworking the geometry,
+      materials, dual camera rendering and shadows. No performance comparison
+      has established that either would improve this scene.
+    </p>
+    <p>
+      <a
+        href="https://dev.epicgames.com/documentation/en-us/unreal-engine/pixel-streaming-in-unreal-engine"
+        >Unreal Pixel Streaming</a
+      >
+      is an option for a hosted showcase. It needs a remote GPU and a reliable
+      stream. That would lose the offline Chrome build and add network latency
+      to fine joystick inputs.
+    </p>
+    <h2>Recommended next visual passes</h2>
+    <ol>
+      <li>
+        <strong>Lighting and surface response.</strong> Add a reflected sky and
+        terminal to the paint and glass, tune exposure to retain detail on white
+        aircraft and add contact shading beneath tires.
+      </li>
+      <li>
+        <strong>Operator station and apron.</strong> Model the cab’s window
+        seals, fasteners and worn sill. Add tire paths, worn stand markings and
+        varied terminal windows. Keep random surface details consistent between
+        replays.
+      </li>
+      <li>
+        <strong>Visibility drills.</strong> Start with clear day, dusk, night
+        and fog. Match the sky and haze to the sight distance. Add apron floods
+        and a cab work light. Check that the CCTV view changes with the same
+        conditions.
+      </li>
+      <li>
+        <strong>Rain and wind.</strong> Reduce pavement roughness in wet areas.
+        Use sparse depth-tested rain outside the cab, with lower particle counts
+        on phones. Model wind advisories as hold-and-clear decisions tied to the
+        relevant airport procedure. Do not infer wind limits or braking behavior
+        from the visuals.
+      </li>
+    </ol>
+    <p>
+      Test each pass against the same four approaches and tug drill on hardware
+      WebGPU and WebGL 2, recording frame time and checking that the operator
+      can still identify the door sill and obstructions.
+    </p>
+  </main>
+</html>
