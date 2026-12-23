@@ -121,6 +121,27 @@
   <main>
     <h1>Jet bridge replays</h1>
     <p><a class="download" href="#training">New training screenshots</a><a class="download jump" href="#sound-demo">Listen to the new audio</a></p>
+    <section id="turnaround">
+      <div class="section-title"><h2>Docking and undocking at B12</h2><p>2 min 10 sec · Stereo · Accelerated replay</p></div>
+      <video controls playsinline preload="metadata" poster="/turnaround-b12-v1.jpg" aria-label="Full jet bridge procedure with sound and three failures">
+        <source src="/turnaround-b12-v1.mp4" type="video/mp4">
+        <a href="/turnaround-b12-v1.mp4">Open the turnaround video</a>
+      </video>
+      <div class="chapters" role="group" aria-label="Jump to an operating step or failure">
+        <button data-start="0"><time>0:00</time>Clearance</button>
+        <button data-start="11.65"><time>0:12</time>Approach</button>
+        <button data-start="34.05"><time>0:34</time>Doorway</button>
+        <button data-start="49.55"><time>0:50</time>Service</button>
+        <button data-start="58.8"><time>0:59</time>Undocking</button>
+        <button data-start="80.05"><time>1:20</time>Parking</button>
+        <button data-start="97.5"><time>1:38</time>Excess speed</button>
+        <button data-start="108.15"><time>1:48</time>Canopy gap</button>
+        <button data-start="118.65"><time>1:59</time>Tracking loss</button>
+      </div>
+      <a class="download" href="/turnaround-b12-v1.mp4">Open the full video directly (MP4)</a>
+      <p class="meta">The yellow highlight shows the selected action. Travel and waits are shortened. The simulator supplies the sounds and illustrates one exercise procedure.</p>
+    </section>
+    <div class="section-title"><h2>Earlier approach drills</h2></div>
     <p class="meta">
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></svg>
       49 seconds · Earlier clear-day replays · No audio
@@ -137,8 +158,11 @@
       <button data-start="41"><time>0:41</time>A350-900</button>
     </div>
     <script>
-      const player = document.querySelector("video");
-      const buttons = Array.from(document.querySelectorAll("[data-start]"));
+      for (const player of document.querySelectorAll("video")) {
+      const buttons = Array.from(player.nextElementSibling.querySelectorAll("[data-start]"));
+      player.addEventListener("play", () => {
+        for (const other of document.querySelectorAll("video, audio")) if (other !== player) other.pause();
+      });
       for (const button of buttons) button.onclick = () => {
         player.currentTime = Number(button.dataset.start) + .04;
         player.play().catch(() => player.focus());
@@ -152,6 +176,10 @@
       }
       player.addEventListener("timeupdate", markChapter);
       markChapter();
+      }
+      document.addEventListener("play", event => {
+        if (event.target.tagName === "AUDIO") document.querySelectorAll("video").forEach(v=>v.pause());
+      },true);
     </script>
     <a class="download" href="/demo.mp4">Open video directly (MP4) <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" fill="none" d="M1 11L11 1M2 1h9v9"/></svg></a>
     <a class="download jump" href="#aircraft">Browse aircraft close-ups</a>
