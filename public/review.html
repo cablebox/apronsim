@@ -91,20 +91,17 @@
       and wheel monitor share a scene and a filtered shadow map.
     </p>
     <figure>
-      <a href="/tug.jpg"
-        ><img src="/tug.jpg" alt="Wheel camera showing the current yellow tug"
+      <a href="/ground-tug.jpg"
+        ><img src="/ground-tug.jpg" alt="Wheel camera showing the current yellow tug"
       /></a>
       <figcaption>
-        The current tug measures 3.40 m long, 1.55 m wide and 1.25 m high. The
+        The current tug measures 3.20 m long, 1.397 m wide and 1.613 m high. The
         simulation uses the same length and width for collision checks.
       </figcaption>
     </figure>
-    <h2>Ground equipment candidates</h2>
-    <p>
-      These are research candidates. The live simulator uses custom tug and cart geometry with updated detail and unchanged collision footprints. A replacement must fit the wheel camera, steering clearance,
-      starting location and route used when ramp personnel clear the
-      obstruction.
-    </p>
+    <h2>Ground equipment</h2>
+    <p><a href="/audit.html">Independent reviews and changes</a> · <a href="/media.html#equipment">Wheel camera gallery</a></p>
+    <p>The simulator uses original geometry. The downloadable models below remain research candidates.</p>
     <h3>Downloadable candidates with clear attribution terms</h3>
     <p>
       <a
@@ -135,19 +132,14 @@
         href="https://fastglobalsolutions.s3.us-east-2.amazonaws.com/FAST+Open+Cart+Data+Sheet.pdf#page=2"
         >FAST Open Cart</a
       >
-      is 3.023 × 1.524 m before the hitch and towbar. The current cart is only
-      2.20 × 1.25 m, so a FAST-sized cart would require updated collision checks
-      and crossing timing.
-    </p>
-    <h3>Best fit for the existing drill</h3>
-    <p>
-      The current yellow tug combines a baggage tractor’s footprint with an
-      unusually low enclosed cab. The
+      is 3.023 × 1.524 m before the hitch and towbar. The updated cart uses that body size and a 2.057 m wheelbase. The collision envelope includes the rear hitch and folded drawbar.</p>
+    <h3>Parked tug</h3>
+    <p>The yellow tractor follows the dimensions of the
       <a href="https://textrongse.txtsv.com/products/tractors/tug-ma"
-        >Textron TUG MA</a
+        >Textron TUG MA.</a
       >
-      is a closer starting point. With both hitches it measures 3.20 × 1.397 m.
-      Its 1.499 m wheelbase is about half a metre shorter than the current one.
+      With both hitches it measures 3.20 × 1.397 m.
+      The simulation uses the open version and a 1.499 m wheelbase.
       Height rises from 1.613 m open to 2.070 m with a cab.
       <a
         href="https://textrongse.txtsv.com/sites/default/files/2026-09/GSE-0926_MA_SS_82718-G3_DIGITAL.pdf"
@@ -155,9 +147,7 @@
       >
     </p>
     <p>
-      Start with an open driving position. The wheels, hood, hitch and seat are
-      all prominent from above. Verify vertical clearance under the E175 bridge,
-      since the current collision test only compares the ground footprints.
+      During removal the drill checks both the wheel carriage and clearance under the circular cab base. The height check uses a conservative rectangular volume including the highest fitting.
     </p>
     <h3>Dedicated pushback scenarios</h3>
     <p>
@@ -166,8 +156,7 @@
         href="https://textrongse.txtsv.com/sites/default/files/_images/content/GSE_TUG_ALPHA1_Sell_Sheet.pdf"
         >TUG ALPHA 1</a
       >
-      measures 4.862 × 2.184 m before hitches. Its forward cab, central coupling
-      and rear deck make it a useful conventional pushback reference. Compare
+      measures 4.862 × 2.184 m before hitches. The pushback drill uses that body, a 2.337 m wheelbase and an estimated overall length of 5.202 m including both couplings. Compare
       the
       <a
         href="https://www.fsdreamteam.com/images_new/gsx_pro/gsx_pro_shot_48.jpg"

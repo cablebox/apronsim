@@ -96,7 +96,7 @@
     .chapters time {font-variant-numeric:tabular-nums; color:var(--gold); margin-right:7px}
     .chapters button[aria-current], .chapters button:hover {border-color:var(--gold)}
     video {aspect-ratio: 1280 / 880; object-fit: contain}
-    #conditions, #aircraft {scroll-margin-top: 16px}
+    #equipment, #conditions, #aircraft {scroll-margin-top: 16px}
     .fleet .shot {grid-column:span 3}
     .pair {display:flex; justify-content:space-between; padding:0 15px 5px; gap:6px; flex-wrap:wrap}
     .pair a {font-size:14px; color:var(--gold); display:flex; align-items:center; min-height:44px}
@@ -155,10 +155,32 @@
     <a class="download" href="/demo.mp4">Open video directly (MP4) <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" fill="none" d="M1 11L11 1M2 1h9v9"/></svg></a>
     <a class="download jump" href="#aircraft">Browse aircraft close-ups</a>
     <a class="download jump" href="#conditions">View weather and ramp drills</a>
+    <a class="download jump" href="#equipment">View updated ramp equipment</a>
+    <section id="equipment">
+      <div class="section-title"><h2>Wheel camera</h2><a href="/audit.html">Read the realism reviews ↗</a></div>
+      <div class="gallery fleet">
+        <a class="shot" href="/ground-tug.jpg">
+          <img src="/ground-tug.jpg" alt="Open baggage tractor in the wheel path" width="1440" height="900" style="height:auto">
+          <div class="caption"><strong>Open baggage tractor</strong></div>
+        </a>
+        <a class="shot" href="/ground-cart.jpg">
+          <img src="/ground-cart.jpg" alt="Loaded baggage cart in the wheel path" width="1440" height="900" style="height:auto">
+          <div class="caption"><strong>Loaded baggage cart</strong></div>
+        </a>
+        <a class="shot" href="/ground-pushback.jpg">
+          <img src="/ground-pushback.jpg" alt="Pushback tractor in the wheel path" width="1440" height="900" style="height:auto">
+          <div class="caption"><strong>Pushback tractor</strong></div>
+        </a>
+        <a class="shot" href="/ground-wet.jpg">
+          <img src="/ground-wet.jpg" alt="Pushback in rain in the wheel path" width="1440" height="900" style="height:auto">
+          <div class="caption"><strong>Pushback in rain</strong></div>
+        </a>
+      </div>
+    </section>
     <section id="conditions" aria-labelledby="conditions-title">
       <div class="section-title">
         <h2 id="conditions-title">Weather and ramp drills</h2>
-        <p>737 MAX 8 at B12 · Tap any view for full resolution.</p>
+        <p>Earlier 737 MAX 8 renders · Prior equipment and stand markings</p>
       </div>
       <div class="gallery fleet">
         <a class="shot" href="/weather-day.jpg">

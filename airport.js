@@ -259,43 +259,32 @@ export function airport(g, { group, box, mesh, cyl, beam, texture }) {
   }
   // ALPHA 1 proportions, in metres: 4.862 by 2.184, 2.337 wheelbase.
   function pushback(x, z, a) {
-    const v = park(x, z, a, 5, 2.18);
-    wheels(v, [-0.8, 1.537], 1, 0.455);
-    box(v, 0, 0.617, 0, 4.862, 0.78, 1.61, shell);
-    box(v, 0.63, 1.138, 0, 3.43, 0.29, 2.15, shell);
-    box(v, -1.726, 0.657, 0, 1.4, 0.73, 2.18, shell);
-    box(v, -1.735, 1.39, 0, 1.3, 1.03, 2.08, 0x20394c);
-    box(v, -1.735, 1.916, 0, 1.43, 0.1, 2.18, shell);
-    box(v, -2.418, 1.33, 0, 0.064, 1.1, 0.053, trim);
-    box(v, -2.462, 0.529, 0, 0.19, 0.155, 0.345, orange);
-    box(v, -1.34, 2.04, 0.71, 0.14, 0.18, 0.14, orange);
-    for (const s of [-1, 1]) {
-      box(v, -2.447, 0.724, s * 0.79, 0.065, 0.25, 0.51, dark);
-      box(v, -2.49, 0.736, s * 0.82, 0.042, 0.144, 0.25, yellow);
-      box(v, -1.735, 0.87, 1.055 * s, 1.31, 0.18, 0.07, orange);
-      for (const dx of [-2.36, -1.12])
-        box(v, dx, 1.43, s * 1.035, 0.085, 1, 0.09, shell);
-      for (let k = 0; k < 6; k++)
-        box(v, k * 0.086 + 0.12, 0.69, s * 0.813, 0.04, 0.45, 0.03, trim);
-    }
+    const v = park(x, z, a, 5.202, 2.184);
+    v.add(hazardModel("pushback"));
   }
   pushback(-10.6, -17.1, -0.39);
   pushback(12, -38, 2.88);
   function loader(x, z, a) {
-    const v = park(x, z, a, 7.9, 2.26);
-    wheels(v, [-1.4, 1.4], 0.84, 0.313);
+    const v = park(x, z, a, 7.468, 2.26);
+    wheels(v, [-1.397, 1.397], 0.84, 0.313);
     box(v, 0, 0.62, 0, 4.93, 0.39, 1.76, yellow);
     box(v, -1, 0.931, 0.64, 1.41, 0.38, 0.74, trim);
     box(v, -0.51, 1.34, 0.67, 0.17, 0.68, 0.6, black);
     box(v, -1.4, 1.34, 0.67, 0.2, 0.6, 0.6, dark);
     const belt = group(v, 0, 1.82, -0.31);
     belt.rotation.z = 0.295;
-    box(belt, 0, 0, 0, 7.96, 0.31, 0.99, black);
+    box(belt, 0, 0, 0, 7.18, 0.29, 0.61, black);
     for (const s of [-1, 1]) {
-      box(belt, 0, -0.04, s * 0.52, 8.06, 0.26, 0.12, yellow);
-      box(belt, 1.47, 0.73, s * 0.52, 4.75, 0.059, 0.059, shell);
+      cyl(belt, 3.588 * s, 0, 0, 0.145, 0.61, black, "z");
+      for (const end of [-1, 1]) {
+        box(belt, end * 3.668, 0.018, s * 0.37, 0.13, 0.321, 0.151, black);
+        box(belt, end * 3.31, 0, s * 0.438, 0.18, 0.165, 0.021, yellow);
+        cyl(belt, end * 3.31, 0, s * 0.461, 0.055, 0.049, 0xe52d13, "z");
+      }
+      box(belt, 0, -0.04, s * 0.37, 7.468, 0.26, 0.124, yellow);
+      box(belt, 1.31, 0.73, s * 0.37, 4.75, 0.059, 0.059, shell);
       for (let i = 0; i < 5; i++)
-        box(belt, i * 1.14 - 0.84, 0.4, s * 0.52, 0.057, 0.68, 0.057, shell);
+        box(belt, i * 1.1 - 0.94, 0.4, s * 0.37, 0.057, 0.68, 0.057, shell);
       beam(
         v,
         [1, 0.79, s * 0.43 - 0.31],
@@ -319,15 +308,17 @@ export function airport(g, { group, box, mesh, cyl, beam, texture }) {
     [0, -52, 0.03],
     [13, -22, 2.73],
   ]) {
-    const train = park(x, z, angle, 10, 1.73);
+    const train = park(x, z, angle, 11.48, 1.73);
     const tractor = hazardModel("tug");
-    tractor.position.x = -3.1;
+    tractor.position.x = -4.14;
     train.add(tractor);
     for (let i = 0; i < 2; i++) {
-      const cart = hazardModel("cart");
-      cart.position.x = i * 2.74;
+      const cart = hazardModel("cart", true);
+      cart.position.x = i * 4.14;
       train.add(cart);
-      box(train, i * 2.74 - 1.36, 0.34, 0, 0.68, 0.079, 0.079, trim);
+      const pin = (i ? 0 : -4.14) + (i ? 1.6 : 1.548);
+      const pivot = cart.position.x - 1.47;
+      beam(train, [pin, i ? 0.379 : 0.317, 0], [pivot, 0.39, 0], 0.064, trim);
     }
   }
   const occlusion = new T.InstancedMesh(

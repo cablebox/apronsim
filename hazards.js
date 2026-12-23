@@ -1,15 +1,25 @@
-// Training scenarios. The first three objects obstruct the wheel path from
+import { equipment } from "./equipment.js";
+// Training scenarios. The parked objects obstruct the wheel path from
 // the outset. In the incursion drill a cart rolls in during the approach.
 export const drills = {
   random: "Random",
   clear: "Clear stand",
   tug: "Parked tug",
+  pushback: "Pushback tractor",
   cart: "Baggage cart",
   cone: "Stray cone",
   crossing: "Cart incursion",
 };
 export function setDrill(s, choice, random = Math.random) {
-  const deck = ["clear", "clear", "tug", "cart", "cone", "crossing"];
+  const deck = [
+    "clear",
+    "clear",
+    "tug",
+    "pushback",
+    "cart",
+    "cone",
+    "crossing",
+  ];
   const selected =
     choice === "random" ? deck[Math.floor(random() * deck.length)] : choice;
   if (selected === "clear") {
@@ -17,11 +27,7 @@ export function setDrill(s, choice, random = Math.random) {
     return;
   }
   const kind = selected === "crossing" ? "cart" : selected;
-  const [width, depth] = {
-    tug: [3.4, 1.55],
-    cart: [2.2, 1.25],
-    cone: [0.42, 0.42],
-  }[kind];
+  const { length: width, width: depth } = equipment[kind];
   const target = s.x + (kind === "cone" ? 1.03 : 0.66);
   const waiting = selected === "crossing";
   s.hazard = {
@@ -29,8 +35,8 @@ export function setDrill(s, choice, random = Math.random) {
     width,
     depth,
     target,
-    x: waiting ? target + 7 : target,
-    z: s.z - (waiting ? 3.95 : kind === "cone" ? 1.95 : 2.18),
+    x: waiting ? target + 6 + width / 2 : target,
+    z: s.z - (waiting ? 3.95 : kind === "cone" ? 1.95 : 1.405 + depth / 2),
     trigger: s.z - 0.65,
     phase: waiting ? "waiting" : "parked",
     delay: 0,
@@ -47,7 +53,7 @@ export function requestRamp(s) {
   )
     return false;
   o.phase = "removing";
-  o.mustRelease=true;
+  o.mustRelease = true;
   o.delay = 1.4;
   return true;
 }
@@ -81,20 +87,32 @@ export function advanceRamp(s, dt) {
       if (o.kind === "cone") o.phase = "clear";
       else {
         o.x += dt * 2.4;
-        if (o.x > o.target + 7) o.phase = "clear";
+        if (o.x > o.target + 6 + o.width / 2) o.phase = "clear";
       }
     }
-    return;
+    if (o.phase === "clear") return;
   }
   if (o.phase === "waiting" && s.z < o.trigger) o.phase = "arriving";
   if (o.phase === "arriving") {
-    o.x = Math.max(o.target, o.x - 1.8 * dt);
+    o.x = Math.max(o.target, o.x - ((6 + o.width / 2) / 3.9) * dt);
     if (o.x === o.target) o.phase = "parked";
   }
-  if (overlap(s, o)) {
+  // Conservative equipment prism against the underside of the circular
+  // cab base in scene.js. The highest fitting sets the clearance height.
+  const dx = Math.max(0, Math.abs(s.x - o.x) - o.width / 2);
+  const dz = Math.max(0, Math.abs(s.z - o.z) - o.depth / 2);
+  const lowCab =
+    s.h - 0.325 <= equipment[o.kind].height && dx * dx + dz * dz <= 1.62 ** 2;
+  const wheelHit = overlap(s, o);
+  if (wheelHit || lowCab) {
     s.failed =
-      "Wheel carriage hit " +
-      { cone: "a cone", tug: "a tug", cart: "a cart" }[o.kind];
+      (wheelHit ? "Wheel carriage hit " : "Cab underside hit ") +
+      {
+        cone: "a cone",
+        tug: "a tug",
+        pushback: "a pushback tractor",
+        cart: "a cart",
+      }[o.kind];
     s.v = s.lift = s.spin = s.turn = 0;
   }
 }

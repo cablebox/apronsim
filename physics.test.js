@@ -217,7 +217,7 @@ published.forEach(
 
 import { setDrill, requestRamp } from "./hazards.js";
 import { replay } from "./replay.js";
-for (const kind of ["tug", "cart", "cone", "crossing"]) {
+for (const kind of ["tug", "pushback", "cart", "cone", "crossing"]) {
   test("Unattended drive reaches " + kind, () => {
     let s = start();
     setDrill(s, kind);
@@ -362,3 +362,54 @@ for (const [id, f] of fleet.entries()) {
     }
   });
 }
+
+import { hazardModel } from "./hazard-models.js";
+import { equipment } from "./equipment.js";
+import { advanceRamp } from "./hazards.js";
+for (const [kind, spec] of Object.entries(equipment)) {
+  test(kind + " mesh matches the drill clearance envelope", () => {
+    const bounds = new Box3().setFromObject(hazardModel(kind));
+    const size = bounds.getSize(new Vector3());
+    for (const [actual, expected] of [
+      [bounds.min.y, 0],
+      [size.x, spec.length],
+      [size.y, spec.height],
+      [size.z, spec.width],
+    ])
+      assert.ok(
+        Math.abs(actual - expected) < 0.0001,
+        actual + " vs " + expected,
+      );
+    assert.ok(Math.abs(bounds.max.x + bounds.min.x) < 0.0001);
+    for (let a = 0; a < fleet.length; a++) {
+      const s = start(a, 0, 0);
+      setDrill(s, kind);
+      assert.ok(requestRamp(s));
+      for (let i = 0; i < 360; i++) step(s, {}, 1 / 60);
+      assert.equal(s.failed, "");
+      assert.equal(s.hazard.phase, "clear");
+    }
+  });
+}
+test("Low E175 cab contacts pushback before the wheels touch", () => {
+  const s = start(1, 0, 0);
+  setDrill(s, "pushback");
+  s.h = 2.45;
+  advanceRamp(s, 1 / 60);
+  assert.equal(s.failed, "");
+  s.h = 2.4;
+  advanceRamp(s, 1 / 60);
+  assert.match(s.failed, /Cab underside/);
+});
+test("Carriage collision remains active while a tug exits", () => {
+  const s = start();
+  setDrill(s, "tug");
+  s.steer = 30;
+  s.hazard.x = s.x - 3.8;
+  s.hazard.z = s.z;
+  assert.ok(requestRamp(s));
+  run(s, {}, 1.4);
+  assert.equal(s.failed, "");
+  run(s, {}, 1);
+  assert.match(s.failed, /Wheel carriage/);
+});

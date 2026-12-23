@@ -226,7 +226,8 @@ function apron() {
   let g = group();
   box(g, 26, 0.008, 0, 97, 0.01, 0.26, dark);
   box(g, 26, 0.016, 0, 97, 0.01, 0.16, yellow);
-  for (let i = -4; i < 5; i += 2) box(g, i, 0.023, 0, 0.12, 0.01, 2.2, yellow);
+  // Shared L1 stand. The three near-coincident axle stations fit one bar.
+  for (const i of [-2.19, -0.925]) box(g, i, 0.023, 0, 0.15, 0.01, 2.2, yellow);
   for (let z of [-14, 14]) {
     box(g, 10, 0.01, z, 40, 0.012, 0.22, white);
     box(g, 10, 0.018, z, 40, 0.01, 0.13, 0xd83b28);
@@ -515,8 +516,8 @@ function consoleLayout() {
 function aimWheelCamera(s, camera, aspect) {
   // Fixed to the cab's underside, looking down the travel path with
   // the wheel carriage in the lower foreground as a clearance reference.
-  camera.position.copy(cab.localToWorld(new V(0, -0.51, -0.34)));
-  camera.rotation.set(-1.21, -s.yaw * rad, 0, "YXZ");
+  camera.position.copy(cab.localToWorld(new V(0, -0.51, -0.84)));
+  camera.rotation.set(-1.34, -s.yaw * rad, 0, "YXZ");
   camera.aspect = aspect;
   camera.fov = aspect < 1 ? 113 : 102;
   camera.updateProjectionMatrix();

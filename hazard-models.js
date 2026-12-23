@@ -1,3 +1,4 @@
+import { equipment } from "./equipment.js";
 import * as T from "three/webgpu";
 
 const rubber = 0x191e24,
@@ -9,7 +10,7 @@ const rubber = 0x191e24,
   red = 0xf43b1e;
 
 // Bake the small, rigid parts into one vertex-coloured mesh per obstacle.
-export function hazardModel(kind) {
+export function hazardModel(kind, towed = false) {
   const points = [],
     normals = [],
     colors = [];
@@ -69,80 +70,163 @@ export function hazardModel(kind) {
     disk(chrome, r * 0.27, 0.014, width / 2 + 0.021);
   }
 
+  const spec = equipment[kind];
+  function hitch(side, y) {
+    const reach = (spec.length - spec.body) / 2;
+    for (const dy of [-0.06, 0.06])
+      box(
+        dark,
+        side * (spec.body / 2 + reach / 2),
+        y + dy,
+        0,
+        reach,
+        0.035,
+        0.21,
+      );
+    part(
+      unit,
+      chrome,
+      side * (spec.length / 2 - 0.052),
+      y,
+      0,
+      0.025,
+      0.206,
+      0.025,
+    );
+  }
+  function torus(x, y, z, r, t, tilt = 0) {
+    part(new T.TorusGeometry(r, t, 6, 28), rubber, x, y, z, 1, 1, 1, 0, tilt);
+  }
   if (kind === "tug") {
-    // Low-profile tow tractor. Cab faces -X, engine deck aft.
-    box(dark, 0, 0.35, 0, 3.12, 0.36, 1.01);
-    box(paint, 0, 0.655, 0, 3.16, 0.25, 1.49);
-    box(dark, 0.65, 0.797, 0, 1.37, 0.035, 1.32);
-    box(paint, 0.67, 0.855, 0, 1.34, 0.093, 1.29);
-    box(rubber, 0.74, 0.906, 0, 0.81, 0.016, 0.76);
-    for (let i = -4; i <= 4; i++)
-      box(steel, 0.74 + i * 0.086, 0.922, 0, 0.027, 0.022, 0.74);
-    // Enclosed baggage tractor, based on MA cab proportions. Retain the
-    // simulator's existing bumper-to-bumper footprint and clearance.
-    box(paint, -0.765, 0.935, 0, 1.13, 0.34, 1.295);
-    box(dark, -0.765, 1.11, 0, 1.13, 0.065, 1.3);
-    box(0x28506a, -0.765, 1.495, 0, 1.08, 0.745, 1.257);
-    box(rubber, -0.765, 1.855, 0, 1.165, 0.059, 1.335);
-    box(paint, -0.765, 1.912, 0, 1.226, 0.075, 1.408);
+    // MA-sized open baggage tractor, yellow hood forward (-X).
+    box(dark, 0, 0.304, 0, spec.body, 0.278, 0.87);
+    box(paint, 0, 0.482, 0, spec.body, 0.128, 1.32);
+    box(paint, -0.917, 0.771, 0, 1.036, 0.456, 0.87);
+    box(rubber, -0.908, 1.004, 0, 1.046, 0.025, 0.885);
+    box(paint, -0.908, 1.042, 0, 1.052, 0.055, 0.9);
+    box(dark, -1.436, 0.76, 0, 0.015, 0.34, 0.68);
     for (let i = -3; i <= 3; i++)
-      box(0xf2a519, -0.776, 1.958, 0.118 * i, 0.935, 0.019, 0.038);
-    box(rubber, -1.321, 1.325, 0, 0.021, 0.49, 0.025, 0, 0.77);
-    box(rubber, -1.339, 1.474, -0.081, 0.029, 0.471, 0.028, 0, -0.29);
-    box(dark, -1.584, 0.679, 0, 0.025, 0.181, 0.712);
-    for (let k = -1; k <= 1; k++)
-      box(steel, -1.607, 0.679 + k * 0.046, 0, 0.025, 0.014, 0.685);
-    for (let s of [-1, 1]) {
-      for (let end of [-1, 1]) {
-        tyre(1.012 * end, 0.616 * s, 0.316, 0.262);
-        box(paint, -0.765 + 0.534 * end, 1.487, 0.626 * s, 0.067, 0.747, 0.065);
-        box(rubber, 1.601 * end, 0.465, 0.56 * s, 0.15, 0.28, 0.39);
+      box(steel, -1.448, 0.76 + 0.043 * i, 0, 0.012, 0.013, 0.652);
+    box(paint, 1.122, 0.734, 0, 0.626, 0.399, 1.387);
+    box(dark, 1.131, 0.938, 0, 0.47, 0.018, 0.81);
+    for (let i = -4; i <= 4; i++)
+      box(steel, 1.132 + i * 0.048, 0.954, 0, 0.015, 0.015, 0.775);
+    box(rubber, 0.14, 0.562, 0, 1.04, 0.04, 1.3);
+    for (const s of [-1, 1]) {
+      hitch(s, 0.317);
+      box(dark, s * 1.366, 0.391, 0, 0.138, 0.185, 1.397);
+      for (const side of [-1, 1]) {
+        tyre((s * spec.wheelbase) / 2, side * 0.543, 0.318, 0.236);
+        box(paint, s * 0.778, 0.69, side * 0.55, 0.853, 0.087, 0.29);
+        box(rubber, s * 1.403, 0.632, side * 0.55, 0.064, 0.151, 0.207);
         box(
-          end < 0 ? white : red,
-          1.581 * end,
-          0.694,
-          0.57 * s,
-          0.028,
-          0.082,
-          0.215,
+          s < 0 ? white : red,
+          s * 1.438,
+          0.63,
+          side * 0.55,
+          0.012,
+          0.096,
+          0.15,
         );
       }
-      box(dark, -0.655, 1.487, 0.631 * s, 0.041, 0.716, 0.026);
-      box(steel, -1.289, 1.584, 0.683 * s, 0.034, 0.038, 0.16);
-      box(rubber, -1.284, 1.585, 0.73 * s, 0.064, 0.192, 0.089);
-      box(chrome, -1.249, 1.585, 0.73 * s, 0.011, 0.174, 0.079);
-      box(white, -0.765, 0.932, 0.651 * s, 0.445, 0.142, 0.011);
-      box(dark, -0.245, 0.925, 0.652 * s, 0.019, 0.282, 0.017);
-      box(rubber, -1.53, 0.713, 0.53 * s, 0.07, 0.096, 0.244);
-      box(dark, -0.38, 1.032, 0.65 * s, 0.133, 0.026, 0.02);
-      box(steel, 0, 0.282, 0.61 * s, 1.12, 0.068, 0.302);
-      box(paint, 0, 0.446, 0.613 * s, 0.98, 0.265, 0.24);
-      for (let i = 0; i < 4; i++)
-        box(dark, 0.17 + i * 0.075, 0.445, 0.741 * s, 0.041, 0.184, 0.016);
-      box(white, 0.45, 0.667, 0.749 * s, 1.74, 0.047, 0.016);
-      part(unit, rubber, -0.38, 1.966, s * 0.525, 0.068, 0.022, 0.068);
-      part(unit, 0xff6a00, -0.38, 2.017, s * 0.525, 0.053, 0.08, 0.053);
-      // Rubber buffer, diagonal warning bands and tow pin on each end.
-      box(paint, s * 1.59, 0.453, 0, 0.104, 0.27, 0.728);
-      for (let i = -2; i <= 2; i++)
-        box(rubber, s * 1.645, 0.453, i * 0.128, 0.014, 0.25, 0.069, 0, 0.44);
-      box(dark, s * 1.6, 0.294, 0, 0.2, 0.083, 0.3);
-      part(unit, chrome, s * 1.652, 0.376, 0, 0.034, 0.129, 0.034);
+      box(steel, 0, 0.31, s * 0.592, 0.7, 0.054, 0.202);
+      for (let k = 0; k < 5; k++)
+        box(dark, 0.124 * k - 0.25, 0.343, s * 0.592, 0.044, 0.015, 0.19);
+      box(white, -0.898, 0.859, s * 0.439, 0.91, 0.062, 0.01);
+      // Seat pans, cushions and backrests.
+      box(steel, 0.413, 0.69, s * 0.29, 0.374, 0.22, 0.398);
+      box(rubber, 0.38, 0.838, s * 0.29, 0.448, 0.104, 0.479);
+      box(0x38404a, 0.36, 0.892, s * 0.29, 0.38, 0.036, 0.393);
+      box(rubber, 0.615, 1.067, s * 0.29, 0.11, 0.495, 0.478, -0.125);
+      box(0x38404a, 0.552, 1.088, s * 0.29, 0.034, 0.378, 0.403, -0.125);
+    }
+    box(dark, -0.341, 0.83, 0, 0.153, 0.529, 1.057);
+    box(steel, -0.176, 1.066, 0.29, 0.049, 0.373, 0.049, -0.75);
+    torus(-0.052, 1.2, 0.29, 0.18, 0.019, Math.PI / 2);
+    box(rubber, -0.052, 1.2, 0.29, 0.03, 0.029, 0.36);
+    box(rubber, -0.052, 1.2, 0.29, 0.36, 0.029, 0.03);
+    box(dark, 0.32, 0.846, 0, 0.028, 0.4, 0.028);
+    box(red, 0.32, 1.05, 0, 0.055, 0.059, 0.055);
+    part(unit, steel, 0.924, 1.204, -0.519, 0.026, 0.54, 0.026);
+    part(unit, rubber, 0.924, 1.48, -0.519, 0.085, 0.04, 0.085);
+    part(unit, 0xff7000, 0.924, 1.5565, -0.519, 0.069, 0.113, 0.069);
+  } else if (kind === "pushback") {
+    // Conventional tractor. The forward cab sits ahead of the first axle.
+    box(dark, 0, 0.543, 0, spec.body, 0.684, 1.32);
+    box(white, -1.789, 0.65, 0, 1.284, 0.854, spec.width);
+    box(0x234457, -1.794, 1.451, 0, 1.21, 0.877, 2.113);
+    box(rubber, -1.78, 1.88, 0, 1.291, 0.064, 2.159);
+    box(white, -1.78, 1.944, 0, 1.302, 0.064, spec.width);
+    box(white, 0.64, 1.088, 0, 3.582, 0.266, 2.177);
+    box(dark, 0.52, 1.23, 0, 2.915, 0.026, 1.681);
+    box(white, 0.495, 1.263, 0, 2.828, 0.043, 1.628);
+    box(dark, 1.181, 1.292, 0, 1.134, 0.021, 1.306);
+    for (let i = -6; i <= 6; i++)
+      box(steel, 1.18 + i * 0.085, 1.31, 0, 0.029, 0.025, 1.286);
+    for (let i = -3; i <= 3; i++)
+      box(0xd2d9d6, -1.78, 1.985, i * 0.244, 1.049, 0.018, 0.036);
+    box(rubber, -2.414, 1.466, 0, 0.033, 0.874, 0.053);
+    for (const s of [-1, 1]) {
+      hitch(s, 0.445);
+      for (const axle of [-0.69, spec.wheelbase - 0.69])
+        tyre(axle, s * 0.854, 0.469, 0.405);
+      box(white, 0.475, 0.645, s * 0.842, 1.268, 0.624, 0.454);
+      box(paint, 0.55, 1.068, s * 1.09, 3.702, 0.123, 0.004);
+      for (let i = -4; i <= 4; i++)
+        box(dark, 0.475 + i * 0.109, 0.668, s * 1.074, 0.053, 0.376, 0.014);
+      for (const x of [-2.367, -1.219])
+        box(white, x, 1.46, s * 1.037, 0.071, 0.821, 0.089);
+      box(rubber, -2.421, 1.367, s * 0.517, 0.029, 0.637, 0.029, 0, s * 0.84);
+      box(dark, -2.417, 0.679, s * 0.754, 0.064, 0.24, 0.495);
+      for (const v of [-1, 1])
+        box(white, -2.455, 0.688, s * 0.754 + v * 0.097, 0.022, 0.114, 0.139);
+      box(red, 2.433, 1.071, s * 0.846, 0.021, 0.099, 0.221);
+      for (let k = 0; k < 5; k++)
+        box(
+          rubber,
+          -2.435,
+          0.365,
+          s * (0.32 + k * 0.162),
+          0.02,
+          0.223,
+          0.076,
+          0,
+          s * 0.53,
+        );
+      box(0xff8500, -1.235, 2.035, s * 0.928, 0.124, 0.118, 0.127);
+      box(steel, -0.561, 1.299, s * 0.558, 0.462, 0.031, 0.052);
     }
   } else if (kind === "cart") {
-    box(dark, 0, 0.304, 0, 1.89, 0.092, 1);
-    box(steel, 0, 0.402, 0, 2.2, 0.113, 1.25);
-    for (let s of [-1, 1]) {
-      for (let end of [-1, 1]) {
-        tyre(0.73 * end, 0.503 * s, 0.165, 0.15);
-        box(chrome, 1.056 * end, 0.713, 0.587 * s, 0.059, 0.56, 0.056);
-        box(red, 0.882 * end, 0.396, 0.623 * s, 0.196, 0.064, 0.004);
+    // FAST open cart. The parking brake drawbar folds upright.
+    box(dark, 0, 0.434, 0, 2.951, 0.127, 1.19);
+    box(steel, 0, 0.562, 0, spec.body, 0.134, spec.width);
+    part(unit, dark, -1.0285, 0.391, 0, 0.462, 0.075, 0.462);
+    hitch(1, 0.379);
+    if (!towed) {
+      box(paint, -1.578, 0.883, 0, 0.063, 1.13, 0.052);
+      box(dark, -1.581, 0.364, 0, 0.141, 0.098, 0.489);
+      torus(-1.564, 1.508, 0, 0.066, 0.021);
+    }
+    for (const s of [-1, 1]) {
+      for (const end of [-1, 1]) {
+        tyre((end * spec.wheelbase) / 2, 0.67 * s, 0.203, 0.124);
+        box(chrome, 1.478 * end, 0.908, 0.724 * s, 0.065, 0.598, 0.066);
+        box(
+          end < 0 ? 0xffa800 : red,
+          1.314 * end,
+          0.566,
+          0.757 * s,
+          0.19,
+          0.064,
+          0.01,
+        );
       }
-      box(steel, 1.056 * s, 0.796, 0, 0.04, 0.039, 1.196, 0, 0.323);
-      box(dark, 0, 0.524, 0.59 * s, 2.16, 0.145, 0.045);
-      box(chrome, 0, 0.614, 0.59 * s, 2.18, 0.038, 0.049);
-      for (let y of [0.625, 0.799, 0.989])
-        box(chrome, 1.056 * s, y, 0, 0.055, 0.042, 1.227);
+      for (const y of [0.708, 0.933, 1.18])
+        box(chrome, s * 1.478, y, 0, 0.061, 0.054, 1.46);
+      box(dark, 0, 0.724, s * 0.728, 2.931, 0.196, 0.057);
+      box(chrome, 0, 0.833, s * 0.728, 2.93, 0.041, 0.061);
+      for (let i = -2; i <= 2; i++)
+        box(steel, i * 0.577, 0.724, s * 0.728, 0.036, 0.198, 0.068);
     }
     // Stagger hard-shell luggage, handles, zipper seams and retaining straps.
     const cases = [
@@ -163,10 +247,10 @@ export function hazardModel(kind) {
         box(dark, x + 0.188 * s, y, z, 0.027, 0.275, 0.5);
       }
     }
-    for (let i = 0; i < 6; i++)
-      bag(((i % 3) - 1) * 0.66, 0.594, i < 3 ? -0.267 : 0.267, cases[i]);
-    bag(-0.333, 0.9, 0.24, cases[6]);
-    bag(0.37, 0.9, -0.254, cases[7]);
+    for (let i = 0; i < 8; i++)
+      bag(((i % 4) - 1.5) * 0.701, 0.764, i < 4 ? -0.31 : 0.31, cases[i]);
+    bag(-0.333, 1.071, 0.31, cases[6]);
+    bag(0.37, 1.071, -0.31, cases[7]);
   } else if (kind === "cone") {
     box(rubber, 0, 0.021, 0, 0.42, 0.042, 0.42);
     const orange = 0xff590e;

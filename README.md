@@ -4,7 +4,7 @@
 
 ## Conditions
 
-Open Weather (the sky icon on phones) to switch between day, dusk and night or clear, rain and fog during an approach. Both cameras follow the selected conditions. Paint, glazing and wet concrete use approximate reflections. Distant vehicles are scenery. The tug and cart drills retain their original collision footprints.
+Open Weather (the sky icon on phones) to switch between day, dusk and night or clear, rain and fog during an approach. Both cameras follow the selected conditions. Paint, glazing and wet concrete use approximate reflections. Distant vehicles are scenery. The wheel camera covers the active obstacle and the rotating carriage.
 
 Changing the wind drill setting starts a new run. Two seconds into enabled travel, an advisory suspends motion for eight seconds. Release all motion controls and acknowledge clearance with the yellow button or Enter. Separate obstructions and emergency stops still need attention. The timings are illustrative. Weather does not alter braking or steering.
 
@@ -26,11 +26,15 @@ Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost URL
 4. Set height and angle by 1 m out. Aim for zero angle error relative to the local fuselage taper. Height is relative to the target floor, 10 cm below the estimated L1 sill. Bring the closest bumper edge into light contact. Use the yellow button or Enter for each action. Engage auto-level, deploy the canopy and inspect the seal. The simulated aircraft moves up or down by 50 mm as the bridge follows.
 5. Select **Undock**, confirm the simulated door and shoe checks, wait for retraction, then reverse 2–3 m and stop. Select **Stand clear** to finish. Reset repeats the same pairing.
 
+## Realism review
+
+[Published findings and changes](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site/audit.html) · [Operating procedures](operations-audit.md) · [Visuals](visual-audit.md) · [Equipment](equipment-audit.md)
+
 ## Ramp drills
 
-Use **Drills** (shuffle icon) for a clear stand, a parked tug in the blind spot, an unattended baggage cart, a stray cone or a moving cart entering the wheel path. Random is the default. Each reset draws again from two clear outcomes and one of each obstruction.
+Use **Drills** (shuffle icon) for a clear stand, a parked tug in the blind spot, a full-size pushback tractor, an unattended baggage cart, a stray cone or a moving cart entering the wheel path. Random is the default. Each reset draws again from two clear outcomes and one of each obstruction.
 
-Check the **Wheel cam** before moving. If the path is blocked, stop all motion and use **Call ramp** in that view. Wait for the crew to clear the equipment and verify the route again. Release the motion controls before resuming. In the incursion drill, respond to the ramp alert during the approach. The simulated wheel carriage has a rotating rectangular footprint. Contact with the active obstacle ends the run. Background vehicles and other decorative props are outside this collision model.
+Check the **Wheel cam** before moving. If the path is blocked, stop all motion and use **Call ramp** in that view. Wait for the crew to clear the equipment and verify the route again. Release the motion controls before resuming. In the incursion drill, respond to the ramp alert during the approach. The simulated wheel carriage has a rotating rectangular footprint. A conservative equipment box also checks clearance under the circular cab base, including during removal. Contact with the active obstacle ends the run. Background vehicles and other decorative props are outside this collision model.
 
 See the [training guide](TRAINING.md) for public assessments, operator competencies, demonstrations and supervised training options. This is an illustrative simulation, never a substitute for airport-specific instruction.
 
@@ -58,4 +62,4 @@ The code uses the sheets’ metric figures where available and converts to secon
 
 Aircraft shapes are approximate. The L1 sill presets come from manufacturer data and selected midpoints. Contact samples the bumper across a curved fuselage. There is no full-airframe, person or equipment collision model. Steering rate, inertia, approach slowdown, seal and loading animation, the 10 cm floor target, 5.5 cm height tolerance, 16 cm lateral tolerance, 3° angle and 0.105 m/s contact threshold are simulator assumptions. Physical wind loads, actual control panels, sensor failures, full interlocks and local procedures are outside this exercise. Do not use this game for operator qualification or real equipment operation.
 
-Run `npm test` for 52 docking, service and withdrawal scenarios plus five safety and limit checks and nine model geometry and profile checks. Additional tests exercise the four obstruction types, ramp clearance, analog steering and four recorded control sequences. Run `CHROME=/path/to/chrome node mobile.test.js` after the offline build for a touch emulation test. For automated rendering checks, start the dev server on port 3000 and run `CHROME=/path/to/chrome node check.js` on Linux. The browser flags are specific to the headless software graphics test.
+Run `npm test` for 52 docking, service and withdrawal scenarios plus five safety and limit checks and nine model geometry and profile checks. Additional tests exercise the five obstruction drills, ramp clearance, analog steering and four recorded control sequences. Run `CHROME=/path/to/chrome node mobile.test.js` after the offline build for a touch emulation test. For automated rendering checks, start the dev server on port 3000 and run `CHROME=/path/to/chrome node check.js` on Linux. The browser flags are specific to the headless software graphics test.
