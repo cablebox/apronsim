@@ -546,14 +546,14 @@ test("Creep scales engagement and emergency stop leaves no stored motion", () =>
   }
 });
 
-test("Steering jams only in the explicit drill and E-stop arrests it", () => {
+test("Deliberate joystick jam and normal steering release", () => {
   for (const choice of ["jam", "clear", "random"]) {
     const s = enabledBridge(0);
-    setDrill(s, choice, () => 0);
+    setDrill(s, choice, () => 0.1);
     run(s, { a: true }, 0.55);
     run(s, {}, 1.5);
     if (choice === "jam") {
-      assert.ok(s.turn < -20 && s.jam.direction === -1);
+      assert.ok(s.turn < -20 && s.jam.direction.steer === -1);
       emergencyStop(s);
       const angle = s.steer;
       run(s, { d: true, w: true }, 1);
@@ -570,4 +570,76 @@ test("A bumper corner touching the hull fails even when the middle is clear", ()
   assert.ok(metrics(s).gap > 0);
   step(s, {}, 0.01);
   assert.equal(s.failed, "Unsafe contact");
+});
+
+function randomStand(s, ...draws) {
+  setDrill(s, "random", () => {
+    assert.ok(draws.length);
+    return draws.shift();
+  });
+}
+test("Random rolls once per run, independently of the obstruction", () => {
+  const s = enabledBridge(0);
+  randomStand(s, 0.4, 0.02);
+  assert.equal(s.jam, null);
+  assert.equal(s.hazard.kind, "tug");
+  randomStand(s, 0.4, 0.019, 0.8, 0);
+  assert.ok(s.jam);
+  assert.equal(s.hazard.kind, "tug");
+});
+test("Random joystick failure captures either axis and diagonals, including partial deflection", () => {
+  for (const steer of [-0.6, 0, 0.6])
+    for (const travel of [-0.7, 0, 0.7]) {
+      const s = enabledBridge(0);
+      randomStand(s, 0, 0, 0.9, 0);
+      run(s, {}, 3);
+      assert.ok(!s.jam.direction);
+      run(
+        s,
+        {
+          a: Math.max(0, -steer),
+          d: Math.max(0, steer),
+          w: Math.max(0, travel),
+          s: Math.max(0, -travel),
+        },
+        0.6,
+      );
+      if (!steer && !travel) {
+        assert.ok(!s.jam.direction);
+        continue;
+      }
+      assert.deepEqual(s.jam.direction, { steer, travel });
+      run(s, { s: true, a: true }, 0.5);
+      assert.equal(Math.sign(s.turn), Math.sign(steer));
+      assert.equal(Math.sign(s.v), Math.sign(travel));
+      emergencyStop(s);
+      const { x, z, steer: angle } = s;
+      run(s, { w: true }, 2);
+      assert.deepEqual([s.x, s.z, s.steer], [x, z, angle]);
+    }
+});
+test("A random forward jam can run through the target unless E-stop intervenes", () => {
+  const s = atGap();
+  s.z += 0.15;
+  randomStand(s, 0, 0, 0.1, 0);
+  run(s, { w: true, shift: true }, 0.4);
+  assert.ok(!s.jam.direction);
+  run(s, { w: true, shift: true }, 1.5);
+  assert.equal(s.jam.direction.travel, 1);
+  const stopped = structuredClone(s);
+  emergencyStop(stopped);
+  run(stopped, {}, 10);
+  assert.equal(stopped.failed, "");
+  assert.ok(metrics(stopped).edge > 0);
+  run(s, { shift: true }, 10);
+  assert.equal(s.failed, "Unsafe contact");
+});
+import { gaugeText, speedText, feet } from "./units.js";
+test("Imperial instruments retain the close-range precision and sign", () => {
+  assert.equal(gaugeText(2.5 * inch, 0), "2.50 in");
+  assert.equal(gaugeText(0.6096, 0), "2.00 ft");
+  assert.equal(gaugeText(-inch, 1), "-1.0 in");
+  assert.equal(gaugeText(0.1016, 2), "+4.0 in");
+  assert.equal(speedText(0.3048), "1.00 ft/s");
+  assert.equal(feet(22.3), "73.16");
 });

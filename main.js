@@ -1,3 +1,4 @@
+import { gaugeText, speedText } from "./units.js";
 import { watchFold } from "./fold.js";
 import { showGraphics } from "./graphics.js";
 import { createSound } from "./sound.js";
@@ -157,7 +158,7 @@ $("#drills").onclick = () => {
           "</button>",
       )
       .join("") +
-    "</div><p>In <b>Stuck steering</b>, hold a turn for half a second, release and hit E-stop if steering continues. Reset ends the drill.</p><p>Check <b>Wheel cam</b> before moving. If the path is blocked, stop all motion and use <b>Call ramp</b>. Wait for the ground crew to clear the equipment. Check the path again before you resume.</p>";
+    "</div><p>In <b>Stuck joystick</b>, hold any direction for half a second. Random can also jam the stick during travel or steering. Hit E-stop, then Reset.</p><p>Check <b>Wheel cam</b> before moving. If the path is blocked, stop all motion and use <b>Call ramp</b>. Wait for the ground crew to clear the equipment. Check the path again before you resume.</p>";
   let draft = course;
   function choose(value) {
     draft = value;
@@ -323,11 +324,11 @@ function guide() {
     `<small>APRON OPERATIONS &nbsp; / &nbsp; B12</small><h2>Operator guide</h2>
  <p>Bring the bumper to the forward left passenger door (L1). The four gauges show errors from the target. Green means within tolerance.</p>
  <p><b>1 &nbsp; Line up.</b> Select Pre-check and confirm the all-clear. Hold the labelled controls or drag the joystick. Up drives forward, down reverses and sideways input turns the wheels. A/D steer and W/S drive on a keyboard. Steering stays where you leave it. Positive lateral error means the cab is too far right. Start near +15° to +18° (+1° to +4° on Nose Loader). Adjust as the tunnel swings. Use 1 / 2 / 3 for the operator view, bumper and live wheel feed. Check the wheel path before starting. Stop and use Call ramp in Wheel cam if equipment blocks the path. Drills selects a scenario. Drag to look around. Pinch or scroll to zoom. Select the same camera again to reset it.</p>
- <p><b>2 &nbsp; Level and square.</b> R raises, F lowers. Aim for a floor 10 cm below the sill (height error ±5.5 cm). Use Q / E to rotate left / right. Aim for zero angle error relative to the local fuselage taper. Keep the error under 3° and lateral error under 16 cm. Set height and angle before crossing the 1 m guard. These tolerances are simulator settings.</p>
- <p><b>3 &nbsp; Approach slowly.</b> Tap Creep to toggle precision speed or hold Shift. Reversing takes up slack before the drive catches. Expect a stronger lurch on Legacy Hydraulic. Release early to coast. Stop with the nearest bumper edge 2–3 inches (51–76 mm) from the hull. Any bumper touch ends the run. The gap gauge switches to inches for the final approach. Space toggles the emergency stop.</p>
- <p><b>4 &nbsp; Secure.</b> Use the yellow action button or Enter for each stage. Engage auto-level, deploy the canopy and inspect the seal. After service, retract and reverse 2–3 m to stand clear.</p>
+ <p><b>2 &nbsp; Level and square.</b> R raises, F lowers. Aim for a floor 3.94 in below the sill (height error ±2.17 in). Use Q / E to rotate left / right. Aim for zero angle error relative to the local fuselage taper. Keep the error under 3° and lateral error under 6.30 in. Set height and angle before crossing the 3.28 ft guard. These tolerances are simulator settings.</p>
+ <p><b>3 &nbsp; Approach slowly.</b> Tap Creep to toggle precision speed or hold Shift. Reversing takes up slack before the drive catches. Expect a stronger lurch on Legacy Hydraulic. Release early to coast. Stop with the nearest bumper edge 2–3 inches from the hull. Any bumper touch ends the run. The gap gauge switches to inches for the final approach. Space toggles the emergency stop.</p>
+ <p><b>4 &nbsp; Secure.</b> Use the yellow action button or Enter for each stage. Engage auto-level, deploy the canopy and inspect the seal. After service, retract and reverse 6.6–9.8 ft to stand clear.</p>
  <h3>Full procedure and faults</h3><p>Open Drills, choose a procedure, then pick a stand. Request approval, check Wheel cam and confirm the path there. Allow the bridge to coast to a full stop in the 2–3 inch band. Use Inspect L1 for crew and safety shoe decisions. In a fault exercise, report the seal defect and respond to loss of tracking. After withdrawal wait for pushback, command HOME and sign off to see the decision log. Pushback, maintenance and HOME travel are scripted. Local procedures vary.</p>
- <h3>Ramp conditions</h3><p>Use the cloud icon to choose day, dusk or night and clear, rainy or foggy conditions. The work light comes on automatically in low light. The optional wind drill uses simulated ramp instructions. It does not apply a real equipment wind limit.</p><h3>Bridge profiles</h3><p>The corrugated Jetway A2 and glass AT2 use published travel, lift and rotation rates. The AT2 has a faster travel drive and less left cab rotation. Legacy Hydraulic coasts heavily and hesitates after reversing. Nose Loader limits steering to ±9° and lateral travel to 75 cm. Changing equipment starts a new run.</p>
+ <h3>Ramp conditions</h3><p>Use the cloud icon to choose day, dusk or night and clear, rainy or foggy conditions. The work light comes on automatically in low light. The optional wind drill uses simulated ramp instructions. It does not apply a real equipment wind limit.</p><h3>Bridge profiles</h3><p>The corrugated Jetway A2 and glass AT2 use published travel, lift and rotation rates. The AT2 has a faster travel drive and less left cab rotation. Legacy Hydraulic coasts heavily and hesitates after reversing. Nose Loader limits steering to ±9° and lateral travel to 2.46 ft. Changing equipment starts a new run.</p>
  <p>References include <a href="https://oshkoshaerotech.com/products-and-services/gate-equipment/jetway-passenger-boarding-bridges" target="_blank">Oshkosh AeroTech</a> and <a href="https://www.melbourneairport.com.au/corporate/aerobridge-licence-abda" target="_blank">Melbourne Airport</a>. Handling delays are estimates. This is not an operator qualification tool.</p>
  <small>${backend} · Illustrative simulation only</small>`;
   clearInputs();
@@ -433,12 +434,7 @@ function update(input) {
   [b.edge, b.offset, b.level, b.angle].forEach((v, i) => {
     let ok = i === 0 ? b.inBand : Math.abs(v) < [0, 0.16, 0.055, 3][i],
       o = out[i];
-    o.textContent =
-      i === 0 && v < 0.305
-        ? (Math.max(0, v) / inch).toFixed(2) + " in"
-        : (i && v > 0.004 ? "+" : "") +
-          v.toFixed(i === 3 ? 1 : 2) +
-          (i === 3 ? "°" : " m");
+    o.textContent = gaugeText(v, i);
     o.parentNode.style.setProperty(
       "--accent",
       ok ? "#53e3ac" : !i && v < minGap ? "#ff716f" : "#ffc541",
@@ -532,7 +528,7 @@ function update(input) {
           service:
             "Docked at L1 · Auto-level active · " + $("time").textContent,
           retract: "Auto-level off · Retracting canopy…",
-          withdraw: "Reverse 2–3 m and stop",
+          withdraw: "Reverse 6.6–9.8 ft and stop",
           parked: "Bridge clear · Cycle complete",
         }[s.phase];
   if (!s.stop && !s.failed) {
@@ -595,19 +591,21 @@ function update(input) {
   if (s.jam?.direction && !s.failed) {
     $("#dock").disabled = true;
     $("#notice").textContent = s.stop
-      ? "Steering fault stopped · Reset drill"
-      : "Steering stuck · Hit E-stop";
+      ? "Joystick stopped · Reset required"
+      : "Joystick stuck · Hit E-stop";
     if (s.stop) {
       stopButton.disabled = true;
       stopButton.textContent = "Stopped";
     } else
       input = {
         ...input,
-        a: Math.max(-s.jam.direction, 0),
-        d: Math.max(s.jam.direction, 0),
+        a: Math.max(-s.jam.direction.steer, 0),
+        d: Math.max(s.jam.direction.steer, 0),
+        w: Math.max(s.jam.direction.travel, 0),
+        s: Math.max(-s.jam.direction.travel, 0),
       };
   }
-  $("#live").textContent = Math.abs(s.v).toFixed(2) + " m/s";
+  $("#live").textContent = speedText(Math.abs(s.v));
   $("#wheel").textContent = (s.steer > 0 ? "+" : "") + s.steer.toFixed(1) + "°";
   const auto = ["level", "deploy", "secure", "service"].includes(s.phase);
   const off = ["clearance", "parked"].includes(s.phase);

@@ -1,3 +1,4 @@
+import { inches } from "./units.js";
 import { advance } from "./physics.js";
 import { windHeld } from "./wind.js";
 
@@ -248,12 +249,12 @@ function card(s) {
         "Place safety shoe",
         "Crew confirms L1 is fully open. Choose how far to position the shoe underneath the door.",
         ...[40, 100, 200].map((mm) => [
-          mm + " mm",
+          inches(mm / 1000) + " in",
           () => {
             if (mm < 75 || mm > 150)
               return reject(
                 t,
-                "Use 75–150 mm underneath the open door for this exercise. This measures insertion depth, not floor height.",
+                "Use 2.95–5.91 in underneath the open door for this exercise. This measures insertion depth, not floor height.",
               );
             t.shoe = mm;
             next(t, "inspect");
@@ -265,8 +266,8 @@ function card(s) {
       return [
         "Final inspection",
         "Crew confirms door secured open. The safety shoe extends " +
-          t.shoe +
-          " mm under L1. Seal intact, threshold clear, auto-level tracking.",
+          inches(t.shoe / 1000) +
+          " in under L1. Seal intact, threshold clear, auto-level tracking.",
         enter("Release for service", "monitor", 2),
         ["Hold for another inspection", () => "close"],
       ];
@@ -274,8 +275,8 @@ function card(s) {
       return [
         "Service alarm",
         "The aircraft sill is moving. The cab floor has stopped following it. Tracking error " +
-          Math.round(Math.abs(s.h - s.heave - t.floor) * 1000) +
-          " mm.",
+          inches(Math.abs(s.h - s.heave - t.floor)) +
+          " in.",
         go("Halt transfer and alert crew", "report"),
         issue(
           "Continue transfer",

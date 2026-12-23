@@ -44,11 +44,16 @@ function paintDeck(ctx, w, h) {
     for (let k = 0; k < 3; k++) grit.data[i + k] += delta;
   }
   ctx.putImageData(grit, 0, 0);
-  // 100 mm indices on the black leading strip, longer at half metres.
+  // Quarter-foot indices with longer marks at each foot.
   ctx.fillStyle = "#e5e3ce";
-  for (let i = -13; i <= 13; i++) {
-    const major = i % 5 === 0;
-    ctx.fillRect(centre + i * 0.1 * px - 3, 1, major ? 9 : 6, major ? 26 : 14);
+  for (let i = -17; i <= 17; i++) {
+    const major = i % 4 === 0;
+    ctx.fillRect(
+      centre + i * 0.0762 * px - 3,
+      1,
+      major ? 9 : 6,
+      major ? 26 : 14,
+    );
   }
   ctx.fillStyle = "#141a1f";
   ctx.fillRect(0, 160, w, 5);

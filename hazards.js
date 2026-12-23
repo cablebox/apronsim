@@ -9,7 +9,7 @@ export const drills = {
   cart: "Baggage cart",
   cone: "Stray cone",
   crossing: "Cart incursion",
-  jam: "Stuck steering",
+  jam: "Stuck joystick",
 };
 export function setDrill(s, choice, random = Math.random) {
   const deck = [
@@ -23,8 +23,17 @@ export function setDrill(s, choice, random = Math.random) {
   ];
   const selected =
     choice === "random" ? deck[Math.floor(random() * deck.length)] : choice;
-  s.jam = selected === "jam" ? { held: 0, direction: 0 } : null;
-  if (selected === "clear" || s.jam) {
+  // Roll once per Random run, independently of stand equipment and frame rate.
+  // Half the armed runs wait for a command on final approach.
+  s.jam = null;
+  if (choice === "jam") s.jam = { held: 0, drill: true };
+  else if (choice === "random" && random() < 0.02) {
+    s.jam =
+      random() < 0.5
+        ? { edge: 0.18 + random() * 0.72 }
+        : { remaining: 0.5 + random() * 7.5 };
+  }
+  if (selected === "clear" || selected === "jam") {
     s.hazard = null;
     return;
   }
@@ -49,6 +58,7 @@ export function requestRamp(s) {
   const o = s.hazard;
   if (
     s.failed ||
+    s.jam?.direction ||
     !o ||
     !["parked", "arriving"].includes(o.phase) ||
     !stopped(s)

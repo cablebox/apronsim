@@ -1,3 +1,4 @@
+import { feet, speedText } from "./units.js";
 import { windHeld } from "./wind.js";
 // Pointer capture allows the operator to move two axes at once without
 // getting a stuck command when a finger leaves a control.
@@ -286,7 +287,7 @@ export function operatorPanel(footer) {
       s.training?.fault
         ? "Level fault"
         : s.jam?.direction
-          ? "Steer fault"
+          ? "Stick fault"
           : windHeld(s) && !s.stop
             ? "Wind hold"
             : s.failed
@@ -308,11 +309,11 @@ export function operatorPanel(footer) {
                           : "Operate",
     );
     const length = Math.hypot(s.x - s.px, s.z - s.pz);
-    set("hmiLength", length.toFixed(2) + " m");
-    set("hmiHeight", s.h.toFixed(2) + " m");
+    set("hmiLength", feet(length, 1) + " ft");
+    set("hmiHeight", feet(s.h, 1) + " ft");
     set("hmiSteer", s.steer.toFixed(1) + "°");
     set("hmiAngle", s.yaw.toFixed(1) + "°");
-    set("hmiSpeed", s.v.toFixed(2) + " m/s");
+    set("hmiSpeed", speedText(s.v));
     set("hmiSeal", Math.round(s.seal * 100) + "%");
     // Side elevation with fixed rotunda and moving bogie. Match the true tunnel grade.
     const reach = length * 5.1;
@@ -334,7 +335,7 @@ export function operatorPanel(footer) {
         : s.jam?.direction
           ? s.stop
             ? "Reset drill"
-            : "Steering stuck · E-stop"
+            : "Stick jam · E-stop"
           : windHeld(s) && !s.stop
             ? "Ramp wind hold"
             : s.failed
@@ -352,13 +353,13 @@ export function operatorPanel(footer) {
                           ? "Wait for sign-off"
                           : "Cycle complete"
                         : s.phase === "withdraw"
-                          ? "Reverse 2–3 m"
+                          ? "Reverse 6.6–9.8 ft"
                           : s.limit ||
                             (s.locked
                               ? "Drive locked"
                               : "Hold buttons or drag stick"),
     );
-    if (owner === null) {
+    if (owner === null || s.jam?.direction) {
       const dx = Number(input.d || 0) - Number(input.a || 0),
         dy = Number(input.s || 0) - Number(input.w || 0);
       knob.style.transform =

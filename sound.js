@@ -207,7 +207,7 @@ export function createSound(context, outputNode) {
     const cue = s.training?.fault
       ? "fault"
       : s.jam?.direction && !off
-        ? "steering"
+        ? "jam"
         : powered && s.wait > 0
           ? "warning"
           : travel > 0.025
@@ -218,7 +218,7 @@ export function createSound(context, outputNode) {
         buzzer();
         buzzer(1, 0.23);
         nextCue = now + 1.35;
-      } else if (cue === "steering") {
+      } else if (cue === "jam") {
         buzzer(0.86);
         nextCue = now + 0.38;
       } else {

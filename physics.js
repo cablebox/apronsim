@@ -1,3 +1,5 @@
+import { inch } from "./units.js";
+export { inch } from "./units.js";
 import { stepWind, windHeld } from "./wind.js";
 import { advanceRamp } from "./hazards.js";
 // SI units. Aircraft origin at L1, +x aft, +z toward terminal.
@@ -80,7 +82,7 @@ export function canopyReach(s, u, v) {
   return hi;
 }
 // Local no-contact SOP. Use the nearest point along the bumper, not its midpoint.
-export const inch = 0.0254;
+
 export const minGap = 2 * inch,
   maxGap = 3 * inch;
 export function metrics(s) {
@@ -123,7 +125,13 @@ export function metrics(s) {
 }
 // Actions are separate from motion so no key repeat can skip a stage.
 export function advance(s) {
-  if (s.failed || s.stop || windHeld(s) || s.hazard?.phase === "removing")
+  if (
+    s.jam?.direction ||
+    s.failed ||
+    s.stop ||
+    windHeld(s) ||
+    s.hazard?.phase === "removing"
+  )
     return;
   switch (s.phase) {
     case "clearance":
@@ -131,7 +139,7 @@ export function advance(s) {
       s.phase = "drive";
       break;
     case "drive":
-      if (metrics(s).ready && !s.jam?.direction) {
+      if (metrics(s).ready) {
         s.locked = true;
         s.phase = "level";
         s.v = s.turn = s.lift = s.spin = 0;
@@ -279,32 +287,34 @@ function move(s, k, dt) {
   }
   const clamp = (v, l) => Math.min(l, Math.max(-l, v));
   let before = metrics(s);
-  let steer = axis("d", "a");
-  // Deliberate drill only. A stuck switch remains energized after release.
-  if (s.jam && s.phase === "drive") {
-    const j = s.jam;
-    if (!j.direction) {
-      j.held =
-        Math.abs(steer) < 0.25
-          ? 0
-          : Math.sign(steer) === j.sign
-            ? j.held + dt
-            : dt;
-      j.sign = Math.sign(steer);
-      if (j.held >= 0.5) j.direction = steer;
+  let steer = axis("d", "a"),
+    travel = axis("w", "s");
+  const jam = s.jam;
+  if (jam && !jam.direction) {
+    const active = !!(steer || travel);
+    if (jam.drill) {
+      // In the deliberate exercise hold the same direction for half a second.
+      const sign = Math.sign(steer) + 3 * Math.sign(travel);
+      jam.held = !active ? 0 : sign === jam.sign ? jam.held + dt : dt;
+      jam.sign = sign;
+      if (jam.held >= 0.5) jam.direction = { steer, travel };
+    } else if (active) {
+      if (jam.edge !== undefined) {
+        if (s.phase === "drive" && before.edge <= jam.edge)
+          jam.direction = { steer, travel };
+      } else {
+        jam.remaining -= dt;
+        if (jam.remaining <= 0) jam.direction = { steer, travel };
+      }
     }
-    if (j.direction) steer = j.direction;
   }
+  if (jam?.direction) ({ steer, travel } = jam.direction);
   let range = s.m === 3 ? 9 : 85;
   s.steer = clamp(
     s.steer + motor("turn", steer, steering * fine, lag * 0.52),
     range,
   );
-  let drive = motor(
-    "v",
-    axis("w", "s"),
-    speed * fine * (before.edge < 1 ? 0.36 : 1),
-  );
+  let drive = motor("v", travel, speed * fine * (before.edge < 1 ? 0.36 : 1));
   let dx = drive * Math.sin(s.steer * rad),
     dz = -drive * Math.cos(s.steer * rad);
   let length = Math.hypot(s.x + dx - s.px, s.z + dz - s.pz);
@@ -359,7 +369,7 @@ function move(s, k, dt) {
   ) {
     s.z += Math.max(0, Math.min(1, before.edge) - b.edge);
     s.v = 0;
-    s.limit = "1 m stop · Set height and cab angle";
+    s.limit = "3.28 ft stop · Set height and cab angle";
   }
   // Check after the alignment guard, including contact from cab rotation.
   if (metrics(s).edge <= 1e-9) {

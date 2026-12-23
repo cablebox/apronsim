@@ -41,7 +41,7 @@ export const fleet = [
       ["78° · no slip", -0.3, 7, 16.5, 22.3, 20.1, 22.6],
     ],
     turnNote:
-      "§4.2.2 · Boeing reports a signed inner gear radius at full lock. With 5° slip the effective angle is 73° and the wingtip radius is 23.5 m.",
+      "§4.2.2 · Boeing reports a signed inner gear radius at full lock. With 5° slip the effective angle is 73° and the wingtip radius is 77.1 ft.",
   },
   {
     name: "E175",
@@ -121,7 +121,7 @@ export const fleet = [
       ["70° · no slip", 3.7, 15.5, 28.3, 41.5, 32.9, 37.2],
     ],
     turnNote:
-      "§4.2.2 · For the separate 180° turn example at 65° effective steering, Boeing gives a 47.2 m pavement width and 43.9 m wingtip radius.",
+      "§4.2.2 · For the separate 180° turn example at 65° effective steering, Boeing gives a 154.9 ft pavement width and 144.0 ft wingtip radius.",
   },
   {
     name: "A350-900",

@@ -78,19 +78,20 @@ try {
   await p.waitForFunction(
     () => document.querySelector("#state").innerText === "Ready",
   );
-  const left = await point(".stick", 4, -19);
+  const left = await point(".stick", 4, -19, -16);
   await touch("touchStart", left);
   await p.waitForFunction(() =>
-    document.querySelector("#notice").innerText.includes("Steering stuck"),
+    document.querySelector("#notice").innerText.includes("Joystick stuck"),
   );
   await touch("touchEnd");
   await p.waitForSelector('[data-key="a"].down');
+  await p.waitForSelector('[data-key="w"].down');
   await p.tap("#stop");
   await p.waitForSelector("#stop:disabled");
   await p.waitForSelector('[data-key="a"]:not(.down)');
   await p.tap("#reset");
   await p.waitForSelector("#stop:enabled");
-  console.log("Touch and steering jam checks passed");
+  console.log("Touch and joystick jam checks passed");
   await p.setViewportSize({ width: 844, height: 390 });
   await p.waitForTimeout(1600);
   await p.screenshot({ path: "scratch/landscape.jpg" });

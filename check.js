@@ -29,12 +29,12 @@ try {
   assert.ok(statSync("view.jpg").size > 75000, "Empty frame");
   await p.click("#specs");
   await p.screenshot({ path: "scratch/planning.jpg", quality: 92 });
-  assert.match(await p.textContent(".radii"), /22.30 m/);
+  assert.match(await p.textContent(".radii"), /73.16 ft/);
   await p.click('[data-turn="0"]');
-  assert.match(await p.textContent(".radii"), /34.10 m/);
+  assert.match(await p.textContent(".radii"), /111.88 ft/);
   await p.click('[data-sill="2"]');
   await p.waitForFunction(() =>
-    document.querySelectorAll("output")[2].textContent.includes("0.41"),
+    document.querySelectorAll("output")[2].textContent.includes("16.1 in"),
   );
   await p.click("#help");
   let guide = await p.textContent("article");
@@ -44,6 +44,8 @@ try {
   await p.waitForSelector("#radio");
   await p.click("#cctv");
   await p.waitForSelector("#radio", { state: "hidden" });
+  await p.click("#drills");
+  await p.click('[data-drill="clear"]');
   await p.click("#modeKey");
   await p.click("#confirm");
   await p.waitForFunction(
