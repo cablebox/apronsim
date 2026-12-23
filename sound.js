@@ -190,16 +190,10 @@ export function createSound(context, outputNode) {
     canopy(s.phase === "retract" ? 191 : 168, seal ? 0.026 : 0);
     folds(940, seal ? 0.049 + 0.015 * Math.cos(s.seal * 38) : 0);
 
-    const contact = !off && !!s.contactHeld;
     if (prev) {
       if (manual && s.engagement !== prev.engagement && s.v)
         coupling(1.1 - models[s.m][6]);
-      if (
-        (s.failed && !prev.failed) ||
-        (contact && !prev.contact) ||
-        (off && !prev.off)
-      )
-        brake(0.81);
+      if ((s.failed && !prev.failed) || (off && !prev.off)) brake(0.81);
       else if (
         seal !== prev.seal ||
         moving !== prev.moving ||
@@ -212,8 +206,8 @@ export function createSound(context, outputNode) {
 
     const cue = s.training?.fault
       ? "fault"
-      : contact
-        ? "pressure"
+      : s.jam?.direction && !off
+        ? "steering"
         : powered && s.wait > 0
           ? "warning"
           : travel > 0.025
@@ -224,7 +218,7 @@ export function createSound(context, outputNode) {
         buzzer();
         buzzer(1, 0.23);
         nextCue = now + 1.35;
-      } else if (cue === "pressure") {
+      } else if (cue === "steering") {
         buzzer(0.86);
         nextCue = now + 0.38;
       } else {
@@ -243,7 +237,7 @@ export function createSound(context, outputNode) {
       seal,
       powered,
       off,
-      contact,
+
       failed: s.failed,
     };
   }

@@ -1,4 +1,4 @@
-import {watchFold} from "./fold.js";
+import { watchFold } from "./fold.js";
 import { showGraphics } from "./graphics.js";
 import { createSound } from "./sound.js";
 import {
@@ -45,7 +45,18 @@ import {
   Gauge,
   Warehouse,
 } from "lucide";
-import { aircraft, models, start, metrics, step, advance } from "./physics";
+import {
+  aircraft,
+  models,
+  start,
+  metrics,
+  step,
+  advance,
+  inch,
+  minGap,
+  maxGap,
+  emergencyStop,
+} from "./physics";
 import { init, draw, camera, refreshGraphics } from "./scene";
 const $ = (q) => document.querySelector(q),
   icons = {
@@ -133,7 +144,7 @@ $("#weather").onclick = () => {
 $("#drills").onclick = () => {
   clearInputs();
   $("article").innerHTML =
-    '<small>Bridge operations</small><h2>Practice scenarios</h2><div class="choices" id="courses"><button data-course="quick">Quick practice</button><button data-course="full">Full procedure</button><button data-course="fault">Fault exercise</button></div><p id="courseInfo"></p><h3>Select a stand to start</h3><div class="choices">' +
+    '<small>Bridge operations</small><h2>Practice scenarios</h2><div class="choices" id="courses"><button data-course="quick">Quick practice</button><button data-course="full">Full procedure</button><button data-course="fault">Fault exercise</button></div><p id="courseInfo"></p><h3>Select a stand or drill</h3><div class="choices">' +
     Object.entries(drills)
       .map(
         ([id, name]) =>
@@ -146,7 +157,7 @@ $("#drills").onclick = () => {
           "</button>",
       )
       .join("") +
-    "</div><p>Check <b>Wheel cam</b> before moving. If the path is blocked, stop all motion and use <b>Call ramp</b>. Wait for the ground crew to clear the equipment. Check the path again before you resume.</p>";
+    "</div><p>In <b>Stuck steering</b>, hold a turn for half a second, release and hit E-stop if steering continues. Reset ends the drill.</p><p>Check <b>Wheel cam</b> before moving. If the path is blocked, stop all motion and use <b>Call ramp</b>. Wait for the ground crew to clear the equipment. Check the path again before you resume.</p>";
   let draft = course;
   function choose(value) {
     draft = value;
@@ -232,12 +243,24 @@ $("#sound").innerHTML = icon("VolumeX");
 refresh();
 function stop() {
   if (s.failed || (s.done && s.phase === "parked")) return;
-  s.stop = !s.stop;
-  s.v = s.lift = s.turn = s.spin = 0;
+  if (s.stop && s.jam?.direction) return;
+  if (s.stop) s.stop = false;
+  else emergencyStop(s);
   clearInputs();
   $("#stop").lastChild.textContent = s.stop ? "Resume" : "E-stop";
 }
-$("#stop").onclick = stop;
+// Latch on press, including a second thumb. A release must never resume.
+const stopButton = $("#stop");
+let pressedStop = false;
+stopButton.onpointerdown = (e) => {
+  if (e.button !== 0) return;
+  pressedStop = !s.stop;
+  if (pressedStop) stop();
+};
+stopButton.onclick = (e) => {
+  if (e.detail && pressedStop) return;
+  stop();
+};
 function dock() {
   if (dialog.open || s.stop || s.failed) return;
   if (windHeld(s)) {
@@ -259,7 +282,7 @@ function dock() {
       (initial ? "Before moving" : "Before withdrawing") +
       "</h2><p>" +
       (initial
-        ? "The aircraft is chocked, engines shut down and beacons off. The aircrew has given the all-clear. Check Wheel cam for equipment below the cab. If blocked, stop and call ramp before driving."
+        ? "The aircraft is chocked, engines shut down and beacons off. The aircrew has given the all-clear. Check Wheel cam for equipment below the cab. If blocked, stop and call ramp before driving. Stop with a 2–3 inch bumper gap. Any touch fails."
         : "Passenger transfer has ended. Confirm the safety shoe is stowed, aircraft door is closed, roller shutter is clear and the withdrawal path is clear.") +
       '</p><button id="confirm">' +
       (initial ? "Confirm all-clear" : "Confirm and retract") +
@@ -301,9 +324,9 @@ function guide() {
  <p>Bring the bumper to the forward left passenger door (L1). The four gauges show errors from the target. Green means within tolerance.</p>
  <p><b>1 &nbsp; Line up.</b> Select Pre-check and confirm the all-clear. Hold the labelled controls or drag the joystick. Up drives forward, down reverses and sideways input turns the wheels. A/D steer and W/S drive on a keyboard. Steering stays where you leave it. Positive lateral error means the cab is too far right. Start near +15° to +18° (+1° to +4° on Nose Loader). Adjust as the tunnel swings. Use 1 / 2 / 3 for the operator view, bumper and live wheel feed. Check the wheel path before starting. Stop and use Call ramp in Wheel cam if equipment blocks the path. Drills selects a scenario. Drag to look around. Pinch or scroll to zoom. Select the same camera again to reset it.</p>
  <p><b>2 &nbsp; Level and square.</b> R raises, F lowers. Aim for a floor 10 cm below the sill (height error ±5.5 cm). Use Q / E to rotate left / right. Aim for zero angle error relative to the local fuselage taper. Keep the error under 3° and lateral error under 16 cm. Set height and angle before crossing the 1 m guard. These tolerances are simulator settings.</p>
- <p><b>3 &nbsp; Approach slowly.</b> Tap Creep to toggle precision speed or hold Shift. Reversing takes up slack before the drive catches. Expect a stronger lurch on Legacy Hydraulic. Release early to coast. Make light bumper contact at less than 0.105 m/s. Hard or off-center contact ends the run. Space toggles the emergency stop.</p>
+ <p><b>3 &nbsp; Approach slowly.</b> Tap Creep to toggle precision speed or hold Shift. Reversing takes up slack before the drive catches. Expect a stronger lurch on Legacy Hydraulic. Release early to coast. Stop with the nearest bumper edge 2–3 inches (51–76 mm) from the hull. Any bumper touch ends the run. The gap gauge switches to inches for the final approach. Space toggles the emergency stop.</p>
  <p><b>4 &nbsp; Secure.</b> Use the yellow action button or Enter for each stage. Engage auto-level, deploy the canopy and inspect the seal. After service, retract and reverse 2–3 m to stand clear.</p>
- <h3>Full procedure and faults</h3><p>Open Drills, choose a procedure, then pick a stand. Request approval, check Wheel cam and confirm the path there. Release drive at contact. Holding forward for 1.5 seconds against the aircraft ends a full exercise. Use Inspect L1 for crew and safety shoe decisions. In a fault exercise, report the seal defect and respond to loss of tracking. After withdrawal wait for pushback, command HOME and sign off to see the decision log. Pushback, maintenance and HOME travel are scripted. Local procedures vary.</p>
+ <h3>Full procedure and faults</h3><p>Open Drills, choose a procedure, then pick a stand. Request approval, check Wheel cam and confirm the path there. Allow the bridge to coast to a full stop in the 2–3 inch band. Use Inspect L1 for crew and safety shoe decisions. In a fault exercise, report the seal defect and respond to loss of tracking. After withdrawal wait for pushback, command HOME and sign off to see the decision log. Pushback, maintenance and HOME travel are scripted. Local procedures vary.</p>
  <h3>Ramp conditions</h3><p>Use the cloud icon to choose day, dusk or night and clear, rainy or foggy conditions. The work light comes on automatically in low light. The optional wind drill uses simulated ramp instructions. It does not apply a real equipment wind limit.</p><h3>Bridge profiles</h3><p>The corrugated Jetway A2 and glass AT2 use published travel, lift and rotation rates. The AT2 has a faster travel drive and less left cab rotation. Legacy Hydraulic coasts heavily and hesitates after reversing. Nose Loader limits steering to ±9° and lateral travel to 75 cm. Changing equipment starts a new run.</p>
  <p>References include <a href="https://oshkoshaerotech.com/products-and-services/gate-equipment/jetway-passenger-boarding-bridges" target="_blank">Oshkosh AeroTech</a> and <a href="https://www.melbourneairport.com.au/corporate/aerobridge-licence-abda" target="_blank">Melbourne Airport</a>. Handling delays are estimates. This is not an operator qualification tool.</p>
  <small>${backend} · Illustrative simulation only</small>`;
@@ -408,15 +431,30 @@ function commands(input) {
 function update(input) {
   let b = metrics(s);
   [b.edge, b.offset, b.level, b.angle].forEach((v, i) => {
-    let ok = Math.abs(v) < [0.0001, 0.16, 0.055, 3][i],
+    let ok = i === 0 ? b.inBand : Math.abs(v) < [0, 0.16, 0.055, 3][i],
       o = out[i];
     o.textContent =
-      (i && v > 0.004 ? "+" : "") +
-      v.toFixed(i === 3 ? 1 : 2) +
-      (i === 3 ? "°" : " m");
-    o.parentNode.style.setProperty("--accent", ok ? "#53e3ac" : "#ffc541");
+      i === 0 && v < 0.305
+        ? (Math.max(0, v) / inch).toFixed(2) + " in"
+        : (i && v > 0.004 ? "+" : "") +
+          v.toFixed(i === 3 ? 1 : 2) +
+          (i === 3 ? "°" : " m");
+    o.parentNode.style.setProperty(
+      "--accent",
+      ok ? "#53e3ac" : !i && v < minGap ? "#ff716f" : "#ffc541",
+    );
     o.previousElementSibling.firstChild.style.left =
-      50 + Math.max(-49, Math.min(49, (v / [6, 2, 0.75, 20][i]) * 49)) + "%";
+      50 +
+      Math.max(
+        -49,
+        Math.min(
+          49,
+          (i
+            ? v / [0, 2, 0.75, 20][i]
+            : (v - (minGap + maxGap) / 2) / (3 * inch)) * 49,
+        ),
+      ) +
+      "%";
   });
   let action = {
     clearance: "Pre-check",
@@ -455,7 +493,7 @@ function update(input) {
     s.stop ||
     s.failed ||
     ["parked", "deploy", "retract"].includes(s.phase) ||
-    (s.phase === "drive" && (!b.ready || s.contactHeld || commands(input))) ||
+    (s.phase === "drive" && (!b.ready || commands(input))) ||
     (s.phase === "withdraw" &&
       (b.edge < 2 ||
         b.edge > 3 ||
@@ -477,13 +515,17 @@ function update(input) {
             s.wait > 0
               ? "Wait to drive"
               : b.ready
-                ? "Light contact · Engage auto-level"
+                ? "Gap set · Engage auto-level"
                 : s.limit ||
-                  (b.edge < 1.2 && !b.aligned
-                    ? "Check height, angle and lateral offset"
-                    : b.edge < 1
-                      ? "Use Creep for light contact"
-                      : ""),
+                  (b.edge < minGap && !b.inBand
+                    ? "Too close · Back off to 2–3 in"
+                    : b.inBand && b.aligned
+                      ? "Release controls · Let bridge stop"
+                      : b.edge < 1.2 && !b.aligned
+                        ? "Check height, angle and lateral offset"
+                        : b.edge < 1
+                          ? "Creep · Stop 2–3 in short"
+                          : ""),
           level: "Auto-level engaged · Deploy canopy",
           deploy: "Deploying canopy…",
           secure: "Inspect the canopy seal around L1",
@@ -501,10 +543,8 @@ function update(input) {
       $("#dock").disabled = status.disabled;
       $("#state").textContent = status.state;
     }
-    if (s.phase === "drive" && b.ready && (commands(input) || s.contactHeld)) {
-      $("#notice").textContent = s.contactHeld
-        ? "Bumper contact · Release drive now"
-        : "Return controls to neutral";
+    if (s.phase === "drive" && b.ready && commands(input)) {
+      $("#notice").textContent = "Return controls to neutral";
       $("#dock").disabled = true;
     }
   }
@@ -551,6 +591,21 @@ function update(input) {
     } else if (s.wind.phase === "advisory" && !$("#notice").textContent)
       $("#notice").textContent =
         "Wind advisory · Stand by for ramp instructions";
+  }
+  if (s.jam?.direction && !s.failed) {
+    $("#dock").disabled = true;
+    $("#notice").textContent = s.stop
+      ? "Steering fault stopped · Reset drill"
+      : "Steering stuck · Hit E-stop";
+    if (s.stop) {
+      stopButton.disabled = true;
+      stopButton.textContent = "Stopped";
+    } else
+      input = {
+        ...input,
+        a: Math.max(-s.jam.direction, 0),
+        d: Math.max(s.jam.direction, 0),
+      };
   }
   $("#live").textContent = Math.abs(s.v).toFixed(2) + " m/s";
   $("#wheel").textContent = (s.steer > 0 ? "+" : "") + s.steer.toFixed(1) + "°";

@@ -79,6 +79,10 @@ export function canopyReach(s, u, v) {
   }
   return hi;
 }
+// Local no-contact SOP. Use the nearest point along the bumper, not its midpoint.
+export const inch = 0.0254;
+export const minGap = 2 * inch,
+  maxGap = 3 * inch;
 export function metrics(s) {
   const f = fleet[s.a],
     sill = s.sill;
@@ -104,20 +108,17 @@ export function metrics(s) {
     Math.abs(offset) < 0.16 &&
     Math.abs(level) < 0.055 &&
     Math.abs(s.yaw - dockAngles[s.a]) < 3;
+  const inBand = edge >= minGap - 1e-9 && edge <= maxGap + 1e-9;
   return {
     offset,
     gap,
     level,
     edge,
+    inBand,
     angle: s.yaw - dockAngles[s.a],
     aligned,
     ready:
-      aligned &&
-      edge >= -0.001 &&
-      edge < 0.0001 &&
-      Math.abs(s.v) < 0.025 &&
-      Math.abs(s.lift) < 0.012 &&
-      Math.abs(s.spin) < 0.45,
+      aligned && inBand && !s.v && !s.turn && !s.lift && !s.spin && !s.failed,
   };
 }
 // Actions are separate from motion so no key repeat can skip a stage.
@@ -130,7 +131,7 @@ export function advance(s) {
       s.phase = "drive";
       break;
     case "drive":
-      if (metrics(s).ready && !s.contactHeld) {
+      if (metrics(s).ready && !s.jam?.direction) {
         s.locked = true;
         s.phase = "level";
         s.v = s.turn = s.lift = s.spin = 0;
@@ -211,6 +212,12 @@ function takeUp(s, key, input, rate, lag, play, dt) {
   return s[key] * dt;
 }
 
+export function emergencyStop(s) {
+  s.stop = true;
+  s.v = s.lift = s.turn = s.spin = 0;
+  s.lash = {};
+}
+
 export function step(s, k, dt) {
   stepWind(s, dt);
   // The hold inhibits the bridge, but moving apron hazards remain live.
@@ -272,9 +279,25 @@ function move(s, k, dt) {
   }
   const clamp = (v, l) => Math.min(l, Math.max(-l, v));
   let before = metrics(s);
+  let steer = axis("d", "a");
+  // Deliberate drill only. A stuck switch remains energized after release.
+  if (s.jam && s.phase === "drive") {
+    const j = s.jam;
+    if (!j.direction) {
+      j.held =
+        Math.abs(steer) < 0.25
+          ? 0
+          : Math.sign(steer) === j.sign
+            ? j.held + dt
+            : dt;
+      j.sign = Math.sign(steer);
+      if (j.held >= 0.5) j.direction = steer;
+    }
+    if (j.direction) steer = j.direction;
+  }
   let range = s.m === 3 ? 9 : 85;
   s.steer = clamp(
-    s.steer + motor("turn", axis("d", "a"), steering * fine, lag * 0.52),
+    s.steer + motor("turn", steer, steering * fine, lag * 0.52),
     range,
   );
   let drive = motor(
@@ -337,26 +360,10 @@ function move(s, k, dt) {
     s.z += Math.max(0, Math.min(1, before.edge) - b.edge);
     s.v = 0;
     s.limit = "1 m stop · Set height and cab angle";
-  } else if (b.edge < 0) {
-    if (
-      !b.aligned ||
-      s.v > 0.105 ||
-      Math.abs(s.spin) > 1.2 ||
-      Math.abs(s.lift) > 0.025
-    )
-      s.failed = "Unsafe contact";
-    else {
-      s.z -= b.edge;
-      s.v = Math.min(0, s.v);
-    }
   }
-  if (s.phase === "drive") {
-    s.contactHeld = !!(b.edge < 0.0001 && k.w && !s.failed);
-    s.pressTime = s.contactHeld ? (s.pressTime || 0) + dt : 0;
-    if (s.training && s.pressTime >= 1.5 && !s.failed) {
-      s.failed = "Sustained drive against aircraft";
-      s.contactHeld = false;
-      s.v = s.turn = s.lift = s.spin = 0;
-    }
+  // Check after the alignment guard, including contact from cab rotation.
+  if (metrics(s).edge <= 1e-9) {
+    s.failed = "Unsafe contact";
+    s.v = s.turn = s.lift = s.spin = 0;
   }
 }

@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   start,
+  inch,
+  emergencyStop,
   dockAngles,
   step,
   advance,
@@ -51,7 +53,13 @@ for (let a in aircraft)
             if (Math.abs(error) > 0.35)
               pulse(error > 0 ? "d" : "a", Math.abs(error) / steer);
             if (b.edge < 0.22) {
-              run(s, { w: true, shift: true }, 15);
+              for (
+                let j = 0;
+                j < 1500 &&
+                metrics(s).edge > 2.5 * inch + lag * Math.max(0, s.v - 0.011);
+                j++
+              )
+                step(s, { w: true, shift: true }, 0.01);
               run(s, {}, 2);
               break;
             }
@@ -198,7 +206,7 @@ published.forEach(
         s.h = s.sill - 0.1;
         s.yaw = dockAngles[i];
         s.x = -1.85 * Math.sin(s.yaw * rad);
-        s.z -= metrics(s).edge;
+        s.z -= metrics(s).edge - 2.5 * inch;
         assert.ok(metrics(s).ready);
         for (let u of [-1.365, 0, 1.365]) {
           let v = height + 0.24,
@@ -418,34 +426,51 @@ test("Carriage collision remains active while a tug exits", () => {
   assert.match(s.failed, /Wheel carriage/);
 });
 
-function atContact() {
+function atGap() {
   const s = start();
   advance(s);
   s.wait = 0;
   s.yaw = dockAngles[0];
   s.h = s.sill - 0.1;
   s.x = -1.85 * Math.sin(s.yaw * rad);
-  s.z -= metrics(s).edge;
+  s.z -= metrics(s).edge - 2.5 * inch;
   return s;
 }
-test("Auto-level requires release after first touch", () => {
-  const s = atContact();
-  run(s, { w: true, shift: true }, 0.4);
-  advance(s);
-  assert.equal(s.phase, "drive");
-  assert.ok(s.contactHeld);
-  run(s, {}, 0.1);
-  advance(s);
-  assert.equal(s.phase, "level");
+test("Only the inclusive 2–3 inch band enables auto-level", () => {
+  for (const inches of [0, 1.99, 2, 2.5, 3, 3.01, 4]) {
+    const s = atGap();
+    s.z += inches * inch - metrics(s).edge;
+    advance(s);
+    assert.equal(s.locked, inches >= 2 && inches <= 3);
+  }
 });
-test("Full procedure records sustained forward pressure as unsafe", () => {
-  const s = atContact();
-  s.training = {};
-  run(s, { w: true, shift: true }, 1.6);
-  assert.match(s.failed, /Sustained drive/);
+test("A moving bridge cannot lock while crossing the target", () => {
+  for (const key of ["v", "turn", "spin", "lift"]) {
+    const s = atGap();
+    s[key] = 0.001;
+    advance(s);
+    assert.equal(s.phase, "drive");
+  }
+});
+test("Even a gentle touch fails in quick and full practice", () => {
+  for (const training of [false, true]) {
+    const s = atGap();
+    if (training) s.training = {};
+    run(s, { w: true, shift: true }, 4);
+    assert.equal(s.failed, "Unsafe contact");
+    assert.equal(s.v, 0);
+  }
+});
+test("A short positive gap can be corrected by backing away", () => {
+  const s = atGap();
+  s.z -= inch;
+  run(s, { s: true, shift: true }, 1);
+  run(s, {}, 1);
+  assert.equal(s.failed, "");
+  assert.ok(metrics(s).ready);
 });
 test("Adjusting out of alignment inside one metre inhibits further approach", () => {
-  const s = atContact();
+  const s = atGap();
   s.z += 0.55;
   run(s, {}, 0.05);
   s.h += 0.08;
@@ -456,7 +481,7 @@ test("Adjusting out of alignment inside one metre inhibits further approach", ()
   assert.equal(s.failed, "");
 });
 test("Service tracking responds with lag and E-stop holds the cab", () => {
-  const s = atContact();
+  const s = atGap();
   s.phase = "service";
   s.locked = true;
   const startH = s.h;
@@ -519,4 +544,30 @@ test("Creep scales engagement and emergency stop leaves no stored motion", () =>
     run(s, {}, 1);
     assert.equal(s.z, z);
   }
+});
+
+test("Steering jams only in the explicit drill and E-stop arrests it", () => {
+  for (const choice of ["jam", "clear", "random"]) {
+    const s = enabledBridge(0);
+    setDrill(s, choice, () => 0);
+    run(s, { a: true }, 0.55);
+    run(s, {}, 1.5);
+    if (choice === "jam") {
+      assert.ok(s.turn < -20 && s.jam.direction === -1);
+      emergencyStop(s);
+      const angle = s.steer;
+      run(s, { d: true, w: true }, 1);
+      assert.equal(s.steer, angle);
+      assert.equal(s.turn, 0);
+      assert.equal(s.v, 0);
+    } else assert.equal(s.turn, 0);
+  }
+});
+test("A bumper corner touching the hull fails even when the middle is clear", () => {
+  const s = atGap();
+  s.yaw += 2.5;
+  s.z -= metrics(s).edge;
+  assert.ok(metrics(s).gap > 0);
+  step(s, {}, 0.01);
+  assert.equal(s.failed, "Unsafe contact");
 });

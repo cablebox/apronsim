@@ -163,7 +163,10 @@ function card(s) {
       const initial = t.stage === "approach";
       return [
         initial ? "Receiving agent approved" : "Withdrawal route",
-        "Check the apron visually and inspect Wheel cam. If equipment obstructs the route, use Call ramp and inspect again after removal.",
+        (initial
+          ? "Leave 2–3 inches between bumper and aircraft. Any touch fails. "
+          : "") +
+          "Check the apron visually and inspect Wheel cam. If equipment obstructs the route, use Call ramp and inspect again after removal.",
         cam,
         pathBlocked(s)
           ? issue(
@@ -193,7 +196,7 @@ function card(s) {
         "The canopy is fully extended. Inspection shows " +
           (t.faultEnabled
             ? "daylight through a folded corner above L1."
-            : "continuous contact around L1 and clearance for the door swing."),
+            : "a continuous canopy seal around L1 and clearance for the door swing."),
         t.faultEnabled
           ? issue(
               "Accept seal",

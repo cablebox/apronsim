@@ -26,7 +26,13 @@ const stick = { ...element(), querySelector: () => knob };
 const stop = element("stop"),
   creep = element("creep");
 const lift = { ...element(), dataset: { key: "r" } };
+const events = {};
 const panel = operatorPanel({
+  ownerDocument: {
+    addEventListener(type, fn) {
+      events[type] = fn;
+    },
+  },
   setAttribute() {},
   querySelector: (sel) =>
     ({ ".stick": stick, "#creep": creep, "#cctv": element() })[sel],
@@ -68,13 +74,23 @@ creep.ontouchend(touch);
 assert.ok(touch.prevented);
 assert.equal(read().shift, true);
 assert.equal(read().w, 1);
-stop.onclick = () => panel.release();
-stop.ontouchend({ ...touch, changedTouches: [point(2, 120, 50)] });
+events.pointerup(second);
 assert.equal(read().w, 1);
-stop.ontouchend(touch);
+events.pointermove({ ...drive, buttons: 0 });
 stick.onpointermove(drive);
 assert.equal(read().w, undefined);
 assert.equal(knob.style.transform, "");
+stick.onpointerdown(drive);
+lift.onpointerdown(second);
+events.pointercancel(second);
+assert.equal(read().r, undefined);
+assert.equal(read().w, 1);
+events.touchend({ touches: [] });
+assert.equal(read().w, undefined);
+assert.equal(knob.style.transform, "");
+stick.onpointerdown(drive);
+events.touchcancel({ touches: [] });
+assert.equal(read().w, undefined);
 const arrow = {
   key: "ArrowLeft",
   type: "keydown",

@@ -65,10 +65,32 @@ try {
   await p.waitForSelector("#creep[aria-pressed=true]");
   const stop = await point("#stop", 3);
   await touch("touchStart", stick, stop);
+  await p.waitForSelector("#state.red");
   await touch("touchEnd", stop);
   await touch("touchEnd");
   await p.waitForSelector("#state.red");
-  console.log("Touch check passed");
+  await p.tap("#stop");
+  await p.waitForSelector("#state:not(.red)");
+  await p.tap("#drills");
+  await p.tap('[data-drill="jam"]');
+  await p.tap("#dock");
+  await p.tap("#confirm");
+  await p.waitForFunction(
+    () => document.querySelector("#state").innerText === "Ready",
+  );
+  const left = await point(".stick", 4, -19);
+  await touch("touchStart", left);
+  await p.waitForFunction(() =>
+    document.querySelector("#notice").innerText.includes("Steering stuck"),
+  );
+  await touch("touchEnd");
+  await p.waitForSelector('[data-key="a"].down');
+  await p.tap("#stop");
+  await p.waitForSelector("#stop:disabled");
+  await p.waitForSelector('[data-key="a"]:not(.down)');
+  await p.tap("#reset");
+  await p.waitForSelector("#stop:enabled");
+  console.log("Touch and steering jam checks passed");
   await p.setViewportSize({ width: 844, height: 390 });
   await p.waitForTimeout(1600);
   await p.screenshot({ path: "scratch/landscape.jpg" });

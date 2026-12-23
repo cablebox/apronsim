@@ -55,6 +55,10 @@ try {
     assert.equal(sample.preserve, true);
     assert.equal(sample.highlight, "rgba(0, 0, 0, 0)");
   }
+  await page.tap("#stop");
+  await page.waitForSelector("#state.red");
+  await page.tap("#stop");
+  await page.waitForSelector("#state:not(.red)");
   assert.deepEqual(errors, []);
   console.log("WebKit standalone phone controls passed");
 } finally {

@@ -188,11 +188,35 @@ export function operatorPanel(footer) {
       }
     },
   );
+  // Some webviews end a gesture outside its capture target. Release
+  // only the ending pointer so a second thumb can keep another axis held.
+  const finish = (event) => {
+    pointers.delete(event.pointerId);
+    if (owner === event.pointerId) pad.onpointerup(event);
+  };
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+    footer.ownerDocument?.addEventListener(type, finish, true);
+  footer.ownerDocument?.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.buttons === 0) finish(e);
+    },
+    true,
+  );
+  for (const type of ["touchend", "touchcancel"])
+    footer.ownerDocument?.addEventListener(
+      type,
+      (e) => {
+        if (!e.touches.length) release();
+      },
+      true,
+    );
   pad.onpointermove = move;
   creep.onclick = () => (slow = !slow);
   // Browsers can omit the compatibility click when another thumb is
   // already driving. Activate once on release inside the original button.
-  for (const button of [creep, instruments.stop]) {
+  {
+    const button = creep;
     button.addEventListener(
       "touchend",
       (e) => {
@@ -245,7 +269,10 @@ export function operatorPanel(footer) {
     const enabled = !locked && !waiting;
     footer.classList.toggle("legacy", s.m >= 2);
     footer.classList.toggle("stacked", s.m === 1);
-    footer.classList.toggle("pressure", !!(s.contactHeld || s.training?.fault));
+    footer.classList.toggle(
+      "pressure",
+      !!(s.jam?.direction || s.training?.fault),
+    );
     instruments.stop.classList.toggle("latched", s.stop);
     instruments.waitLamp.classList.toggle("lit", !!waiting && !locked);
     instruments.driveLamp.classList.toggle("lit", enabled);
@@ -258,8 +285,8 @@ export function operatorPanel(footer) {
       "mode",
       s.training?.fault
         ? "Level fault"
-        : s.contactHeld
-          ? "Release"
+        : s.jam?.direction
+          ? "Steer fault"
           : windHeld(s) && !s.stop
             ? "Wind hold"
             : s.failed
@@ -304,8 +331,10 @@ export function operatorPanel(footer) {
       "instruction",
       s.training?.fault
         ? "Tracking lost"
-        : s.contactHeld
-          ? "Release forward drive"
+        : s.jam?.direction
+          ? s.stop
+            ? "Reset drill"
+            : "Steering stuck · E-stop"
           : windHeld(s) && !s.stop
             ? "Ramp wind hold"
             : s.failed

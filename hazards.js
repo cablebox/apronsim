@@ -9,6 +9,7 @@ export const drills = {
   cart: "Baggage cart",
   cone: "Stray cone",
   crossing: "Cart incursion",
+  jam: "Stuck steering",
 };
 export function setDrill(s, choice, random = Math.random) {
   const deck = [
@@ -22,7 +23,8 @@ export function setDrill(s, choice, random = Math.random) {
   ];
   const selected =
     choice === "random" ? deck[Math.floor(random() * deck.length)] : choice;
-  if (selected === "clear") {
+  s.jam = selected === "jam" ? { held: 0, direction: 0 } : null;
+  if (selected === "clear" || s.jam) {
     s.hazard = null;
     return;
   }
