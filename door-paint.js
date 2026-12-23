@@ -1,5 +1,14 @@
+import { windowGlass } from "./cabin-windows.js";
+
+export function handleLayout(id, w) {
+  const x = id === 3 ? 0.047 : id === 1 ? -0.022 : 0;
+  const aboveSill = [0.955, 0.974, 0.993, 1.017][id];
+  const len = Math.min(w * 0.365, 0.33);
+  return { x, aboveSill, len, pivot: x - len * 0.5 + 0.036 };
+}
+
 // Procedural exterior L1 markings. Coordinates are metres in the door plane.
-export function paintDoor(c, id, w, h) {
+export function paintDoor(c, id, w, h, modeled = false) {
   c.save();
   const left = -w / 2,
     right = w / 2;
@@ -54,6 +63,8 @@ export function paintDoor(c, id, w, h) {
   function outline(d, col) {
     box(left + d, d, w - 2 * d, h - 2 * d, 0.145 - d, col);
   }
+  // Soft contact falloff on the hull, directly beneath the perimeter seal.
+  for (const d of [0.03, 0.024, 0.019, 0.015, 0.012]) outline(-d, "#14213424");
   outline(0, "#75818b");
   outline(0.003, "#242d34");
   outline(0.012, "#8e9aa1");
@@ -98,46 +109,10 @@ export function paintDoor(c, id, w, h) {
     py = Math.max(0.23, h - [1.415, 1.38, 1.5, 1.51][id]);
   const rx = [0.088, 0.078, 0.103, 0.094][id] || 0.09;
   const ry = rx * [1.34, 1.43, 1.33, 1.37][id];
-  function windowLayer(extra, col) {
-    const a = rx + extra,
-      b = ry + extra;
-    box(px - a, py - b, 2 * a, 2 * b, a * 0.96, col);
-  }
-  windowLayer(0.037, "#c1cbd2");
-  windowLayer(0.034, vertical(py - ry, 2 * ry, ["#f9fbfc", "#e1e6eb", "#fff"]));
-  windowLayer(0.023, vertical(py - ry, 2 * ry, well));
-  windowLayer(0.016, "#29353c");
-  windowLayer(0.009, "#657582");
-  windowLayer(0.005, "#131e27");
-  windowLayer(
-    0,
-    vertical(py - ry, ry * 2, [
-      "#0c1d2c",
-      "#263d53",
-      "#637f92",
-      "#385064",
-      "#12283b",
-    ]),
-  );
-  c.save();
-  c.clip();
-  c.fillStyle = "#d3efff26";
-  c.beginPath();
-  c.moveTo(px - rx, py - ry * 0.58);
-  c.lineTo(px + rx, py - ry);
-  c.lineTo(px + rx, py - 0.018);
-  c.lineTo(px - rx, py + 0.012);
-  c.fill();
-  c.fillStyle = "#14283b80";
-  c.fillRect(px - rx, py + 0.022, rx * 2, 0.009);
-  box(px - rx + 0.012, py - ry * 0.56, 0.008, ry * 0.58, 0.004, "#d9eeff5c");
-  c.restore();
+  windowGlass(c, px, py, 2 * rx, 2 * ry, 0, id);
 
-  // Raised handle, dark finger recess and pivot.
-  const y = h - [0.955, 0.974, 0.993, 1.017][id],
-    x = id === 3 ? 0.047 : id === 1 ? -0.022 : 0;
-  const len = Math.min(w * 0.365, 0.33),
-    pivot = x - len * 0.5 + 0.036;
+  const { x, aboveSill, len, pivot } = handleLayout(id, w);
+  const y = h - aboveSill;
   c.save();
   c.translate(x, y);
   box(
@@ -151,21 +126,32 @@ export function paintDoor(c, id, w, h) {
     0.003,
   );
   box(-len / 2, -0.031, len, 0.076, 0.024, vertical(-0.031, 0.076, well), navy);
-  box(-len / 2 + 0.021, -0.016, len - 0.035, 0.049, 0.014, "#1a2630");
-  box(
-    -len / 2 + 0.026,
-    -0.022,
-    len - 0.044,
-    0.034,
-    0.008,
-    vertical(-0.022, 0.034, metal),
-    "#46545f",
-  );
-  box(len / 2 - 0.073, -0.02, 0.049, 0.03, 0.005, paint, "#72838e");
-  text("PUSH", len / 2 - 0.049, -0.005, 0.012, navy, 0.042);
-  dot(pivot - x, -0.005, 0.025, navy);
-  dot(pivot - x, -0.005, 0.022, vertical(-0.027, 0.044, metal));
-  fastener(pivot - x, -0.005, 0.008);
+  if (modeled) {
+    box(
+      -len / 2 + 0.008,
+      -0.024,
+      len - 0.016,
+      0.061,
+      0.017,
+      vertical(-0.024, 0.061, ["#0d1721", "#172430", "#263846", "#586674"]),
+    );
+  } else {
+    box(-len / 2 + 0.021, -0.016, len - 0.035, 0.049, 0.014, "#1a2630");
+    box(
+      -len / 2 + 0.026,
+      -0.022,
+      len - 0.044,
+      0.034,
+      0.008,
+      vertical(-0.022, 0.034, metal),
+      "#46545f",
+    );
+    box(len / 2 - 0.073, -0.02, 0.049, 0.03, 0.005, paint, "#72838e");
+    text("PUSH", len / 2 - 0.049, -0.005, 0.012, navy, 0.042);
+    dot(pivot - x, -0.005, 0.025, navy);
+    dot(pivot - x, -0.005, 0.022, vertical(-0.027, 0.044, metal));
+    fastener(pivot - x, -0.005, 0.008);
+  }
   c.restore();
 
   const r = len - 0.034;

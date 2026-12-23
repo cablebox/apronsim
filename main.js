@@ -1,3 +1,11 @@
+import { createSound } from "./sound.js";
+import {
+  startTraining,
+  trainingStep,
+  trainingAction,
+  trainingStatus,
+} from "./training.js";
+import "./training.css";
 import { conditions, applyConditions, showConditions } from "./conditions.js";
 import { setWind, windHeld, acknowledgeWind } from "./wind.js";
 import { drills, setDrill, requestRamp, stopped } from "./hazards.js";
@@ -62,14 +70,16 @@ let s = start(),
   muted = true,
   audio,
   gain,
-  tone,
+  sound,
   backend = "Initializing";
-let selectedDrill = "random",
+let course = "quick",
+  selectedDrill = "random",
   activeView = 0,
   radioMessage = "",
   radioUntil = 0;
 function setupRun() {
   setDrill(s, selectedDrill);
+  if (course !== "quick") startTraining(s, course === "fault");
   setWind(s, conditions.wind);
   applyConditions(s);
 }
@@ -111,13 +121,12 @@ $("#fleet").innerHTML = [
 let selects = document.querySelectorAll("select");
 $("#weather").onclick = () => {
   clearInputs();
-  if (gain) gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
   showConditions(dialog, (restart) => (restart ? reset() : applyConditions(s)));
 };
 $("#drills").onclick = () => {
   clearInputs();
   $("article").innerHTML =
-    '<small>Bridge operations</small><h2>Practice scenarios</h2><p>Select a drill to start a new run. Random mixes clear stands with obstructions and a cart entering during travel.</p><div class="choices">' +
+    '<small>Bridge operations</small><h2>Practice scenarios</h2><div class="choices" id="courses"><button data-course="quick">Quick practice</button><button data-course="full">Full procedure</button><button data-course="fault">Fault exercise</button></div><p id="courseInfo"></p><h3>Select a stand to start</h3><div class="choices">' +
     Object.entries(drills)
       .map(
         ([id, name]) =>
@@ -131,11 +140,27 @@ $("#drills").onclick = () => {
       )
       .join("") +
     "</div><p>Check <b>Wheel cam</b> before moving. If the path is blocked, stop all motion and use <b>Call ramp</b>. Wait for the ground crew to clear the equipment. Check the path again before you resume.</p>";
+  let draft = course;
+  function choose(value) {
+    draft = value;
+    for (const b of document.querySelectorAll("[data-course]"))
+      b.setAttribute("aria-pressed", String(b.dataset.course === draft));
+    $("#courseInfo").textContent = {
+      quick: "Practice docking and initial withdrawal with a short pre-check.",
+      full: "Request clearance, verify the route, protect the doorway, supervise service and return the bridge to park.",
+      fault:
+        "Full procedure with a seal defect and a tracking failure. Withhold service and report unsafe conditions.",
+    }[value];
+  }
+  choose(course);
+  for (const b of document.querySelectorAll("[data-course]"))
+    b.onclick = () => choose(b.dataset.course);
   $("article")
     .querySelectorAll("[data-drill]")
     .forEach(
       (b) =>
         (b.onclick = () => {
+          course = draft;
           selectedDrill = b.dataset.drill;
           dialog.close();
           reset();
@@ -199,7 +224,7 @@ document
 $("#sound").innerHTML = icon("VolumeX");
 refresh();
 function stop() {
-  if (s.failed || s.done) return;
+  if (s.failed || (s.done && s.phase === "parked")) return;
   s.stop = !s.stop;
   s.v = s.lift = s.turn = s.spin = 0;
   clearInputs();
@@ -207,11 +232,17 @@ function stop() {
 }
 $("#stop").onclick = stop;
 function dock() {
-  if (s.stop || s.failed) return;
+  if (dialog.open || s.stop || s.failed) return;
   if (windHeld(s)) {
     acknowledgeWind(s, panel.read(keys));
     return;
   }
+  if (
+    s.hazard?.phase === "removing" ||
+    (["drive", "withdraw"].includes(s.phase) && commands(panel.read(keys)))
+  )
+    return;
+  if (trainingAction(s, { dialog, setView, clearInputs })) return;
   if (s.phase === "clearance" || s.phase === "service") {
     const initial = s.phase === "clearance";
     $("article").innerHTML =
@@ -265,17 +296,16 @@ function guide() {
  <p><b>2 &nbsp; Level and square.</b> R raises, F lowers. Aim for a floor 10 cm below the sill (height error ±5.5 cm). Use Q / E to rotate left / right. Aim for zero angle error relative to the local fuselage taper. Keep the error under 3° and lateral error under 16 cm. Set height and angle before crossing the 1 m guard. These tolerances are simulator settings.</p>
  <p><b>3 &nbsp; Approach slowly.</b> Tap Creep to toggle precision speed or hold Shift. Release early to coast. Make light bumper contact at less than 0.105 m/s. Hard or off-center contact ends the run. Space toggles the emergency stop.</p>
  <p><b>4 &nbsp; Secure.</b> Use the yellow action button or Enter for each stage. Engage auto-level, deploy the canopy and inspect the seal. After service, retract and reverse 2–3 m to stand clear.</p>
+ <h3>Full procedure and faults</h3><p>Open Drills, choose a procedure, then pick a stand. Request approval, check Wheel cam and confirm the path there. Release drive at contact. Holding forward for 1.5 seconds against the aircraft ends a full exercise. Use Inspect L1 for crew and safety shoe decisions. In a fault exercise, report the seal defect and respond to loss of tracking. After withdrawal wait for pushback, command HOME and sign off to see the decision log. Pushback, maintenance and HOME travel are scripted. Local procedures vary.</p>
  <h3>Ramp conditions</h3><p>Use the cloud icon to choose day, dusk or night and clear, rainy or foggy conditions. The work light comes on automatically in low light. The optional wind drill uses simulated ramp instructions. It does not apply a real equipment wind limit.</p><h3>Bridge profiles</h3><p>The corrugated Jetway A2 and glass AT2 use published travel, lift and rotation rates. The AT2 has a faster travel drive and less left cab rotation. Legacy Hydraulic coasts heavily and hesitates after reversing. Nose Loader limits steering to ±9° and lateral travel to 75 cm. Changing equipment starts a new run.</p>
  <p>References include <a href="https://oshkoshaerotech.com/products-and-services/gate-equipment/jetway-passenger-boarding-bridges" target="_blank">Oshkosh AeroTech</a> and <a href="https://www.melbourneairport.com.au/corporate/aerobridge-licence-abda" target="_blank">Melbourne Airport</a>. Handling delays are estimates. This is not an operator qualification tool.</p>
  <small>${backend} · Illustrative simulation only</small>`;
   clearInputs();
-  if (gain) gain.gain.value = 0;
   dialog.showModal();
 }
 $("#help").onclick = guide;
 $("#specs").onclick = () => {
   clearInputs();
-  if (gain) gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
   showPlanning(dialog, s, (preset) => {
     s = start(s.a, s.m, preset);
     setupRun();
@@ -294,13 +324,14 @@ $("#sound").onclick = () => {
   if (!audio) {
     audio = new AudioContext();
     gain = audio.createGain();
-    tone = audio.createOscillator();
-    tone.type = "triangle";
-    tone.connect(gain).connect(audio.destination);
+    gain.connect(audio.destination);
     gain.gain.value = 0;
-    tone.start();
+    sound = createSound(audio, gain);
   }
   audio.resume();
+  $("#sound").setAttribute("aria-pressed", String(!muted));
+  $("#sound").title = muted ? "Enable simulator audio" : "Mute simulator audio";
+  syncSound();
   $("#sound").innerHTML = icon(muted ? "VolumeX" : "Volume2");
   refresh();
 };
@@ -375,12 +406,18 @@ function update(input) {
     s.stop ||
     s.failed ||
     ["parked", "deploy", "retract"].includes(s.phase) ||
-    (s.phase === "drive" && !b.ready) ||
+    (s.phase === "drive" && (!b.ready || s.contactHeld || commands(input))) ||
     (s.phase === "withdraw" &&
-      (b.edge < 2 || b.edge > 3 || Math.abs(s.v) >= 0.005))
+      (b.edge < 2 ||
+        b.edge > 3 ||
+        Math.abs(s.v) >= 0.005 ||
+        s.lift ||
+        s.turn ||
+        s.spin ||
+        commands(input)))
   );
   $("#stop").lastChild.textContent = s.stop ? "Resume" : "E-stop";
-  $("#stop").disabled = !!(s.failed || s.done);
+  $("#stop").disabled = !!(s.failed || (s.done && s.phase === "parked"));
   $("#notice").textContent = s.failed
     ? s.failed + " · Reset to retry"
     : s.stop
@@ -407,13 +444,28 @@ function update(input) {
           withdraw: "Reverse 2–3 m and stop",
           parked: "Bridge clear · Cycle complete",
         }[s.phase];
+  if (!s.stop && !s.failed) {
+    const status = trainingStatus(s);
+    if (status) {
+      $("#notice").textContent = status.notice;
+      $("#dock").lastChild.textContent = status.action;
+      $("#dock").disabled = status.disabled;
+      $("#state").textContent = status.state;
+    }
+    if (s.phase === "drive" && b.ready && (commands(input) || s.contactHeld)) {
+      $("#notice").textContent = s.contactHeld
+        ? "Bumper contact · Release drive now"
+        : "Return controls to neutral";
+      $("#dock").disabled = true;
+    }
+  }
   const incident = s.hazard;
   const clearing = incident?.phase === "removing";
   if (incident?.phase === "clear" && incident.mustRelease && commands(input))
     $("#notice").textContent = "Release all motion controls before resuming";
   $("#radio").disabled = !!(clearing || s.failed || s.locked);
   if (clearing) $("#dock").disabled = true;
-  if (!s.failed) {
+  if (!s.failed && !s.stop) {
     const monitored = activeView === 2;
     if (clearing)
       $("#notice").textContent = "Ramp crew clearing path · Hold position";
@@ -428,6 +480,7 @@ function update(input) {
     else if (
       monitored &&
       incident?.phase === "clear" &&
+      !s.training &&
       !incident.mustRelease &&
       !s.stop
     )
@@ -468,19 +521,24 @@ function update(input) {
   );
   hood.disabled = $("#dock").disabled || s.phase !== "level";
   panel.display(input, s);
-  if (audio) {
-    let power = !!(s.wait > 0 || s.v || s.spin || s.turn || s.lift);
-    gain.gain.setTargetAtTime(
-      muted || dialog.open || !power ? 0 : 0.055,
-      audio.currentTime,
-      0.08,
-    );
-    tone.frequency.value =
-      s.wait > 0
-        ? 610
-        : 68 + Math.abs(s.v) * 95 + Math.abs(s.lift) * 580 + Math.abs(s.turn);
+  const procedure = trainingStatus(s);
+  if (procedure && !clearing) {
+    $("#instruction").textContent = procedure.action;
+    $("#mode").textContent = procedure.state;
   }
+  if (sound) sound.update(s, input);
 }
+function syncSound() {
+  if (!gain) return;
+  const audible = !muted && !document.hidden && !dialog.open;
+  gain.gain.cancelScheduledValues(audio.currentTime);
+  gain.gain.setTargetAtTime(audible ? 1 : 0, audio.currentTime, 0.035);
+}
+new MutationObserver(syncSound).observe(dialog, {
+  attributes: true,
+  attributeFilter: ["open"],
+});
+document.addEventListener("visibilitychange", syncSound);
 $("section").insertAdjacentHTML(
   "beforeend",
   "<aside>" +
@@ -498,7 +556,12 @@ function tick(t) {
   if (!dialog.open) {
     const input = panel.read(keys);
     while (dt > 0) {
-      step(s, input, Math.min(dt, 0.01));
+      const delta = Math.min(dt, 0.01);
+      step(
+        s,
+        s.training ? trainingStep(s, input, delta, activeView) : input,
+        delta,
+      );
       dt -= 0.01;
     }
     if (t >= nextUpdate) {

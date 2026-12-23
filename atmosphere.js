@@ -133,6 +133,7 @@ export function atmosphere(
   }
   let prev = "";
   function update(s, time) {
+    ground.locate(s);
     const light = s.light || "day",
       weather = s.weather || "clear";
     const key = light + weather,

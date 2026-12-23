@@ -89,3 +89,81 @@ footer .selector {
     outline: 2px solid #f6c034;
   }
 }
+
+/* Recessed display and brow. AT2 uses the stacked reference layout on
+   large screens. The live image stays on the same WebGPU canvas. */
+footer .hmi {
+  border-radius: 12px;
+  border-color: #111a21 #30383e #3e464c #20272c;
+  box-shadow:
+    0 -4px 0 #50595e,
+    0 4px 5px #0008,
+    inset 0 8px 10px #0006;
+}
+footer.pressure #instruction,
+footer.pressure #mode {
+  color: #fff;
+  background: #ac2b18;
+}
+@media (min-width: 1120px) and (min-height: 740px) {
+  body footer.stacked {
+    grid-template-columns: 0.62fr 98px 2.05fr 2fr 0.86fr;
+    grid-template-rows: 40% 60%;
+    row-gap: 0;
+    grid-template-areas: "stop sel hmi keys stick" "stop sel cam keys stick";
+  }
+  .stacked .cameraCase {
+    grid-area: cam;
+    height: 100%;
+    width: 74%;
+    justify-self: center;
+    padding-bottom: 17px;
+  }
+  .stacked .cameraCase:after {
+    border-bottom-width: 17px;
+  }
+  .stacked .cameraTrim {
+    height: 17px;
+  }
+  .stacked .drivePod {
+    grid-area: stick;
+  }
+  .stacked .selector {
+    grid-area: sel;
+  }
+  .stacked .keyBank {
+    grid-area: keys;
+  }
+  .stacked .safety {
+    grid-area: stop;
+  }
+  .stacked .hmi {
+    grid-area: hmi;
+    grid-template-rows: 16px 1fr;
+    border-width: 5px;
+    border-radius: 6px;
+    background: #133b52;
+  }
+  .stacked .hmiGraphic,
+  .stacked #instruction {
+    display: none;
+  }
+  .stacked .hmiValues {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  .stacked .hmiValues div,
+  .stacked .hmiValues div:nth-child(n + 4) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    font-size: 9px;
+  }
+  .stacked .hmiValues span {
+    font-size: 10px;
+    padding: 0;
+  }
+}

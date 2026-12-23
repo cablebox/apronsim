@@ -287,3 +287,132 @@ export function hazardModel(kind, towed = false) {
   model.add(mesh);
   return model;
 }
+
+// Crew appear only on an authorized recovery. Keep the parked obstacle's
+// measured geometry independent of the crew, including during replay.
+export function updateRecovery(model, hazard) {
+  const { kind, phase, delay } = hazard;
+  if (kind !== "cone" && kind !== "tug") return;
+  const object = model.children[0];
+  if (phase !== "removing" || (kind === "tug" && delay > 0.43)) {
+    object.position.set(0, 0, 0);
+    if (model.userData.crew) model.userData.crew.root.visible = false;
+    return;
+  }
+  const crew = (model.userData.crew ??= makeCrew(model, kind === "tug"));
+  crew.root.visible = true;
+  if (kind === "cone") collectCone(crew, object, 5.6 - delay);
+}
+
+function makeCrew(model, seated) {
+  function pivot(parent, x, y, z) {
+    const g = new T.Group();
+    parent.add(g);
+    g.position.set(x, y, z);
+    return g;
+  }
+  const root = pivot(
+    model,
+    seated ? 0.36 : 0,
+    seated ? 0.974 : 0.9,
+    seated ? 0.29 : 0,
+  );
+  const torso = pivot(root, 0, 0, 0);
+  // Vertex colours allow all articulated parts to share the vehicle material.
+  function round(parent, color, x, y, z, w, h, d) {
+    const geometry = new T.SphereGeometry(1, 12, 8);
+    const c = new T.Color(color);
+    const rgb = new Float32Array(geometry.attributes.position.count * 3);
+    for (let i = 0; i < rgb.length; i += 3) c.toArray(rgb, i);
+    geometry.setAttribute("color", new T.BufferAttribute(rgb, 3));
+    const mesh = new T.Mesh(geometry, model.children[0].material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.position.set(x, y, z);
+    mesh.scale.set(w, h, d);
+    parent.add(mesh);
+    return mesh;
+  }
+  const vest = 0xc8f834,
+    uniform = 0x1a3047,
+    skin = 0x985b3b;
+  round(root, uniform, 0, 0.025, 0, 0.12, 0.116, 0.174);
+  round(torso, vest, 0, 0.286, 0, 0.139, 0.323, 0.205);
+  for (const y of [0.186, 0.28])
+    round(torso, white, 0, y, 0, 0.141, 0.034, 0.208);
+  round(torso, skin, 0, 0.562, 0, 0.065, 0.115, 0.063);
+  const head = pivot(torso, -0.022, 0.694, 0);
+  round(head, skin, 0, 0, 0, 0.103, 0.136, 0.096);
+  round(head, rubber, -0.064, 0.011, 0, 0.051, 0.032, 0.099);
+  round(head, paint, 0.002, 0.082, 0, 0.118, 0.083, 0.112);
+  round(head, paint, -0.036, 0.051, 0, 0.163, 0.012, 0.12);
+  const legs = [],
+    arms = [];
+  for (const d of [-1, 1]) {
+    round(head, rubber, 0, 0.003, d * 0.1, 0.054, 0.069, 0.028);
+    round(head, red, 0, 0.003, d * 0.119, 0.045, 0.053, 0.02);
+    const arm = pivot(torso, 0, 0.49, d * 0.202);
+    const elbow = pivot(arm, 0, -0.296, 0);
+    round(arm, uniform, 0, -0.136, 0, 0.069, 0.203, 0.069);
+    round(arm, vest, 0, -0.05, 0, 0.08, 0.117, 0.074);
+    round(elbow, uniform, 0, -0.119, 0, 0.054, 0.18, 0.051);
+    round(elbow, rubber, 0, -0.29, 0, 0.061, 0.093, 0.046);
+    const thigh = pivot(root, 0, 0, d * 0.098);
+    const shin = pivot(thigh, 0, -0.416, 0);
+    round(thigh, uniform, 0, -0.196, 0, 0.094, 0.278, 0.08);
+    round(shin, uniform, 0, -0.195, 0, 0.077, 0.256, 0.07);
+    round(shin, white, 0, -0.3, 0, 0.073, 0.033, 0.068);
+    const boot = pivot(shin, 0, -0.421, 0);
+    round(boot, rubber, -0.044, 0, 0, 0.133, 0.063, 0.077);
+    if (seated) {
+      thigh.rotation.z = -1.47;
+      shin.rotation.z = 1.36;
+      shin.scale.y = 0.72;
+      arm.rotation.z = -0.43;
+      elbow.rotation.z = -0.93;
+    }
+    legs.push({ thigh, shin, boot });
+    arms.push({ arm, elbow });
+  }
+  if (seated) head.rotation.y = 1.08;
+  return { root, torso, head, legs, arms };
+}
+
+function collectCone({ root, torso, head, legs, arms }, cone, t) {
+  const smooth = (a, b) => T.MathUtils.smoothstep(t, a, b);
+  const bend = smooth(1.78, 2.32) - smooth(2.32, 2.89);
+  const reach = smooth(1.7, 2.32);
+  const inbound = Math.max(0, 1.84 - t),
+    outbound = Math.max(0, t - 3.21);
+  const gait = Math.min(1, (inbound + outbound) * 4);
+  const cycle = (outbound - inbound) * 6.8;
+  const stride = Math.sin(cycle) * gait;
+  root.rotation.y = Math.PI * smooth(2.67, 3.32);
+  root.position.set(
+    0.453 + 1.7 * (inbound + outbound),
+    0.9 - 0.074 * bend ** 2 - 0.094 * stride ** 2,
+    -0.202,
+  );
+  torso.rotation.z = 0.64 * bend;
+  head.rotation.z = 0.23 * bend;
+  for (let i = 0; i < 2; i++) {
+    const step = i ? stride : -stride;
+    const knee =
+      Math.max(0, (i ? -1 : 1) * Math.cos(cycle)) * gait * 0.68 + 0.85 * bend;
+    legs[i].thigh.rotation.z = 0.48 * step - 0.5 * knee;
+    legs[i].shin.rotation.z = knee;
+    legs[i].boot.rotation.z = -legs[i].thigh.rotation.z - knee;
+    const holding = i === 1 ? reach : 0;
+    arms[i].arm.rotation.z =
+      -(1 - holding) * 0.33 * step - holding * (0.74 + 0.18 * bend);
+    arms[i].elbow.rotation.z = -0.14 * (1 - holding);
+  }
+  if (t < 2.32) cone.position.set(0, 0, 0);
+  else {
+    // Derive the grip in the obstacle's local frame, independent of world pose.
+    const glove = arms[1].elbow;
+    cone.position.set(0, -0.29, 0);
+    for (let g = glove; g !== root.parent; g = g.parent)
+      cone.position.applyQuaternion(g.quaternion).add(g.position);
+    cone.position.y = Math.max(0, cone.position.y - 0.62);
+  }
+}

@@ -83,7 +83,11 @@ for (let a in aircraft)
 test("misaligned contact", () => {
   let s = start();
   advance(s);
-  s.z = aircraft[0][3] / 2 + 2.2;
+  // Correct height and angle isolate lateral misalignment.
+  s.h = s.sill - 0.1;
+  s.yaw = dockAngles[0];
+  s.x = 0.34 - 1.85 * Math.sin(s.yaw * rad);
+  s.z -= metrics(s).edge - 0.18;
   run(s, { w: true }, 25);
   assert.ok(s.failed);
 });
@@ -412,4 +416,55 @@ test("Carriage collision remains active while a tug exits", () => {
   assert.equal(s.failed, "");
   run(s, {}, 1);
   assert.match(s.failed, /Wheel carriage/);
+});
+
+function atContact() {
+  const s = start();
+  advance(s);
+  s.wait = 0;
+  s.yaw = dockAngles[0];
+  s.h = s.sill - 0.1;
+  s.x = -1.85 * Math.sin(s.yaw * rad);
+  s.z -= metrics(s).edge;
+  return s;
+}
+test("Auto-level requires release after first touch", () => {
+  const s = atContact();
+  run(s, { w: true, shift: true }, 0.4);
+  advance(s);
+  assert.equal(s.phase, "drive");
+  assert.ok(s.contactHeld);
+  run(s, {}, 0.1);
+  advance(s);
+  assert.equal(s.phase, "level");
+});
+test("Full procedure records sustained forward pressure as unsafe", () => {
+  const s = atContact();
+  s.training = {};
+  run(s, { w: true, shift: true }, 1.6);
+  assert.match(s.failed, /Sustained drive/);
+});
+test("Adjusting out of alignment inside one metre inhibits further approach", () => {
+  const s = atContact();
+  s.z += 0.55;
+  run(s, {}, 0.05);
+  s.h += 0.08;
+  const gap = metrics(s).edge;
+  run(s, { w: true }, 2);
+  assert.ok(metrics(s).edge >= gap - 0.00001);
+  assert.equal(s.v, 0);
+  assert.equal(s.failed, "");
+});
+test("Service tracking responds with lag and E-stop holds the cab", () => {
+  const s = atContact();
+  s.phase = "service";
+  s.locked = true;
+  const startH = s.h;
+  run(s, {}, 1);
+  assert.ok(Math.abs(s.h - startH) < Math.abs(s.heave));
+  assert.notEqual(s.h, startH);
+  s.stop = true;
+  const held = s.h;
+  run(s, {}, 2);
+  assert.equal(s.h, held);
 });

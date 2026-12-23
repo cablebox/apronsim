@@ -54,7 +54,7 @@ export function requestRamp(s) {
     return false;
   o.phase = "removing";
   o.mustRelease = true;
-  o.delay = 1.4;
+  o.delay = o.kind === "cone" ? 5.6 : 1.4;
   return true;
 }
 export function stopped(s) {

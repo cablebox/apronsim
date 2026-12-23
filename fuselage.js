@@ -3,6 +3,7 @@ import { cockpit } from "./flight-deck.js";
 import * as T from "three/webgpu";
 import { fleet, halfBreadth } from "./fleet.js";
 import { cabinWindows } from "./cabin-windows.js";
+import { cutDoor, doorPanel, doorOutline } from "./door-panel.js";
 import { paintDoor } from "./door-paint.js";
 
 const ink = "#112d52",
@@ -156,7 +157,7 @@ function paint(c, W, H, f, id, side, start, end) {
   for (let [station, w, height, delta] of doors) {
     c.save();
     c.translate(station - n, -h - delta - height);
-    paintDoor(c, id, w, height);
+    paintDoor(c, id, w, height, side === 1 && station === n);
     c.restore();
   }
 }
@@ -234,26 +235,23 @@ export function fuselage(g, id, decals, { mesh, texture, beam, oval }) {
         }
       }
       if (side < 0) idx.reverse();
+      const material = decals ? aircraftFinish(map) : 0xf0f3f5;
+      if (decals && side === 1 && start < 0) {
+        const [, width, height, delta] = f.doors[0];
+        geo.setIndex(cutDoor(v, normals, uv, idx, width, height, h + delta));
+        doorPanel(g, id, material, { mesh, texture }, f);
+      } else geo.setIndex(idx);
       geo.setAttribute("position", new T.Float32BufferAttribute(v, 3));
       geo.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
       geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-      geo.setIndex(idx);
-      mesh(g, geo, decals ? aircraftFinish(map) : 0xf0f3f5);
+      mesh(g, geo, material);
     }
     for (let [station, w, height, delta] of side < 0 && f.right
       ? f.right
       : f.doors) {
       const x = station - n,
         base = h + delta;
-      const pts = [];
-      for (let i = 0; i < 4; i++) {
-        const cx = x + (i === 0 || i === 3 ? 1 : -1) * (w / 2 - 0.145),
-          cy = base + (i < 2 ? height - 0.145 : 0.145);
-        for (let j = 0; j <= 8; j++) {
-          const t = ((i + j / 8) * Math.PI) / 2;
-          pts.push([cx + 0.145 * Math.cos(t), cy + 0.145 * Math.sin(t)]);
-        }
-      }
+      const pts = doorOutline(x, w, height, base);
       pts.forEach(([a, b], i) => {
         const [u, v] = pts[(i + 1) % pts.length],
           steps = Math.ceil(Math.hypot(u - a, v - b) / 0.1);

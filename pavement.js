@@ -9,6 +9,7 @@ import {
   float,
   smoothstep,
 } from "three/tsl";
+import { fleet } from "./fleet.js";
 import { generator } from "./atmosphere.js";
 
 // Draw rubber streaks and concrete aggregate once, with a repeatable seed.
@@ -81,14 +82,40 @@ export function wetApron(materialTexture, texture) {
     .pow(-3)
     .mul(smoothstep(0.1, 0.6, reflectVector.z.negate()))
     .mul(lamp);
-  mat.emissiveNode = sky.add(vec3(1, 0.78, 0.52).mul(flood)).mul(gloss);
+  // Soften and suppress sky and lamp light under the hull and active GSE.
+  const hull = uniform(new T.Vector4()),
+    vehicle = uniform(new T.Vector4());
+  function clearance(bounds) {
+    const delta = positionWorld.xz.sub(bounds.xy).abs().sub(bounds.zw);
+    return smoothstep(-0.35, 0.65, delta.x.max(delta.y));
+  }
+  const visibility = clearance(hull).mul(clearance(vehicle));
+  mat.emissiveNode = sky
+    .add(vec3(1, 0.78, 0.52).mul(flood))
+    .mul(gloss)
+    .mul(visibility);
+  mat.colorNode = sample(materialTexture)
+    .rgb.mul(mix(vec3(0.28, 0.34, 0.4), vec3(1), water.oneMinus()))
+    .mul(visibility.mul(0.39).add(0.61));
   return {
     mat,
+    locate(s) {
+      const f = fleet[s.a],
+        o = s.hazard;
+      hull.value.set(
+        (s.training?.pushback || 0) * 65 + f.body / 2 - f.doors[0][0],
+        0,
+        f.body / 2 - 1,
+        f.width * 0.42,
+      );
+      if (o && o.phase !== "clear")
+        vehicle.value.set(o.x, o.z, o.width / 2, o.depth / 2);
+      else vehicle.value.set(500, 500, 0, 0);
+    },
     update(wet, tint, night) {
       water.value = wet ? 1 : 0;
       sky.value.copy(tint);
       lamp.value = night * 4;
-      mat.color.setHex(wet ? 0x8e9da7 : 0xffffff);
     },
   };
 }

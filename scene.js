@@ -5,8 +5,10 @@ import { cabDetails } from "./cab-details.js";
 let updateAtmosphere,
   lastRainTick = -1,
   compactMode = false;
-import { hazardModel } from "./hazard-models.js";
-let obstacle;
+import { entry } from "./entry.js";
+import { undercarriage } from "./undercarriage.js";
+import { hazardModel, updateRecovery } from "./hazard-models.js";
+let obstacle, updateEntry;
 import * as T from "three/webgpu";
 import { Fn, texture as shadowTexture, vec2 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -228,6 +230,26 @@ function apron() {
   box(g, 26, 0.016, 0, 97, 0.01, 0.16, yellow);
   // Shared L1 stand. The three near-coincident axle stations fit one bar.
   for (const i of [-2.19, -0.925]) box(g, i, 0.023, 0, 0.15, 0.01, 2.2, yellow);
+  // Red hatched stand marking around the bridge stow area.
+  for (const side of [-1, 1]) {
+    box(g, -1.2 + side * 2.9, 0.014, 9.1, 0.105, 0.008, 4.4, 0xba322c);
+    box(g, -1.2, 0.014, 9.1 + side * 2.2, 5.9, 0.008, 0.105, 0xba322c);
+  }
+  for (let i = -3.9; i < 5.05; i += 0.67) {
+    const a = Math.max(-2.9, i - 2.2),
+      b = Math.min(2.9, i + 2.2);
+    if (b > a)
+      box(
+        g,
+        -1.2 + (a + b) / 2,
+        0.014,
+        9.1 + (a + b) / 2 - i,
+        0.08,
+        0.008,
+        (b - a) * Math.SQRT2,
+        0xba322c,
+      ).rotation.y = Math.PI / 4;
+  }
   for (let z of [-14, 14]) {
     box(g, 10, 0.01, z, 40, 0.012, 0.22, white);
     box(g, 10, 0.018, z, 40, 0.01, 0.13, 0xd83b28);
@@ -304,12 +326,27 @@ export function airplane(id, decals = true) {
   return g;
 }
 function fitCanopy(skirt, s) {
-  if (skirt.userData.seal === s.seal) return;
+  const gap =
+    s.phase === "secure" &&
+    s.training?.faultEnabled &&
+    ["travel", "repair"].includes(s.training.stage);
+  if (
+    skirt.userData.seal === s.seal &&
+    skirt.userData.gap === gap &&
+    skirt.userData.h === s.h &&
+    skirt.userData.heave === s.heave
+  )
+    return;
+  Object.assign(skirt.userData, { gap, h: s.h, heave: s.heave });
   skirt.userData.seal = s.seal;
   const pos = skirt.geometry.attributes.position;
   const top = fleet[s.a].doors[0][2] + 0.24;
   skirt.userData.path.forEach(([x, fraction], row) => {
-    const reach = s.seal ? canopyReach(s, x, fraction * top) : 1.82;
+    const fold =
+      gap && fraction === 1
+        ? 0.28 * Math.max(0, 1 - Math.abs(x + 0.86) / 0.42)
+        : 0;
+    const reach = s.seal ? canopyReach(s, x, fraction * top) - fold : 1.82;
     for (let j = 0; j <= 16; j++) {
       const u = j / 16;
       const folds = j % 2 ? 0.023 : 0;
@@ -338,14 +375,17 @@ function build(s) {
           o.material.dispose();
           materials.delete(o.material);
         }
-        if (o.material?.map) {
-          o.material.map.dispose();
+        if (o.material?.map || o.material?.userData?.entry) {
+          o.material.map?.dispose();
           o.material.dispose();
           materials.delete(o.material);
         }
       });
     }
   plane = airplane(s.a);
+  updateEntry = s.training
+    ? entry(plane, fleet[s.a], { group, box, beam, batch })
+    : null;
   bridge = group();
   obstacle = s.hazard ? hazardModel(s.hazard.kind) : null;
   if (obstacle) bridge.add(obstacle);
@@ -466,23 +506,7 @@ function build(s) {
   canopy.frustumCulled = false;
   bogie = group(bridge);
   hoist = group(bridge);
-  for (let d of [-1, 1]) {
-    cyl(hoist, d * 1.15, 0.5, 0, 0.135, 1, metal);
-    cyl(hoist, d * 1.15, 0.28, 0, 0.21, 0.53, 0x345475);
-    for (let j of [-1, 1]) {
-      let x = d * 1.05 + j * 0.18;
-      cyl(bogie, x, 0.47, 0, 0.47, 0.31, rubber, "x");
-      cyl(bogie, x, 0.47, 0, 0.29, 0.33, metal, "x");
-      cyl(bogie, x, 0.47, 0, 0.16, 0.35, dark, "x");
-    }
-  }
-  box(bogie, 0, 0.69, 0, 2.89, 0.32, 0.46, 0xe6a615);
-  box(hoist, 0, 0.45, 0, 2.35, 0.085, 0.23, dark);
-  box(hoist, 0, 0.92, 0, 2.48, 0.11, 0.35, metal);
-  for (let d of [-1, 1])
-    beam(hoist, [0, 0.45, 0], [1.1 * d, 0.9, 0], 0.094, metal);
-  batch(hoist);
-  batch(bogie);
+  undercarriage(bogie, hoist, { box, beam, cyl, mesh, batch });
 }
 export function camera(i) {
   orbit = pitch = 0;
@@ -620,6 +644,11 @@ export function draw(s) {
     blink,
     s.hazard?.x,
     s.hazard?.phase,
+    s.hazard?.delay,
+    s.training?.stage,
+    s.training?.doorOpen,
+    s.training?.shoe,
+    s.training?.pushback,
     s.heave,
     s.x,
     s.z,
@@ -646,8 +675,10 @@ export function draw(s) {
   if (obstacle) {
     obstacle.visible = s.hazard.phase !== "clear";
     obstacle.position.set(s.hazard.x, 0, s.hazard.z);
+    updateRecovery(obstacle, s.hazard);
   }
   positionAircraft(plane, s);
+  updateEntry?.(s.training);
   let ang = Math.atan2(s.px - s.x, s.pz - s.z),
     length = Math.hypot(s.x - s.px, s.z - s.pz);
   tunnel.position.set(s.px, 3.55, s.pz);
@@ -658,9 +689,9 @@ export function draw(s) {
   fitCanopy(canopy, s);
   bogie.position.set(s.x, 0.001, s.z);
   bogie.rotation.y = -s.steer * rad;
-  hoist.position.set(s.x, 0.68, s.z);
+  hoist.position.set(s.x, 0.9, s.z);
   hoist.rotation.y = ang;
-  hoist.scale.y = s.h - 0.82;
+  hoist.scale.y = s.h - 1.04;
   // The wheel feed is a fixed under-cab safety camera.
   cam.fov = Math.min(105, (cam.aspect < 1 ? 89 : 76) * zoom);
   cam.position.copy(cab.localToWorld(new V(-0.14, 1.57, -0.48)));
@@ -713,6 +744,7 @@ export function draw(s) {
 }
 
 export function positionAircraft(model, s) {
+  model.position.x = (s.training?.pushback || 0) * 65;
   model.position.y = s.heave + s.sill - aircraft[s.a][4];
   model.getObjectByName("gear").position.y = -model.position.y;
 }

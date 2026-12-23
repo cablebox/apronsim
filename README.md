@@ -2,6 +2,16 @@
 
 [Open ApronSim](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site) in Google Chrome while signed into the owner's ChatGPT account. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
 
+## Training
+
+Open **Drills**, select **Full procedure** or **Fault exercise**, then pick a stand. Quick practice remains the default. Request receiving approval, inspect the path in Wheel cam and confirm from that view. Stop and call ramp if blocked. Release the controls at contact. In the longer exercises, holding drive against the hull for 1.5 seconds ends the run. This time is an exercise assumption. It does not measure bumper pressure.
+
+Inspect the seal, coordinate crew opening, choose safety shoe placement and check the threshold. The fault exercise adds a folded canopy and loss of tracking. Stop the transfer and report the problem. Follow the handback, stow the shoe, request closure and recheck the route after canopy retraction. Once 2–3 m clear stop every axis. Wait for departure, command HOME and sign off. Review shows the decisions that needed coaching.
+
+The scenario combines selected local procedures from the [operating review](operations-audit.md). The entry uses a generic galley and switches between closed and open door states. Maintenance, aircraft departure and parking are scripted. The release sequence, auto-level lag, guide markings, sound cues and alarm timing are illustrative.
+
+Enable the speaker in the header for procedural Web Audio. Travel speed, hydraulic movement, canopy position, rain and warning states drive separate sounds. The simulator starts muted. Opening a dialog or hiding the page fades the output.
+
 ## Conditions
 
 Open Weather (the sky icon on phones) to switch between day, dusk and night or clear, rain and fog during an approach. Both cameras follow the selected conditions. Paint, glazing and wet concrete use approximate reflections. Distant vehicles are scenery. The wheel camera covers the active obstacle and the rotating carriage.
@@ -10,7 +20,7 @@ Changing the wind drill setting starts a new run. Two seconds into enabled trave
 
 ## Operator station
 
-The two Jetway presets use a screen with a bridge diagram, steering dial and live length, floor and steering readings. On full-size desktops, click the rotary selector to start pre-check, engage auto-level once aligned or begin withdrawal after service. The canopy switch becomes active after auto-level. The yellow action button and Enter provide the same sequence on smaller screens. The legacy and nose-loader presets use a tile display. Portrait phone mode keeps the joystick, motion buttons and camera in view and hides the instrument screen.
+The Jetway A2 uses a schematic and steering dial. On wide desktop screens the AT2 stacks numerical readouts above a live camera. On full-size desktops, click the rotary selector to start pre-check, engage auto-level once aligned or begin withdrawal after service. The canopy switch becomes active after auto-level. The yellow action button and Enter provide the same sequence on smaller screens. The legacy and nose-loader presets use a tile display. Portrait phone mode keeps the joystick, motion buttons and camera in view and hides the instrument screen.
 
 The under-cab monitor renders the same simulated apron as the forward view. Click it to expand or return. Its aim prioritizes the wheels and nearby obstructions. The bumper view and exact alignment readouts are simulator aids. See the [console evidence and differences](CONSOLES.md).
 
@@ -18,7 +28,7 @@ The under-cab monitor renders the same simulated apron as the forward view. Clic
 
 Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost URL with graphics acceleration enabled. WebGPU requires a secure context. Use localhost or HTTPS for hosted builds. The operator guide (?) shows the active backend. Three.js uses WebGL 2 when Chrome cannot supply a WebGPU adapter. On software WebGPU, a second canvas presents completed frames to work around missing compositor output. Software rendering may be slow. Build static files with `npm run build`. Then run `node offline.js` to embed scripts, fonts and styles in `scratch/ApronSim.html`.
 
-## First run
+## First run in quick practice
 
 1. Choose the aircraft and bridge. Open **Aircraft data** to compare turning radii, choose a forward door height or open the manufacturer manual. See the [aircraft audit](AIRCRAFT.md) for the measured changes and limitations. Check **Wheel cam** and clear obstructions as described below. Select **Pre-check**, review the simulated clearance and confirm. The two Jetway presets have a short startup warning.
 2. Hold the labelled buttons, or drag the stick up/down for travel and sideways to steer. It springs back on release while the wheels hold their steering angle. Tap Creep to toggle precision speed. On a keyboard, hold W/S for travel, A/D for wheel steering, R/F for lift, Q/E for cab rotation. Hold Shift to creep. Space latches or releases the emergency stop. Use 1/2/3 for Operator, Bumper and Wheel cam. Drag to look around the cab and scroll to zoom.

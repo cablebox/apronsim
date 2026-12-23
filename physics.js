@@ -120,14 +120,15 @@ export function metrics(s) {
 }
 // Actions are separate from motion so no key repeat can skip a stage.
 export function advance(s) {
-  if (s.failed || s.stop || windHeld(s) || s.hazard?.phase === "removing") return;
+  if (s.failed || s.stop || windHeld(s) || s.hazard?.phase === "removing")
+    return;
   switch (s.phase) {
     case "clearance":
       s.wait = s.m < 2 ? 1.2 : 0;
       s.phase = "drive";
       break;
     case "drive":
-      if (metrics(s).ready) {
+      if (metrics(s).ready && !s.contactHeld) {
         s.locked = true;
         s.phase = "level";
         s.v = s.turn = s.lift = s.spin = 0;
@@ -148,7 +149,10 @@ export function advance(s) {
       if (
         metrics(s).edge >= 2 &&
         metrics(s).edge <= 3 &&
-        Math.abs(s.v) < 0.005
+        Math.abs(s.v) < 0.005 &&
+        !s.turn &&
+        !s.spin &&
+        !s.lift
       ) {
         s.phase = "parked";
         s.done = true;
@@ -186,7 +190,14 @@ function move(s, k, dt) {
       const old = s.heave;
       const direction = s.sill - fleet[s.a].sills[0] < 0.04999 ? 1 : -1;
       s.heave = direction * Math.min(0.05, Math.abs(old) + dt * 0.005);
-      s.h += s.heave - old;
+      // Follow the sensed displacement with a short response lag. This is
+      // an exercise parameter, not an OEM tracking or fault threshold.
+      s.followed ??= old;
+      if (!s.training?.fault) {
+        const correction = (s.heave - s.followed) * (1 - Math.exp(-dt / 0.55));
+        s.h += correction;
+        s.followed += correction;
+      }
     } else if (s.phase === "retract") {
       s.seal = Math.max(0, s.seal - dt / 3);
       if (!s.seal) {
@@ -271,11 +282,11 @@ function move(s, k, dt) {
   // Training guard based on Melbourne's 1 m parallel alignment assessment.
   if (
     s.phase === "drive" &&
-    before.edge >= 0.99999 &&
+    (before.edge >= 0.99999 || drive > 0) &&
     b.edge < 1 &&
     (Math.abs(b.level) >= 0.055 || Math.abs(b.angle) >= 3)
   ) {
-    s.z += 1 - b.edge;
+    s.z += Math.max(0, Math.min(1, before.edge) - b.edge);
     s.v = 0;
     s.limit = "1 m stop · Set height and cab angle";
   } else if (b.edge < 0) {
@@ -289,6 +300,15 @@ function move(s, k, dt) {
     else {
       s.z -= b.edge;
       s.v = Math.min(0, s.v);
+    }
+  }
+  if (s.phase === "drive") {
+    s.contactHeld = !!(b.edge < 0.0001 && k.w && !s.failed);
+    s.pressTime = s.contactHeld ? (s.pressTime || 0) + dt : 0;
+    if (s.training && s.pressTime >= 1.5 && !s.failed) {
+      s.failed = "Sustained drive against aircraft";
+      s.contactHeld = false;
+      s.v = s.turn = s.lift = s.spin = 0;
     }
   }
 }

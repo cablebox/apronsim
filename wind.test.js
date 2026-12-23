@@ -79,6 +79,8 @@ test("obstruction removal and collision checks continue during a wind hold", () 
   setDrill(s, "cone");
   assert.ok(requestRamp(s));
   tick(s, 2);
+  assert.equal(s.hazard.phase, "removing");
+  tick(s, 3.7); // crew has carried the cone clear
   assert.equal(s.hazard.phase, "clear");
   assert.ok(windHeld(s));
   setDrill(s, "crossing");

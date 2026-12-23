@@ -96,7 +96,7 @@
     .chapters time {font-variant-numeric:tabular-nums; color:var(--gold); margin-right:7px}
     .chapters button[aria-current], .chapters button:hover {border-color:var(--gold)}
     video {aspect-ratio: 1280 / 880; object-fit: contain}
-    #equipment, #conditions, #aircraft {scroll-margin-top: 16px}
+    #training,#sound-demo,#equipment, #conditions, #aircraft {scroll-margin-top: 16px}
     .fleet .shot {grid-column:span 3}
     .pair {display:flex; justify-content:space-between; padding:0 15px 5px; gap:6px; flex-wrap:wrap}
     .pair a {font-size:14px; color:var(--gold); display:flex; align-items:center; min-height:44px}
@@ -120,6 +120,7 @@
   </header>
   <main>
     <h1>Jet bridge replays</h1>
+    <p><a class="download" href="#training">New training screenshots</a><a class="download jump" href="#sound-demo">Listen to the new audio</a></p>
     <p class="meta">
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></svg>
       49 seconds · Earlier clear-day replays · No audio
@@ -156,6 +157,57 @@
     <a class="download jump" href="#aircraft">Browse aircraft close-ups</a>
     <a class="download jump" href="#conditions">View weather and ramp drills</a>
     <a class="download jump" href="#equipment">View updated ramp equipment</a>
+    <section id="sound-demo">
+      <div class="section-title"><h2>Inside the cab</h2><p>22 seconds · Live sound engine sample</p></div>
+      <audio controls preload="none" style="width:100%" src="/cab-sound-v1.mp3"></audio>
+      <p class="meta">Rain, start warning, steering, travel and lift. At 13 seconds the sample cuts to canopy deployment, followed by the auto-level alarm.</p>
+      <a class="download" href="/cab-sound-v1.mp3">Play MP3 directly</a>
+    </section>
+    <section id="training">
+      <div class="section-title"><h2>Full procedure</h2><p>Tap a screenshot to open its own image file.</p></div>
+      <div class="gallery fleet">
+        <a class="shot" href="/training-seal-64a9456652.jpg">
+          <img src="/training-seal-64a9456652.jpg" alt="737 MAX 8 · Canopy inspection" style="aspect-ratio:8/5">
+          <div class="caption"><strong>737 MAX 8 · Canopy inspection</strong></div>
+        </a>
+        <a class="shot" href="/training-open-3c5ea5164d.jpg">
+          <img src="/training-open-3c5ea5164d.jpg" alt="737 MAX 8 · Crew opens L1" style="aspect-ratio:8/5">
+          <div class="caption"><strong>737 MAX 8 · Crew opens L1</strong></div>
+        </a>
+        <a class="shot" href="/training-door1-f5c0b686de.jpg">
+          <img src="/training-door1-f5c0b686de.jpg" alt="E175 · Stacked displays" style="aspect-ratio:8/5">
+          <div class="caption"><strong>E175 · Stacked displays</strong></div>
+        </a>
+        <a class="shot" href="/training-door2-765c03210a.jpg">
+          <img src="/training-door2-765c03210a.jpg" alt="787-9 · L1 threshold" style="aspect-ratio:8/5">
+          <div class="caption"><strong>787-9 · L1 threshold</strong></div>
+        </a>
+        <a class="shot" href="/training-door3-caa15cff87.jpg">
+          <img src="/training-door3-caa15cff87.jpg" alt="A350-900 · Galley view" style="aspect-ratio:8/5">
+          <div class="caption"><strong>A350-900 · Galley view</strong></div>
+        </a>
+        <a class="shot" href="/training-alarm-4622279c9e.jpg">
+          <img src="/training-alarm-4622279c9e.jpg" alt="737 MAX 8 · Tracking alarm" style="aspect-ratio:8/5">
+          <div class="caption"><strong>737 MAX 8 · Tracking alarm</strong></div>
+        </a>
+        <a class="shot" href="/training-driver-1e5b955f4a.jpg">
+          <img src="/training-driver-1e5b955f4a.jpg" alt="787-9 · Tug recovery" style="aspect-ratio:8/5">
+          <div class="caption"><strong>787-9 · Tug recovery</strong></div>
+        </a>
+        <a class="shot" href="/training-pickup-ac76f4bddd.jpg">
+          <img src="/training-pickup-ac76f4bddd.jpg" alt="E175 · Cone pickup" style="aspect-ratio:8/5">
+          <div class="caption"><strong>E175 · Cone pickup</strong></div>
+        </a>
+        <a class="shot" href="/training-hardware-e2398d2dd1.jpg">
+          <img src="/training-hardware-e2398d2dd1.jpg" alt="Under the bridge · Wheel guard" style="aspect-ratio:8/5">
+          <div class="caption"><strong>Under the bridge · Wheel guard</strong></div>
+        </a>
+        <a class="shot" href="/training-courses-e44cc738ae.jpg">
+          <img src="/training-courses-e44cc738ae.jpg" alt="Drills · Choose an exercise" style="aspect-ratio:8/5">
+          <div class="caption"><strong>Drills · Choose an exercise</strong></div>
+        </a>
+      </div>
+    </section>
     <section id="equipment">
       <div class="section-title"><h2>Wheel camera</h2><a href="/audit.html">Read the realism reviews ↗</a></div>
       <div class="gallery fleet">

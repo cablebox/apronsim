@@ -188,11 +188,17 @@ export function operatorPanel(footer) {
       s.failed ||
       s.locked ||
       s.done ||
+      s.phase === "parked" ||
+      (s.training &&
+        (s.training.release ||
+          (s.phase === "withdraw" && s.training.stage !== "travel"))) ||
       s.hazard?.phase === "removing" ||
       s.hazard?.mustRelease;
     const waiting = s.phase === "clearance" || s.wait > 0;
     const enabled = !locked && !waiting;
     footer.classList.toggle("legacy", s.m >= 2);
+    footer.classList.toggle("stacked", s.m === 1);
+    footer.classList.toggle("pressure", !!(s.contactHeld || s.training?.fault));
     instruments.stop.classList.toggle("latched", s.stop);
     instruments.waitLamp.classList.toggle("lit", !!waiting && !locked);
     instruments.driveLamp.classList.toggle("lit", enabled);
@@ -203,23 +209,29 @@ export function operatorPanel(footer) {
     );
     set(
       "mode",
-      windHeld(s) && !s.stop
-        ? "Wind hold"
-        : s.failed
-          ? "Fault"
-          : s.stop
-            ? "Stop"
-            : s.phase === "parked"
-              ? "Clear"
-              : s.phase === "retract"
-                ? "Retract"
-                : s.locked
-                  ? "Auto level"
-                  : waiting
-                    ? "Standby"
-                    : on
-                      ? "Creep"
-                      : "Operate",
+      s.training?.fault
+        ? "Level fault"
+        : s.contactHeld
+          ? "Release"
+          : windHeld(s) && !s.stop
+            ? "Wind hold"
+            : s.failed
+              ? "Fault"
+              : s.stop
+                ? "Stop"
+                : s.phase === "parked"
+                  ? s.training?.stage === "home"
+                    ? "HOME"
+                    : "Clear"
+                  : s.phase === "retract"
+                    ? "Retract"
+                    : s.locked
+                      ? "Auto level"
+                      : waiting
+                        ? "Standby"
+                        : on
+                          ? "Creep"
+                          : "Operate",
     );
     const length = Math.hypot(s.x - s.px, s.z - s.pz);
     set("hmiLength", length.toFixed(2) + " m");
@@ -243,26 +255,32 @@ export function operatorPanel(footer) {
     instruments.hmiWheel.setAttribute("transform", `rotate(${s.steer} 38 34)`);
     set(
       "instruction",
-      windHeld(s) && !s.stop
-        ? "Ramp wind hold"
-        : s.failed
-          ? "Contact · Reset required"
-          : s.stop
-            ? "Stopped · Press Resume"
-            : s.hazard?.phase === "removing"
-              ? "Ramp crew clearing path"
-              : s.phase === "clearance"
-                ? "Begin with Pre-check"
-                : s.wait > 0
-                  ? "Wait to drive"
-                  : s.phase === "parked"
-                    ? "Cycle complete"
-                    : s.phase === "withdraw"
-                      ? "Reverse 2–3 m"
-                      : s.limit ||
-                        (s.locked
-                          ? "Drive locked"
-                          : "Hold buttons or drag stick"),
+      s.training?.fault
+        ? "Tracking lost"
+        : s.contactHeld
+          ? "Release forward drive"
+          : windHeld(s) && !s.stop
+            ? "Ramp wind hold"
+            : s.failed
+              ? "Contact · Reset required"
+              : s.stop
+                ? "Stopped · Press Resume"
+                : s.hazard?.phase === "removing"
+                  ? "Ramp crew clearing path"
+                  : s.phase === "clearance"
+                    ? "Begin with Pre-check"
+                    : s.wait > 0
+                      ? "Wait to drive"
+                      : s.phase === "parked"
+                        ? s.training && !s.done
+                          ? "Wait for sign-off"
+                          : "Cycle complete"
+                        : s.phase === "withdraw"
+                          ? "Reverse 2–3 m"
+                          : s.limit ||
+                            (s.locked
+                              ? "Drive locked"
+                              : "Hold buttons or drag stick"),
     );
     if (owner === null) {
       const dx = Number(input.d || 0) - Number(input.a || 0),
