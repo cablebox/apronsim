@@ -32,14 +32,10 @@ writeFileSync("scratch/ApronSim.html", file);
 // Keep the simulator functional when an in-app browser does not forward
 // authentication to the separate module, stylesheet and font requests.
 if (process.argv.includes("--site")) {
+  writeFileSync("dist/index.html", file);
+  // Only a redirect for old bookmarks. All devices run the same entry.
   writeFileSync(
     "dist/phone.html",
-    file
-      .replace('href="?compat"', 'href="./index.html"')
-      .replace("Try low graphics mode", "Try standard graphics"),
-  );
-  writeFileSync(
-    "dist/index.html",
-    file.replace('href="?compat"', 'href="./phone.html"'),
+    `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./"><title>ApronSim</title><a href="./">Open ApronSim</a>`,
   );
 }

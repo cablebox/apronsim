@@ -514,7 +514,7 @@ export function camera(i) {
   view = i;
 }
 const wheelCamera = new T.PerspectiveCamera(102, 1, 0.035, 700);
-let displayCanvas;
+let displayCanvas, resizeBeforeDraw;
 
 // The instrument face is a transparent window in the console overlay.
 // Measure the visible canvas (SwiftShader presents to a second canvas).
@@ -569,11 +569,24 @@ function renderMonitor(s, { width, height, screen }) {
 }
 
 export async function init(el) {
-  // A separate entry works in embedded browsers with unreliable GPU adapters.
+  const touch = matchMedia("(pointer: coarse)").matches;
   const lite =
-    location.pathname.endsWith("/phone.html") ||
-    new URLSearchParams(location.search).has("compat");
-  renderer = new T.WebGPURenderer({ antialias: !lite, forceWebGL: lite });
+    new URLSearchParams(location.search).has("compat") ||
+    (touch &&
+      (!navigator.gpu || CSS.supports("-webkit-touch-callout", "none")));
+  const options = { antialias: !lite, forceWebGL: lite };
+  if (lite) {
+    // We skip unchanged frames. Keep both camera images available when
+    // WebKit recomposites the idle canvas on the first touch.
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2", {
+      antialias: false,
+      preserveDrawingBuffer: true,
+    });
+    if (!context) throw new Error("WebGL 2 unavailable");
+    Object.assign(options, { canvas, context });
+  }
+  renderer = new T.WebGPURenderer(options);
   renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = T.PCFShadowMap;
   await renderer.init();
@@ -587,18 +600,24 @@ export async function init(el) {
   if (software)
     present = c.getContext("2d", { alpha: false, willReadFrequently: true });
   el.prepend(c);
+  let previousSize = "";
   function resize() {
-    stamp = null;
-    let w = el.clientWidth,
+    const w = el.clientWidth,
       h = el.clientHeight;
+    if (!w || !h) return;
+    const size = [w, h, devicePixelRatio].join();
+    if (size === previousSize) return;
+    previousSize = size;
+    stamp = null;
     // Keep the two viewports below a mobile pixel budget on high-DPI phones.
     const limit = lite
       ? Math.min(1, Math.sqrt(500000 / Math.max(1, w * h)))
       : matchMedia("(pointer: coarse)").matches
         ? Math.min(1.4, Math.sqrt(950000 / Math.max(1, w * h)))
         : 1.6;
-    renderer.setPixelRatio(Math.min(limit, devicePixelRatio));
-    renderer.setSize(w, h);
+    renderer.setDrawingBufferSize(w, h, Math.min(limit, devicePixelRatio));
+    renderer.domElement.style.width = w + "px";
+    renderer.domElement.style.height = h + "px";
     if (present) {
       // Retain the previous image until the first new frame arrives.
       presented = frameId;
@@ -608,8 +627,13 @@ export async function init(el) {
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
   }
-  new ResizeObserver(resize).observe(el);
-  resize();
+  // Assigning canvas dimensions clears its buffer. Resize only in a frame
+  // that will repaint, never between frames or behind an open dialog.
+  const scheduleResize = () => {
+    resizeBeforeDraw = resize;
+  };
+  new ResizeObserver(scheduleResize).observe(el);
+  scheduleResize();
 
   const fingers = new Map();
   function span() {
@@ -658,6 +682,10 @@ export function draw(s) {
   // Software readback can lag by many frames. Drop stale intermediate
   // renders while keeping operator inputs and physics responsive.
   if (pendingFrame) return;
+  if (resizeBeforeDraw) {
+    resizeBeforeDraw();
+    resizeBeforeDraw = null;
+  }
   const layout = consoleLayout();
   if (!layout.width || !layout.height) return;
   cam.aspect = layout.width / layout.visible;

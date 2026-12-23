@@ -12,7 +12,7 @@ try {
   await page.route("**/*", (route) =>
     route.request().isNavigationRequest() ? route.continue() : route.abort(),
   );
-  await page.goto(pathToFileURL(resolve("dist/phone.html")).href);
+  await page.goto(pathToFileURL(resolve("dist/index.html")).href);
   await page.locator("#loading").waitFor({ state: "detached", timeout: 95000 });
   assert.ok(
     await page
@@ -26,6 +26,28 @@ try {
   await page.waitForSelector('#state:text("Ready")');
   await page.tap("#creep");
   await page.waitForSelector("#creep[aria-pressed=true]");
+  const frame = () =>
+    page.locator("main canvas").evaluate((canvas) => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.drawImage(canvas, 0, 0, 32, 32);
+      const pixels = ctx.getImageData(0, 0, 32, 32).data;
+      return {
+        brightness:
+          pixels.reduce((a, b, i) => (i % 4 === 3 ? a : a + b), 0) / 3072,
+        highlight: getComputedStyle(document.querySelector(".stick"))
+          .webkitTapHighlightColor,
+        preserve: canvas.getContext("webgl2").getContextAttributes()
+          .preserveDrawingBuffer,
+      };
+    });
+  await page.waitForTimeout(500);
+  for (const state of ["idle", "first touch"]) {
+    if (state === "first touch") await page.tap(".stick");
+    const sample = await frame();
+    assert.ok(sample.brightness > 15, state + " camera image is dark");
+    assert.equal(sample.preserve, true);
+    assert.equal(sample.highlight, "rgba(0, 0, 0, 0)");
+  }
   assert.deepEqual(errors, []);
   console.log("WebKit standalone phone controls passed");
 } finally {
