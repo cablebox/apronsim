@@ -676,7 +676,10 @@ export async function init(el) {
     c.onpointercancel =
     c.onlostpointercapture =
       (e) => fingers.delete(e.pointerId);
-  window.addEventListener("blur", () => fingers.clear());
+  const clearGesture = () => fingers.clear();
+  window.addEventListener("blur", clearGesture);
+  window.addEventListener("resize", clearGesture);
+  navigator.devicePosture?.addEventListener("change", clearGesture);
   c.onwheel = (e) => {
     zoom = T.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.001), 0.48, 2.2);
   };

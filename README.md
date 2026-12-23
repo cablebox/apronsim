@@ -6,6 +6,10 @@
 
 Rotate to landscape for a wider cab view. Drag the window to look around and pinch to zoom. Use the joystick to drive and steer together, or hold individual direction buttons. Tap Creep for precision speed. You can tap E-stop with your other thumb while driving. The three-dot menu holds the operator guide, specifications and full-screen mode on supported browsers.
 
+### iPhone Duo
+
+Use the same simulator link on either display and in split windows. Switching displays releases held controls. Safari 27.1 optionally exposes the fold through the Device Posture and Viewport Segments feature flags. With both enabled, laptop mode puts the operator view above the console and book mode separates the instruments from the drive controls. See [WebKit’s Safari 27.1 notes](https://webkit.org/blog/18486/webkit-features-for-safari-27-1/). Run `node duo.test.js` after building to check the ten published viewport endpoints and simulated fold positions in Playwright WebKit.
+
 ## Graphics
 
 Open the gear on desktop or **… → Graphics settings** on a phone. Auto uses up to 3× on touchscreens. Native follows the device pixel ratio. The pixel readout includes the render budget for both cameras. Apply changes to resolution, rain streaks and light halos during a run. Changing shadow quality or multisample antialiasing (MSAA) reloads the page and resets the run. Select Defaults and apply to restore automatic settings. Settings are saved in this browser. If a setting prevents startup, use the low graphics link on the loading screen, then restore Defaults.

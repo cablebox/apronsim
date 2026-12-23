@@ -1,3 +1,4 @@
+import {watchFold} from "./fold.js";
 import { showGraphics } from "./graphics.js";
 import { createSound } from "./sound.js";
 import {
@@ -394,6 +395,7 @@ window.onkeydown = (e) => {
 };
 window.onkeyup = (e) => (keys[e.key.toLowerCase()] = false);
 window.onblur = clearInputs;
+watchFold(clearInputs);
 matchMedia("(orientation: landscape)").addEventListener("change", clearInputs);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) clearInputs();

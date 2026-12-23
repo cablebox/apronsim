@@ -395,3 +395,48 @@ dialog button {
   color: var(--ink);
   font-weight: 700;
 }
+
+/* Leave the central crease between the instruments and motion controls. */
+[data-fold="book"] header strong {
+  display: none;
+}
+[data-fold="book"] #fleet {
+  max-width: calc(var(--fold-start) - 36px);
+}
+[data-fold="book"] footer {
+  padding-inline: 10px;
+  column-gap: 10px;
+  grid-template-columns: 124px 78px calc(var(--fold-start) - 242px) calc(
+      var(--fold-end) - var(--fold-start)
+    ) 1fr 112px;
+}
+[data-fold="book"] .keyBank {
+  grid-column: 5;
+}
+[data-fold="book"] #notice {
+  left: var(--pad);
+  top: 66px;
+  transform: none;
+  max-width: calc(var(--fold-start) - 32px);
+}
+[data-fold="book"] dialog {
+  left: var(--fold-end);
+  width: min(500px, calc(100vw - var(--fold-end) - 24px));
+}
+/* Keep the view above the laptop fold and move gauges and actions
+   onto the upper part of the lower console. */
+:root[data-fold="laptop"] {
+  --deck: calc(100dvh - var(--fold-start));
+  --console-top: calc(var(--fold-end) - var(--fold-start) + 150px);
+}
+[data-fold="laptop"] footer {
+  padding-top: var(--console-top);
+}
+[data-fold="laptop"] main :is(#monitor, #actions, section.panel) {
+  margin-bottom: calc(var(--deck) - var(--console-top) + 6px);
+  z-index: 1;
+}
+[data-fold="laptop"] dialog {
+  top: var(--fold-end);
+  max-height: calc(100dvh - var(--fold-end) - 20px);
+}
