@@ -164,8 +164,8 @@ export const fleet = [
       "§4-2-0 · Type 1 uses asymmetric thrust with differential braking at initiation. Type 2 uses symmetric thrust without differential braking. At 72° the effective angles are 69.2° and 66.1° respectively.",
   },
 ];
-import { embProfile, embGlass } from "./emb-profile.js";
-import { wideProfiles, wideGlass } from "./wide-profile.js";
+import { embProfile } from "./emb-profile.js";
+import { wideProfiles } from "./wide-profile.js";
 
 // D6-38A004 Rev K, PDF p.26, general arrangement, checked against
 // pp.30 and 43. Scale 24.35 px/m, nose x=226, centreline y=560 in
@@ -192,27 +192,6 @@ const maxProfile = [
   [6.85, 5.383, 1.395, 1.87],
   [7.8, 5.405, 1.395, 1.88],
 ];
-const maxGlass = [
-  [
-    [1.925, 4.198],
-    [2.116, 4.161],
-    [1.915, 3.79],
-    [1.51, 3.788],
-  ],
-  [
-    [2.165, 4.136],
-    [2.617, 4.14],
-    [2.442, 3.655],
-    [1.972, 3.776],
-  ],
-  [
-    [2.674, 4.18],
-    [3.162, 4.18],
-    [3.13, 3.819],
-    [2.516, 3.649],
-  ],
-];
-
 // Shape-preserving piecewise cubic interpolation. Independent tangent
 // limits on each ordinate prevent the underside from following the brow.
 export function loft(rows, breakAt) {
@@ -252,7 +231,6 @@ export function loft(rows, breakAt) {
 for (const [id, f] of fleet.entries()) {
   const nose = f.doors[0][0],
     end = f.body - nose;
-  f.glass = [maxGlass, embGlass, wideGlass[2], wideGlass[3]][id];
   const forward = [maxProfile, embProfile, wideProfiles[2], wideProfiles[3]][
     id
   ];

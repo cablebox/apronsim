@@ -47,21 +47,3 @@ export const embProfile = [
   [5.420, 4.615, 1.266, 1.505],
   [5.665, 4.615, 1.265, 1.505],
 ];
-
-// Fig. 2.7, port windscreen and side window. Quadrilateral fits to rounded
-// outlines, clockwise from upper left. The lower inboard corner of the
-// windscreen is inset 15 mm vertically to stay inside the traced crown.
-export const embGlass = [
-  [
-    [2.348, 3.985],
-    [2.628, 3.966],
-    [2.242, 3.528],
-    [1.712, 3.555],
-  ],
-  [
-    [2.764, 3.961],
-    [3.234, 3.934],
-    [3.234, 3.434],
-    [2.461, 3.519],
-  ],
-];

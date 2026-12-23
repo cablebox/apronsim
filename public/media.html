@@ -96,6 +96,16 @@
     .chapters time {font-variant-numeric:tabular-nums; color:var(--gold); margin-right:7px}
     .chapters button[aria-current], .chapters button:hover {border-color:var(--gold)}
     video {aspect-ratio: 1280 / 880; object-fit: contain}
+    #aircraft {scroll-margin-top: 16px}
+    .fleet .shot {grid-column:span 3}
+    .pair {display:flex; justify-content:space-between; padding:0 15px 5px; gap:6px; flex-wrap:wrap}
+    .pair a {font-size:14px; color:var(--gold); display:flex; align-items:center; min-height:44px}
+    .pair a:last-child {color:var(--sub)}
+    .pair a:hover {text-decoration:underline}
+    .fleet .caption {padding-bottom:0}
+    .detail {color:var(--sub); font-size:14px; margin:14px 0 35px}
+    .jump {color:var(--gold); margin-left:22px}
+    @media(max-width:580px){.jump {display:block; margin-left:0; padding-bottom:8px}}
   </style>
 </head>
 <body>
@@ -143,6 +153,44 @@
       markChapter();
     </script>
     <a class="download" href="/demo.mp4">Open video directly (MP4) <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" fill="none" d="M1 11L11 1M2 1h9v9"/></svg></a>
+    <a class="download jump" href="#aircraft">Browse aircraft close-ups</a>
+    <section id="aircraft" aria-labelledby="models">
+      <div class="section-title">
+        <h2 id="models">Aircraft close-ups</h2>
+        <p>Tap a render for the full image or compare it with the operator’s view.</p>
+      </div>
+      <div class="gallery fleet">
+        <article class="shot">
+          <a href="/737-max-nose.jpg">
+            <img src="/737-max-nose.jpg" alt="Boeing 737 MAX 8 nose and glazing from the apron">
+            <div class="caption"><strong>Boeing 737 MAX 8</strong></div>
+          </a>
+          <div class="pair"><a href="/737-max.jpg">Operator view</a><a href="https://www.flight1.com/vendors/flt1sf/iflymax8/12.jpg" target="_blank" rel="noopener noreferrer">iFly reference</a></div>
+        </article>
+        <article class="shot">
+          <a href="/e175-nose.jpg">
+            <img src="/e175-nose.jpg" alt="Embraer E175 nose and glazing from the apron">
+            <div class="caption"><strong>Embraer E175</strong></div>
+          </a>
+          <div class="pair"><a href="/e175.jpg">Operator view</a><a href="https://www.xcrafts.com/ejets-family" target="_blank" rel="noopener noreferrer">X-Crafts reference</a></div>
+        </article>
+        <article class="shot">
+          <a href="/787-nose.jpg">
+            <img src="/787-nose.jpg" alt="Boeing 787-9 nose and glazing from the apron">
+            <div class="caption"><strong>Boeing 787-9</strong></div>
+          </a>
+          <div class="pair"><a href="/787.jpg">Operator view</a><a href="https://www.qualitywingssim.com/images/v.2.0.1.8/screenshots-787-8-9/787-28.jpg" target="_blank" rel="noopener noreferrer">QualityWings reference</a></div>
+        </article>
+        <article class="shot">
+          <a href="/a350-nose.jpg">
+            <img src="/a350-nose.jpg" alt="Airbus A350-900 nose and glazing from the apron">
+            <div class="caption"><strong>Airbus A350-900</strong></div>
+          </a>
+          <div class="pair"><a href="/a350.jpg">Operator view</a><a href="https://inibuilds.com/cdn/shop/files/FlightSimulator2024_cpVHkz3KzX.png?v=1741540528" target="_blank" rel="noopener noreferrer">iniBuilds reference</a></div>
+        </article>
+      </div>
+      <p class="detail">These exterior angles are for model inspection. The simulator uses the operator’s viewpoint. Reference links open third-party flight simulator examples.</p>
+    </section>
     <section aria-labelledby="shots">
       <div class="section-title">
         <h2 id="shots">Screenshots</h2>

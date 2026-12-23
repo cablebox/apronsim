@@ -302,3 +302,63 @@ test("737 MAX radome and windshield follow Boeing p.26 side and plan silhouettes
     near(row[3], width, 0.08);
   }
 });
+
+import { cockpit } from "./flight-deck.js";
+for (const [id, f] of fleet.entries()) {
+  test(f.name + " flight deck panes wrap around the center post", () => {
+    const parts = new Map();
+    const helpers = {
+      mesh(parent, geometry) {
+        const part = { geometry };
+        parts.set(geometry, part);
+        return part;
+      },
+      beam() {},
+    };
+    for (const side of [1, -1])
+      cockpit(
+        null,
+        id,
+        f,
+        side,
+        false,
+        helpers,
+        f.profile.filter(([x]) => x <= 8),
+        96,
+        null,
+      );
+    const byName = new Map(
+      [...parts.values()].map((p) => [p.name, p.geometry]),
+    );
+    const count = [3, 2, 2, 3][id];
+    assert.equal(byName.size, 2 * (count + 1));
+    for (const key of [
+      "Flight deck shell",
+      ...Array.from({ length: count }, (_, i) => "Windshield @ " + i),
+    ]) {
+      const part = (side) =>
+        byName.get(
+          key.includes("@") ? key.replace("@", side) : key + " " + side,
+        );
+      const port = part(1).attributes,
+        star = part(-1).attributes;
+      for (const attr of ["position", "normal"]) {
+        const a = port[attr],
+          b = star[attr];
+        assert.equal(a.count, b.count);
+        for (let j = 0; j < a.count; j += 5) {
+          near(a.getX(j), b.getX(j));
+          near(a.getY(j), b.getY(j));
+          near(a.getZ(j), -b.getZ(j));
+        }
+      }
+      if (key === "Windshield @ 0") {
+        const zs = Array.from({ length: port.position.count }, (_, j) =>
+          port.position.getZ(j),
+        );
+        assert.ok(Math.min(...zs) > 0 && Math.min(...zs) < 0.08);
+        assert.ok(Math.max(...zs) > 0.7);
+      }
+    }
+  });
+}

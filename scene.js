@@ -1,6 +1,7 @@
 import { hazardModel } from "./hazard-models.js";
 let obstacle;
 import * as T from "three/webgpu";
+import { Fn, texture as shadowTexture, vec2 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { aircraft, rad, canopyReach } from "./physics.js";
 import { fuselage } from "./fuselage.js";
@@ -9,7 +10,8 @@ import { landingGear } from "./landing-gear.js";
 import { fleet } from "./fleet.js";
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(42, 1, 0.04, 700);
-let present,
+let sun,
+  present,
   beacon,
   canopy,
   renderer,
@@ -137,6 +139,30 @@ function batch(g) {
     mesh(g, geo, m);
   }
 }
+// Integrate a separable 1:2:1 tent in light space. The four adjacent texels
+// on each axis carry weights [1-t, 2-t, 1+t, t] at fractional position t.
+// Pairing them uses four bilinear depth comparisons for the full footprint.
+// Unlike a screen-space dither, this stays fixed as the two cameras move.
+const apronPCF = Fn(({ depthTexture, shadowCoord, shadow }) => {
+  const size = vec2(shadow.mapSize.x, shadow.mapSize.y);
+  const pixel = shadowCoord.xy.mul(size).sub(0.5);
+  const center = pixel.floor().add(0.5);
+  const t = pixel.fract();
+  const lo = vec2(3).sub(t.mul(2));
+  const hi = t.mul(2).add(1);
+  const a = center.sub(t.oneMinus().div(lo)).div(size);
+  const b = center.add(1).add(t.div(hi)).div(size);
+  const tap = (u, v) =>
+    shadowTexture(depthTexture, vec2(u, v)).compare(shadowCoord.z);
+  return tap(a.x, a.y)
+    .mul(lo.x)
+    .mul(lo.y)
+    .add(tap(b.x, a.y).mul(hi.x).mul(lo.y))
+    .add(tap(a.x, b.y).mul(lo.x).mul(hi.y))
+    .add(tap(b.x, b.y).mul(hi.x).mul(hi.y))
+    .mul(1 / 16);
+});
+
 function apron() {
   scene.fog = new T.FogExp2(0xc2d7e6, 0.0057);
   let sky = texture(16, 512, (c, w, h) => {
@@ -154,20 +180,30 @@ function apron() {
     ),
   );
   scene.add(new T.HemisphereLight(0xe2f0ff, 0xb9c2d2, 1.63));
-  let sun = new T.DirectionalLight(0xfff0d6, 2.45);
+  sun = new T.DirectionalLight(0xfff0d6, 2.45);
   sun.position.set(-25, 38, 18);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(present ? 768 : 1536);
+  // Fixed light-space bounds from the rotunda to the wide-body main gear
+  // and both nacelles. Match the map aspect to keep texels square.
+  const compact =
+    present ||
+    !renderer.backend.isWebGPUBackend ||
+    matchMedia("(pointer: coarse)").matches;
+  const density = compact ? 32 : 64;
+  sun.shadow.mapSize.set(36 * density, 52 * density);
   Object.assign(sun.shadow.camera, {
-    left: -23,
-    right: 30,
-    top: 23,
-    bottom: -24,
-    near: 1,
-    far: 95,
+    left: -9,
+    right: 27,
+    top: 26,
+    bottom: -26,
+    near: 14,
+    far: 80,
   });
-  sun.shadow.bias = -0.00022;
-  sun.shadow.normalBias = 0.024;
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.filterNode = apronPCF;
+  sun.shadow.bias = -0.32 / (density * 66);
+  sun.shadow.normalBias = 0.72 / density;
+  sun.shadow.autoUpdate = false;
   scene.add(sun);
   let pavement = texture(1536, 1536, (c, w, h) => {
     for (let i = 0; i < 3; i++)
@@ -655,6 +691,8 @@ export function draw(s) {
     layout.width,
     layout.height,
   );
+  // The wheel monitor reuses the main camera's map for the same frame.
+  sun.shadow.needsUpdate = true;
   renderer.render(scene, cam);
   renderMonitor(s, layout);
   if (present) {
