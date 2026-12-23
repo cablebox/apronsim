@@ -79,7 +79,7 @@
     }
   </style>
   <nav>
-    <a href="/">ApronSim</a><a href="/media.html#equipment">View renders ↗</a>
+    <a href="./">ApronSim</a><a href="./media.html#equipment">View renders ↗</a>
   </nav>
   <style>
 code,a{overflow-wrap:anywhere}table{width:100%;font-size:14px;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid #47545c;vertical-align:top}tr{background:#17222f} table col{width:auto!important} section{scroll-margin:18px}section h2{font-size:1.9em;color:#ffca55}section h3{margin:1.5em 0 .7em} nav{flex-wrap:wrap}
@@ -90,9 +90,9 @@ code,a{overflow-wrap:anywhere}table{width:100%;font-size:14px;border-collapse:co
 <p>Three independent reviews compared release 03a5aae with airport procedures, aircraft planning drawings and equipment specifications. The reports below preserve the measurements and findings from that version.</p>
 <nav><a href="#operations">Operations</a><a href="#visual">Visuals</a><a href="#equipment">Equipment</a></nav>
 <h2>Changes since the review</h2>
-<p>Open Drills, select a vehicle and switch to Wheel cam. The new models use dimensions from the <a href="/review.html">manufacturer references</a>. The airport now has narrower conveyor belts with rollers and emergency stops, and longer baggage trains with connected drawbars.</p>
-<a href="/media.html#equipment"><img src="/ground-pushback.jpg" alt="New pushback drill in the wheel camera"></a>
-<p><a href="/media.html#equipment">See all four new views ↗</a></p>
+<p>Open Drills, select a vehicle and switch to Wheel cam. The new models use dimensions from the <a href="./review.html">manufacturer references</a>. The airport now has narrower conveyor belts with rollers and emergency stops, and longer baggage trains with connected drawbars.</p>
+<a href="./media.html#equipment"><img src="./ground-pushback.jpg" alt="New pushback drill in the wheel camera"></a>
+<p><a href="./media.html#equipment">See all four new views ↗</a></p>
 <ul>
 <li>The open tractor measures 3.200 × 1.397 m including hitches. Its wheelbase is 1.499 m.</li>
 <li>The loaded cart body measures 3.023 × 1.524 m. The folded drawbar and hitch bring overall length to 3.303 m.</li>
@@ -102,7 +102,7 @@ code,a{overflow-wrap:anywhere}table{width:100%;font-size:14px;border-collapse:co
 </ul>
 <h2>Full procedure and fault exercises</h2>
 <p>Under Drills, select Full procedure or Fault exercise, then a stand. Request approval and check the wheel path before moving. Stop 2–3 inches short of the aircraft. Any bumper contact fails the run. Inspect the seal, coordinate opening with the crew and place the shoe. Report any loss of tracking. After withdrawal the exercise covers pushback, HOME, sign-off and a review of your decisions.</p>
-<p><a href="/media.html#training">See the new cab, doorway and ground crew views</a> · <a href="/media.html#sound-demo">Hear the sound engine</a></p>
+<p><a href="./media.html#training">See the new cab, doorway and ground crew views</a> · <a href="./media.html#sound-demo">Hear the sound engine</a></p>
 <p>The simulator models a generic galley and the two door states. The safety shoe, canopy defect, fault response and shutter checks are illustrative. Maintenance, departure and parking are compressed. Real recovery procedures and pressure limits remain unverified. The following audits describe the earlier release.</p>
 <section id="operations"><h2 id="apronsim-operating-procedure-audit">ApronSim operating procedure
 audit</h2>
@@ -291,7 +291,7 @@ earlier apron and cab. I used them only for aircraft details. Priorities
 reflect what the operator sees during a run.</p>
 <ol type="1">
 <li><p><strong>Align the parking marks with the aircraft.</strong> In <a
-href="/weather-day.jpg">daylight</a> the 737 nose wheel sits midway
+href="./weather-day.jpg">daylight</a> the 737 nose wheel sits midway
 between yellow bars. In <code>scene.js</code> the bars sit at −4, −2, 0,
 2 and 4 m. Subtracting L1 station from nose axle station in
 <code>fleet.js</code> gives −0.940 m for the 737, −0.955 for the E175,
@@ -302,7 +302,7 @@ href="https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737MAX_RevK.pd
 737 MAX drawings, pp. 2-10 and 2-26</a> support the aircraft geometry.
 The stand layout is fictional.</p></li>
 <li><p><strong>Give the wheel camera recognizable clearance
-cues.</strong> In <a href="/weather-tug-rain.jpg">the tug drill</a> a
+cues.</strong> In <a href="./weather-tug-rain.jpg">the tug drill</a> a
 hoist strut obscures much of the axle. The <a
 href="https://oshkoshaerotech.com/hubfs/pdf/Gate-Equipment-Jetway-Overview-2024.pdf">Oshkosh
 photographs, pp. 2–3</a> show a clear view along the tunnel on the
@@ -314,7 +314,7 @@ hatching at the bridge parking area per <a
 href="https://www.perthairport.com.au/-/media/Files/CORPORATE/Work-with-us/Airport-Operating-Standards/AOS004-Aircraft-Turnaround.pdf?rev=c536bfb6b2234c3eae99fab48b8b13fe">Perth
 Airport AOS004, p. 5</a>. This marking is airport-specific.</p></li>
 <li><p><strong>Improve depth at L1.</strong> The <a
-href="/docked.jpg">docked close-up</a> fills the opening with the door.
+href="./docked.jpg">docked close-up</a> fills the opening with the door.
 Its perimeter has geometry, but <code>door-paint.js</code> paints the
 recess, latch and viewport highlights. Give the closed latch a shallow
 recess and apply the existing <code>cabin-windows.js</code> glass mask
@@ -324,7 +324,7 @@ href="https://oshkoshaerotech.com/hubfs/JetDock-Sell-Sheet__8.5X11_C2024.pdf">Je
 p. 2</a> shows the handle and threshold in close-up. The photographed
 hardware cannot establish exact fittings for each type.</p></li>
 <li><p><strong>Ground the reflections.</strong> In <a
-href="/weather-night-rain.jpg">night rain</a> bright mast streaks extend
+href="./weather-night-rain.jpg">night rain</a> bright mast streaks extend
 beneath the nose. <code>pavement.js</code> reflects the sky and lamp
 pattern without accounting for the intervening aircraft or vehicles.
 Attenuate streaks using projected aircraft and equipment silhouettes.

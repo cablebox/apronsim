@@ -1,6 +1,6 @@
 # ApronSim
 
-[Open ApronSim](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site) in Google Chrome while signed into the owner's ChatGPT account. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
+[Open ApronSim](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site) in Google Chrome or a mobile browser. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
 
 ## Playing on a phone
 
@@ -38,7 +38,11 @@ The under-cab monitor renders the same simulated apron as the forward view. Clic
 
 ## Local development
 
-Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost URL with graphics acceleration enabled. WebGPU requires a secure context. Use localhost or HTTPS for hosted builds. The operator guide (?) shows the active backend. Three.js uses WebGL 2 when Chrome cannot supply a WebGPU adapter. On software WebGPU, a second canvas presents completed frames to work around missing compositor output. Software rendering may be slow. Build static files with `npm run build`. Then run `node offline.js` to embed scripts, fonts and styles in `scratch/ApronSim.html`.
+Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost URL with graphics acceleration enabled. WebGPU requires a secure context. Use localhost or HTTPS for hosted builds. The operator guide (?) shows the active backend. Three.js uses WebGL 2 when Chrome cannot supply a WebGPU adapter. On software WebGPU, a second canvas presents completed frames to work around missing compositor output. Software rendering may be slow. Build static files with `npm run build`. This also creates a standalone `scratch/ApronSim.html` with scripts, fonts and styles embedded.
+
+## GitHub Pages
+
+Run `npm ci`, `npm test` and `npm run build` on Node 22.12+ or Node 24. Publish the contents of `dist/` at the root of the `gh-pages` branch, including `.nojekyll`. In Settings → Pages select **Deploy from a branch**, **gh-pages**, **/ (root)**. The simulator, [gallery](public/media.html) and reference pages use relative links so they can run at a project path such as `/apronsim/`. Keep source and tests on `main`.
 
 ## First run in quick practice
 
