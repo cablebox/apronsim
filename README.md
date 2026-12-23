@@ -1,6 +1,6 @@
 # ApronSim
 
-[Open ApronSim](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site) in Google Chrome or a mobile browser. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
+[Open ApronSim](https://cablebox.github.io/apronsim/) in Google Chrome or a mobile browser. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
 
 ## Playing on a phone
 
@@ -56,7 +56,7 @@ In **Drills → Stuck joystick**, hold any direction for half a second after dri
 
 ## Realism review
 
-[Published findings and changes](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site/audit.html) · [Operating procedures](operations-audit.md) · [Visuals](visual-audit.md) · [Equipment](equipment-audit.md)
+[Published findings and changes](https://cablebox.github.io/apronsim/audit.html) · [Operating procedures](operations-audit.md) · [Visuals](visual-audit.md) · [Equipment](equipment-audit.md)
 
 ## Ramp drills
 
