@@ -44,33 +44,29 @@ try {
       document.querySelector("#state").innerText === "Ready" &&
       !document.querySelector("#notice").innerText,
   );
-  await p.tap("#creep");
-  await p.waitForSelector("#creep[aria-pressed=true]");
   const c = await p.context().newCDPSession(p);
-  async function press(sel, dx = 0) {
+  async function point(sel, id, dx = 0, dy = 0) {
     const r = await p.locator(sel).boundingBox();
-    await c.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x: r.x + r.width / 2 + dx, y: r.y + r.height / 2 }],
-    });
+    return { id, x: r.x + r.width / 2 + dx, y: r.y + r.height / 2 + dy };
   }
-  async function release() {
-    await c.send("Input.dispatchTouchEvent", {
-      type: "touchEnd",
-      touchPoints: [],
-    });
-  }
-  await press(".stick", 24);
+  const touch = (type, ...touchPoints) =>
+    c.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const stick = await point(".stick", 1, 17, -18);
+  await touch("touchStart", stick);
   await p.waitForFunction(
-    () => parseFloat(document.querySelector("#wheel").textContent) > 0,
+    () =>
+      parseFloat(document.querySelector("#wheel").textContent) > 0 &&
+      parseFloat(document.querySelector("#live").textContent) > 0,
   );
-  await release();
-  await press('[data-key="w"]');
-  await p.waitForFunction(
-    () => parseFloat(document.querySelector("#live").textContent) > 0,
-  );
-  await release();
-  await p.tap("#stop");
+  // Lift only the second finger while the first one keeps driving.
+  const creep = await point("#creep", 2);
+  await touch("touchStart", stick, creep);
+  await touch("touchEnd", creep);
+  await p.waitForSelector("#creep[aria-pressed=true]");
+  const stop = await point("#stop", 3);
+  await touch("touchStart", stick, stop);
+  await touch("touchEnd", stop);
+  await touch("touchEnd");
   await p.waitForSelector("#state.red");
   console.log("Touch check passed");
   await p.setViewportSize({ width: 844, height: 390 });

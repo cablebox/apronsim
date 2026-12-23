@@ -543,7 +543,8 @@ function aimWheelCamera(s, camera, aspect) {
   camera.position.copy(cab.localToWorld(new V(0, -0.51, -0.84)));
   camera.rotation.set(-1.34, -s.yaw * rad, 0, "YXZ");
   camera.aspect = aspect;
-  camera.fov = aspect < 1 ? 113 : 102;
+  camera.fov =
+    (aspect < 1 ? 113 : 102) * (camera === cam ? Math.min(1, zoom) : 1);
   camera.updateProjectionMatrix();
 }
 
@@ -586,7 +587,11 @@ export async function init(el) {
     stamp = null;
     let w = el.clientWidth,
       h = el.clientHeight;
-    renderer.setPixelRatio(Math.min(1.6, devicePixelRatio));
+    // Keep the two viewports below a mobile pixel budget on high-DPI phones.
+    const limit = matchMedia("(pointer: coarse)").matches
+      ? Math.min(1.4, Math.sqrt(950000 / Math.max(1, w * h)))
+      : 1.6;
+    renderer.setPixelRatio(Math.min(limit, devicePixelRatio));
     renderer.setSize(w, h);
     if (present) {
       // Retain the previous image until the first new frame arrives.
@@ -600,13 +605,38 @@ export async function init(el) {
   new ResizeObserver(resize).observe(el);
   resize();
 
-  c.onpointerdown = (e) => c.setPointerCapture(e.pointerId);
+  const fingers = new Map();
+  function span() {
+    const [a, b] = fingers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  c.onpointerdown = (e) => {
+    if (fingers.size >= 2) return;
+    c.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  };
   c.onpointermove = (e) => {
-    if (c.hasPointerCapture(e.pointerId)) {
-      orbit = T.MathUtils.clamp(orbit - e.movementX * 0.005, -1.05, 1.45);
-      pitch = T.MathUtils.clamp(pitch + e.movementY * 0.005, -0.33, 1);
+    const prev = fingers.get(e.pointerId);
+    if (!prev) return;
+    const before = fingers.size === 2 ? span() : 0;
+    const dx = e.clientX - prev.x,
+      dy = e.clientY - prev.y;
+    prev.x = e.clientX;
+    prev.y = e.clientY;
+    if (fingers.size === 2) {
+      const after = span();
+      if (before > 12 && after > 12)
+        zoom = T.MathUtils.clamp((zoom * before) / after, 0.48, 2.2);
+    } else {
+      orbit = T.MathUtils.clamp(orbit - dx * 0.005, -1.05, 1.45);
+      pitch = T.MathUtils.clamp(pitch + dy * 0.005, -0.33, 1);
     }
   };
+  c.onpointerup =
+    c.onpointercancel =
+    c.onlostpointercapture =
+      (e) => fingers.delete(e.pointerId);
+  window.addEventListener("blur", () => fingers.clear());
   c.onwheel = (e) => {
     zoom = T.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.001), 0.48, 2.2);
   };

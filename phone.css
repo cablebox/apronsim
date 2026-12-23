@@ -1,0 +1,337 @@
+#more {
+  display: none;
+}
+#full[hidden] {
+  display: none;
+}
+body {
+  overscroll-behavior: none;
+}
+canvas,
+footer,
+nav,
+#actions,
+header {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+dialog {
+  overscroll-behavior: contain;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+dialog button {
+  touch-action: manipulation;
+}
+@media (pointer: coarse) {
+  select {
+    font-size: 16px;
+  }
+  header {
+    height: 54px;
+  }
+  .tools button,
+  #close {
+    min-width: 40px;
+    min-height: 42px;
+    padding: 6px;
+  }
+  dialog {
+    padding: 20px;
+    max-height: 94dvh;
+  }
+  dialog button,
+  dialog .choices button {
+    min-height: 42px;
+  }
+  dialog #close {
+    top: 3px;
+    right: 3px;
+  }
+  dialog button:focus-visible {
+    outline: 2px solid var(--yellow);
+  }
+  #status time {
+    display: none;
+  }
+  nav button {
+    min-height: 32px;
+  }
+  #more {
+    display: flex;
+  }
+  .tools #specs,
+  .tools #help,
+  .tools #full {
+    display: none;
+  }
+  .tools svg {
+    width: 18px;
+    height: 18px;
+  }
+  #fleet label {
+    min-height: 44px;
+  }
+  #fleet label:after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    right: 9px;
+    width: 5px;
+    height: 5px;
+    border-right: 1px solid #a7b4bf;
+    border-bottom: 1px solid #a7b4bf;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+  #fleet label > svg:last-of-type {
+    display: none;
+  }
+  #fleet label small {
+    font-size: 9px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .phoneMenu button {
+    justify-content: flex-start;
+    width: 100%;
+    background: #2a3948;
+    border: 1px solid var(--line);
+    margin-top: 7px;
+    gap: 12px;
+  }
+  .phoneMenu svg {
+    color: var(--yellow);
+  }
+  .phoneMenu p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .phoneMenu h2 {
+    margin: 6px 0 14px;
+  }
+}
+@media (pointer: coarse) and (max-width: 760px) {
+  header {
+    padding-inline: 5px;
+  }
+  header strong {
+    display: none;
+  }
+  #fleet label {
+    padding: 4px 6px;
+  }
+  #fleet label:last-child {
+    flex: 1.18;
+  }
+  #fleet label span {
+    font-size: 12px;
+  }
+  #status {
+    padding-inline: 5px;
+  }
+  #status b {
+    padding-inline: 6px;
+  }
+  #status,
+  nav {
+    height: 41px;
+  }
+  nav button {
+    font-size: 11px;
+    padding-inline: 7px;
+  }
+  #actions button,
+  #radio {
+    height: 40px;
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 760px) {
+  :root {
+    --deck: calc(clamp(228px, 30dvh, 272px) + env(safe-area-inset-bottom));
+  }
+  footer {
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
+  }
+  #actions,
+  #monitor:not([hidden]) {
+    bottom: calc(var(--pad) + 90px);
+  }
+  #notice {
+    font-size: 11px;
+    top: 54px;
+    max-width: 95%;
+  }
+  main {
+    --pad: 6px;
+  }
+  #creep {
+    height: 35px;
+  }
+}
+@media (pointer: coarse) and (max-width: 374px) {
+  .tools button {
+    min-width: 36px;
+  }
+  #fleet label span {
+    font-size: 10px;
+  }
+  #fleet label small {
+    letter-spacing: 0.65px;
+  }
+  #fleet label:after {
+    right: 6px;
+  }
+  #status b {
+    display: none;
+  }
+  nav button {
+    padding-inline: 5px;
+  }
+  #actions button,
+  #radio {
+    padding-inline: 7px;
+  }
+  #radio {
+    font-size: 11px;
+  }
+  #actions svg {
+    display: none;
+  }
+  .axis b {
+    font-size: 9px;
+  }
+  .axis button {
+    font-size: 11px;
+  }
+  .driveLights span {
+    font-size: 7px;
+  }
+  .cameraTrim {
+    font-size: 8px;
+  }
+}
+@media (pointer: coarse) and (max-height: 690px) and (orientation: portrait) {
+  :root {
+    --deck: calc(218px + env(safe-area-inset-bottom));
+  }
+  section #meters {
+    padding: 2px 0;
+  }
+  section #meters div {
+    height: 32px;
+    font-size: 10px;
+  }
+  section aside {
+    height: 23px;
+  }
+  #actions,
+  #monitor:not([hidden]) {
+    bottom: 73px;
+  }
+  header {
+    height: 47px;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 530px) {
+  header {
+    height: 42px;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .tools button {
+    min-height: 40px;
+  }
+  header strong {
+    font-size: 0;
+  }
+  header strong svg {
+    width: 26px;
+    margin: 0;
+  }
+  .tools span,
+  #fleet label > svg,
+  #status time {
+    display: none;
+  }
+  #fleet label {
+    padding: 0 10px;
+    min-height: 40px;
+  }
+  #fleet small {
+    margin-bottom: 1px;
+  }
+  #fleet label:after {
+    top: 8px;
+  }
+  #fleet label:last-child div {
+    min-width: 0;
+  }
+  :root {
+    --deck: calc(118px + env(safe-area-inset-bottom));
+  }
+  footer {
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  main {
+    --pad: 5px;
+  }
+  #actions button,
+  #radio {
+    height: 38px;
+  }
+  #status,
+  nav {
+    height: 36px;
+  }
+  #notice {
+    top: 44px;
+  }
+  .axis button {
+    font-size: 11px;
+  }
+  #creep {
+    height: 32px;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 530px) and (max-width: 740px) {
+  footer {
+    grid-template-columns: minmax(96px, 1fr) 65px minmax(230px, 2.1fr) 85px;
+  }
+  footer .hmi,
+  footer.legacy .hmi {
+    display: none;
+  }
+  #actions svg {
+    display: none;
+  }
+  #actions button {
+    font-size: 11px;
+  }
+  #radio {
+    padding: 5px 9px;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 345px) {
+  :root {
+    --deck: calc(105px + env(safe-area-inset-bottom));
+  }
+  section.panel {
+    width: 137px;
+  }
+  section #meters div,
+  section output {
+    font-size: 10px;
+  }
+  .safety {
+    gap: 10px;
+  }
+  #creep {
+    height: 27px;
+  }
+  #notice {
+    max-width: 45%;
+    font-size: 10px;
+  }
+}

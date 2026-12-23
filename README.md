@@ -2,6 +2,10 @@
 
 [Open ApronSim](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site) in Google Chrome while signed into the owner's ChatGPT account. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
 
+## Playing on a phone
+
+Rotate to landscape for a wider cab view. Drag the window to look around and pinch to zoom. Use the joystick to drive and steer together, or hold individual direction buttons. Tap Creep for precision speed. You can tap E-stop with your other thumb while driving. The three-dot menu holds the operator guide, specifications and full-screen mode on supported browsers.
+
 ## Training
 
 Open **Drills**, select **Full procedure** or **Fault exercise**, then pick a stand. Quick practice remains the default. Request receiving approval, inspect the path in Wheel cam and confirm from that view. Stop and call ramp if blocked. Release the controls at contact. In the longer exercises, holding drive against the hull for 1.5 seconds ends the run. This time is an exercise assumption. It does not measure bumper pressure.

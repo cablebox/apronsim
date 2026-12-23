@@ -77,7 +77,9 @@ export function operatorPanel(footer) {
     <div class="keyBank">${axes}</div>
     <div class="drivePod">
       <div class="driveLights"><span id="waitLamp">Wait to drive</span><span id="driveLamp">Drive enabled</span></div>
-      <div class="stick" title="Drag up or down to drive, sideways to steer" aria-label="Travel and steering joystick">
+      <div class="stick" role="group" tabindex="0" title="Drag up or down to drive, sideways to steer"
+        aria-label="Travel and steering joystick. Hold up or down to drive, left or right to steer."
+        aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight">
         <span></span><span></span><span></span><span></span><i></i>
       </div>
     </div>`;
@@ -105,6 +107,22 @@ export function operatorPanel(footer) {
     creep = footer.querySelector("#creep");
   const buttons = Array.from(footer.querySelectorAll("[data-key]"));
   const pointers = new Map();
+  const arrows = new Set();
+  const directions = new Map([
+    ["ArrowUp", "w"],
+    ["ArrowDown", "s"],
+    ["ArrowLeft", "a"],
+    ["ArrowRight", "d"],
+  ]);
+  pad.onkeydown = pad.onkeyup = (e) => {
+    const key = directions.get(e.key);
+    if (!key) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "keyup") arrows.delete(key);
+    else if (!e.repeat) arrows.add(key);
+  };
+  pad.onblur = () => arrows.clear();
   let owner = null,
     x = 0,
     y = 0,
@@ -113,6 +131,7 @@ export function operatorPanel(footer) {
     owner = null;
     x = y = 0;
     pointers.clear();
+    arrows.clear();
     knob.style.transform = "";
   }
   function reset() {
@@ -138,6 +157,7 @@ export function operatorPanel(footer) {
   function move(e) {
     if (e.pointerId !== owner) return;
     const r = pad.getBoundingClientRect();
+    if (!r.width || !r.height) return release();
     const dx = (e.clientX - r.left - r.width / 2) / (r.width * 0.32);
     const dy = (e.clientY - r.top - r.height / 2) / (r.height * 0.32);
     const scale = Math.max(1, Math.hypot(dx, dy));
@@ -170,9 +190,34 @@ export function operatorPanel(footer) {
   );
   pad.onpointermove = move;
   creep.onclick = () => (slow = !slow);
+  // Browsers can omit the compatibility click when another thumb is
+  // already driving. Activate once on release inside the original button.
+  for (const button of [creep, instruments.stop]) {
+    button.addEventListener(
+      "touchend",
+      (e) => {
+        if (!e.cancelable) return;
+        e.preventDefault();
+        const r = button.getBoundingClientRect();
+        for (const t of e.changedTouches) {
+          if (
+            t.clientX >= r.left &&
+            t.clientX <= r.right &&
+            t.clientY >= r.top &&
+            t.clientY <= r.bottom
+          ) {
+            button.click();
+            break;
+          }
+        }
+      },
+      { passive: false },
+    );
+  }
   function read(keys) {
     const input = { ...keys, shift: slow || keys.shift };
     for (const key of pointers.values()) input[key] = true;
+    for (const key of arrows) input[key] = true;
     if (x) input[x > 0 ? "d" : "a"] ||= Math.abs(x);
     if (y) input[y > 0 ? "s" : "w"] ||= Math.abs(y);
     return input;
@@ -180,8 +225,10 @@ export function operatorPanel(footer) {
   function display(input, s) {
     for (const b of buttons) b.classList.toggle("down", !!input[b.dataset.key]);
     const on = !!input.shift;
-    creep.setAttribute("aria-pressed", String(on));
-    creep.querySelector("span").textContent = on ? "On" : "Off";
+    if (creep.getAttribute("aria-pressed") !== String(on)) {
+      creep.setAttribute("aria-pressed", String(on));
+      creep.querySelector("span").textContent = on ? "On" : "Off";
+    }
     const locked =
       windHeld(s) ||
       s.stop ||
