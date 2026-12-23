@@ -1,3 +1,4 @@
+import { showGraphics } from "./graphics.js";
 import { createSound } from "./sound.js";
 import {
   startTraining,
@@ -31,6 +32,7 @@ import {
   Volume2,
   VolumeX,
   Ellipsis,
+  Settings,
   CircleHelp,
   Maximize,
   ScanLine,
@@ -43,7 +45,7 @@ import {
   Warehouse,
 } from "lucide";
 import { aircraft, models, start, metrics, step, advance } from "./physics";
-import { init, draw, camera } from "./scene";
+import { init, draw, camera, refreshGraphics } from "./scene";
 const $ = (q) => document.querySelector(q),
   icons = {
     Plane,
@@ -57,6 +59,7 @@ const $ = (q) => document.querySelector(q),
     Volume2,
     VolumeX,
     Ellipsis,
+    Settings,
     CircleHelp,
     Maximize,
     ScanLine,
@@ -319,9 +322,14 @@ $("#specs").onclick = () => {
 };
 $("#close").onclick = () => dialog.close();
 $("#full").hidden = !document.fullscreenEnabled;
+$("#graphics").onclick = () => {
+  clearInputs();
+  showGraphics(dialog, backend, refreshGraphics);
+};
 $("#more").onclick = () => {
   clearInputs();
   const items = [
+    ["graphics", "Settings", "Graphics settings"],
     ["specs", "Ruler", "Aircraft data and sill height"],
     ["help", "CircleHelp", "Operator guide"],
   ];

@@ -1,3 +1,4 @@
+import { graphics } from "./graphics.js";
 import * as T from "three/webgpu";
 import { updateFinish } from "./finish.js";
 
@@ -136,7 +137,7 @@ export function atmosphere(
     ground.locate(s);
     const light = s.light || "day",
       weather = s.weather || "clear";
-    const key = light + weather,
+    const key = light + weather + graphics.glow + graphics.rain,
       wet = weather === "rain",
       fog = weather === "fog";
     const night = light === "night" ? 1 : light === "dusk" ? 0.48 : 0;
@@ -166,10 +167,11 @@ export function atmosphere(
       work.intensity = night * 12 + cloud * 3.6;
       flood.intensity = night * 88 + cloud * 18;
       lights.emissiveIntensity = night * 4 + cloud * 0.35;
-      glowMat.opacity = night * 0.91 + cloud * 0.21;
+      glowMat.opacity =
+        graphics.glow === "off" ? 0 : night * 0.91 + cloud * 0.21;
       buildings(night);
       ground.update(wet, colors[2], night);
-      rain.visible = wet;
+      rain.visible = wet && graphics.rain === "on";
       rain.material.opacity = night > 0.8 ? 0.34 : 0.48;
       updateFinish({
         sun: sun.position.clone().normalize(),
@@ -182,7 +184,7 @@ export function atmosphere(
       });
     }
     work.position.set(s.x, s.h + 1.65, s.z - 1.75);
-    if (wet) {
+    if (rain.visible) {
       let i = 0;
       for (const [x0, y0, z0, l] of drops) {
         const y = 14 - ((14 - y0 + time * 10.6) % 14);

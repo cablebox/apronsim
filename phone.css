@@ -336,3 +336,62 @@ dialog button {
     font-size: 10px;
   }
 }
+
+@media (pointer: coarse) {
+  .tools #graphics {
+    display: none;
+  }
+}
+.gfx h2 {
+  margin: 3px 0 12px;
+}
+.gfx output {
+  display: block;
+  background: #0c151e;
+  color: var(--yellow);
+  padding: 10px 12px;
+  font:
+    500 14px "IBM Plex Mono",
+    monospace;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.gfx label {
+  display: grid;
+  grid-template-columns: 1fr minmax(102px, 42%);
+  padding: 6px 0;
+  gap: 6px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.gfx label:hover {
+  background: transparent;
+}
+.gfx select {
+  opacity: 1;
+  position: static;
+  color: white;
+  background: #293949;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 16px;
+  min-height: 40px;
+}
+.gfx p {
+  font-size: 13px;
+}
+.gfx > div {
+  display: flex;
+  gap: 10px;
+}
+.gfx button {
+  background: #293949;
+  min-height: 44px;
+}
+.gfx #applyGraphics {
+  flex: 1;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+}

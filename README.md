@@ -6,6 +6,10 @@
 
 Rotate to landscape for a wider cab view. Drag the window to look around and pinch to zoom. Use the joystick to drive and steer together, or hold individual direction buttons. Tap Creep for precision speed. You can tap E-stop with your other thumb while driving. The three-dot menu holds the operator guide, specifications and full-screen mode on supported browsers.
 
+## Graphics
+
+Open the gear on desktop or **… → Graphics settings** on a phone. Auto uses up to 3× on touchscreens. Native follows the device pixel ratio. The pixel readout includes the render budget for both cameras. Apply changes to resolution, rain streaks and light halos during a run. Changing shadow quality or multisample antialiasing (MSAA) reloads the page and resets the run. Select Defaults and apply to restore automatic settings. Settings are saved in this browser. If a setting prevents startup, use the low graphics link on the loading screen, then restore Defaults.
+
 ## Training
 
 Open **Drills**, select **Full procedure** or **Fault exercise**, then pick a stand. Quick practice remains the default. Request receiving approval, inspect the path in Wheel cam and confirm from that view. Stop and call ramp if blocked. Release the controls at contact. In the longer exercises, holding drive against the hull for 1.5 seconds ends the run. This time is an exercise assumption. It does not measure bumper pressure.

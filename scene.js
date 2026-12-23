@@ -1,3 +1,4 @@
+import { graphics, recovery, pixelRatio } from "./graphics.js";
 import { atmosphere, generator } from "./atmosphere.js";
 import { wetApron, wear } from "./pavement.js";
 import { airport } from "./airport.js";
@@ -184,7 +185,14 @@ function apron() {
     !renderer.backend.isWebGPUBackend ||
     matchMedia("(pointer: coarse)").matches;
   compactMode = compact;
-  const density = compact ? 32 : 64;
+  const density =
+    graphics.shadows === "medium"
+      ? 32
+      : graphics.shadows === "high"
+        ? 64
+        : compact
+          ? 32
+          : 64;
   sun.shadow.mapSize.set(36 * density, 52 * density);
   Object.assign(sun.shadow.camera, {
     left: -9,
@@ -568,27 +576,30 @@ function renderMonitor(s, { width, height, screen }) {
   }
 }
 
+export let refreshGraphics;
 export async function init(el) {
   const touch = matchMedia("(pointer: coarse)").matches;
-  const lowResolution = new URLSearchParams(location.search).has("compat");
+
   const lite =
-    lowResolution ||
+    recovery ||
     (touch &&
       (!navigator.gpu || CSS.supports("-webkit-touch-callout", "none")));
-  const options = { antialias: !lite, forceWebGL: lite };
+  const antialias = graphics.aa === "auto" ? !lite : graphics.aa === "on";
+  const options = { antialias, forceWebGL: lite };
   if (lite) {
     // We skip unchanged frames. Keep both camera images available when
     // WebKit recomposites the idle canvas on the first touch.
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("webgl2", {
-      antialias: false,
+      antialias,
       preserveDrawingBuffer: true,
     });
     if (!context) throw new Error("WebGL 2 unavailable");
     Object.assign(options, { canvas, context });
   }
   renderer = new T.WebGPURenderer(options);
-  renderer.shadowMap.enabled = !lite;
+  renderer.shadowMap.enabled =
+    graphics.shadows === "auto" ? !lite : graphics.shadows !== "off";
   renderer.shadowMap.type = T.PCFShadowMap;
   await renderer.init();
   // Headless SwiftShader can produce valid GPU frames but fail to composite them.
@@ -606,18 +617,11 @@ export async function init(el) {
     const w = el.clientWidth,
       h = el.clientHeight;
     if (!w || !h) return;
-    const size = [w, h, devicePixelRatio].join();
+    const size = [w, h, devicePixelRatio, graphics.resolution].join();
     if (size === previousSize) return;
     previousSize = size;
     stamp = null;
-    // WebKit frame retention is independent of resolution. Use native phone
-    // pixels by default, reserving 1x for the explicit low graphics link.
-    const limit = lowResolution
-      ? Math.min(1, Math.sqrt(500000 / Math.max(1, w * h)))
-      : matchMedia("(pointer: coarse)").matches
-        ? Math.min(3, Math.sqrt(3600000 / (w * h)))
-        : 1.6;
-    renderer.setDrawingBufferSize(w, h, Math.min(limit, devicePixelRatio));
+    renderer.setDrawingBufferSize(w, h, pixelRatio(w, h));
     renderer.domElement.style.width = w + "px";
     renderer.domElement.style.height = h + "px";
     if (present) {
@@ -633,6 +637,10 @@ export async function init(el) {
   // that will repaint, never between frames or behind an open dialog.
   const scheduleResize = () => {
     resizeBeforeDraw = resize;
+  };
+  refreshGraphics = () => {
+    stamp = null;
+    scheduleResize();
   };
   new ResizeObserver(scheduleResize).observe(el);
   scheduleResize();
@@ -730,7 +738,7 @@ export function draw(s) {
     renderer.domElement.width,
   ].join();
   const tick =
-    s.weather === "rain"
+    s.weather === "rain" && graphics.rain === "on"
       ? Math.floor(performance.now() / (compactMode ? 100 : 50))
       : -1;
   const changed = key !== stamp;
