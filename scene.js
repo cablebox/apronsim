@@ -570,8 +570,9 @@ function renderMonitor(s, { width, height, screen }) {
 
 export async function init(el) {
   const touch = matchMedia("(pointer: coarse)").matches;
+  const lowResolution = new URLSearchParams(location.search).has("compat");
   const lite =
-    new URLSearchParams(location.search).has("compat") ||
+    lowResolution ||
     (touch &&
       (!navigator.gpu || CSS.supports("-webkit-touch-callout", "none")));
   const options = { antialias: !lite, forceWebGL: lite };
@@ -609,11 +610,12 @@ export async function init(el) {
     if (size === previousSize) return;
     previousSize = size;
     stamp = null;
-    // Keep the two viewports below a mobile pixel budget on high-DPI phones.
-    const limit = lite
+    // WebKit frame retention is independent of resolution. Use native phone
+    // pixels by default, reserving 1x for the explicit low graphics link.
+    const limit = lowResolution
       ? Math.min(1, Math.sqrt(500000 / Math.max(1, w * h)))
       : matchMedia("(pointer: coarse)").matches
-        ? Math.min(1.4, Math.sqrt(950000 / Math.max(1, w * h)))
+        ? Math.min(3, Math.sqrt(3600000 / (w * h)))
         : 1.6;
     renderer.setDrawingBufferSize(w, h, Math.min(limit, devicePixelRatio));
     renderer.domElement.style.width = w + "px";

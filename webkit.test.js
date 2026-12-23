@@ -32,6 +32,10 @@ try {
       ctx.drawImage(canvas, 0, 0, 32, 32);
       const pixels = ctx.getImageData(0, 0, 32, 32).data;
       return {
+        width: canvas.width,
+        height: canvas.height,
+        expectedWidth: canvas.clientWidth * devicePixelRatio,
+        expectedHeight: canvas.clientHeight * devicePixelRatio,
         brightness:
           pixels.reduce((a, b, i) => (i % 4 === 3 ? a : a + b), 0) / 3072,
         highlight: getComputedStyle(document.querySelector(".stick"))
@@ -44,6 +48,9 @@ try {
   for (const state of ["idle", "first touch"]) {
     if (state === "first touch") await page.tap(".stick");
     const sample = await frame();
+    console.log(state, sample.width, sample.height);
+    assert.equal(sample.width, sample.expectedWidth);
+    assert.equal(sample.height, sample.expectedHeight);
     assert.ok(sample.brightness > 15, state + " camera image is dark");
     assert.equal(sample.preserve, true);
     assert.equal(sample.highlight, "rgba(0, 0, 0, 0)");
