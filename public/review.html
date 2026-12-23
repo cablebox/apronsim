@@ -101,8 +101,7 @@
     </figure>
     <h2>Ground equipment candidates</h2>
     <p>
-      These are research candidates. The live simulator still uses its original
-      vehicles. A replacement must fit the wheel camera, steering clearance,
+      These are research candidates. The live simulator uses custom tug and cart geometry with updated detail and unchanged collision footprints. A replacement must fit the wheel camera, steering clearance,
       starting location and route used when ramp personnel clear the
       obstruction.
     </p>
@@ -254,33 +253,13 @@
       stream. That would lose the offline Chrome build and add network latency
       to fine joystick inputs.
     </p>
-    <h2>Recommended next visual passes</h2>
-    <ol>
-      <li>
-        <strong>Lighting and surface response.</strong> Add a reflected sky and
-        terminal to the paint and glass, tune exposure to retain detail on white
-        aircraft and add contact shading beneath tires.
-      </li>
-      <li>
-        <strong>Operator station and apron.</strong> Model the cab’s window
-        seals, fasteners and worn sill. Add tire paths, worn stand markings and
-        varied terminal windows. Keep random surface details consistent between
-        replays.
-      </li>
-      <li>
-        <strong>Visibility drills.</strong> Start with clear day, dusk, night
-        and fog. Match the sky and haze to the sight distance. Add apron floods
-        and a cab work light. Check that the CCTV view changes with the same
-        conditions.
-      </li>
-      <li>
-        <strong>Rain and wind.</strong> Reduce pavement roughness in wet areas.
-        Use sparse depth-tested rain outside the cab, with lower particle counts
-        on phones. Model wind advisories as hold-and-clear decisions tied to the
-        relevant airport procedure. Do not infer wind limits or braking behavior
-        from the visuals.
-      </li>
-    </ol>
+    <h2>Changes in the simulator</h2>
+    <p>Compare <a href="/media.html#conditions">the same approach in different conditions</a>.
+      Paint and glazing use approximate sky and apron reflections. The cab now has window seals,
+      fasteners and a worn sill. Floodlights illuminate the new terminal and parked equipment.</p>
+    <p>Rain adds wet pavement and visible streaks in both cameras. Fog reduces visibility.
+      The optional wind drill pauses travel until the operator releases the controls
+      and acknowledges clearance. Its timing is illustrative and does not represent a manufacturer wind limit.</p>
     <p>
       Test each pass against the same four approaches and tug drill on hardware
       WebGPU and WebGL 2, recording frame time and checking that the operator

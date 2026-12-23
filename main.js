@@ -1,3 +1,5 @@
+import { conditions, applyConditions, showConditions } from "./conditions.js";
+import { setWind, windHeld, acknowledgeWind } from "./wind.js";
 import { drills, setDrill, requestRamp, stopped } from "./hazards.js";
 import { operatorPanel } from "./controls.js";
 import { showPlanning } from "./planning.js";
@@ -7,6 +9,7 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
 import "./console.css";
 import "./selector.css";
+import "./conditions.css";
 import {
   createIcons,
   Plane,
@@ -14,6 +17,7 @@ import {
   ChevronDown,
   Video,
   Shuffle,
+  CloudSun,
   PanelTop,
   Volume2,
   VolumeX,
@@ -37,6 +41,7 @@ const $ = (q) => document.querySelector(q),
     ChevronDown,
     Video,
     Shuffle,
+    CloudSun,
 
     PanelTop,
     Volume2,
@@ -63,7 +68,12 @@ let selectedDrill = "random",
   activeView = 0,
   radioMessage = "",
   radioUntil = 0;
-setDrill(s, selectedDrill);
+function setupRun() {
+  setDrill(s, selectedDrill);
+  setWind(s, conditions.wind);
+  applyConditions(s);
+}
+setupRun();
 const dialog = $("dialog");
 function icon(i) {
   return '<i data-lucide="' + i + '"></i>';
@@ -99,6 +109,11 @@ $("#fleet").innerHTML = [
   )
   .join("");
 let selects = document.querySelectorAll("select");
+$("#weather").onclick = () => {
+  clearInputs();
+  if (gain) gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
+  showConditions(dialog, (restart) => (restart ? reset() : applyConditions(s)));
+};
 $("#drills").onclick = () => {
   clearInputs();
   $("article").innerHTML =
@@ -132,7 +147,7 @@ function reset() {
   const id = +selects[0].value;
   s = start(id, +selects[1].value, s.a === id ? s.preset : undefined);
   clearInputs();
-  setDrill(s, selectedDrill);
+  setupRun();
   radioUntil = 0;
   panel.reset();
   setView(0);
@@ -193,6 +208,10 @@ function stop() {
 $("#stop").onclick = stop;
 function dock() {
   if (s.stop || s.failed) return;
+  if (windHeld(s)) {
+    acknowledgeWind(s, panel.read(keys));
+    return;
+  }
   if (s.phase === "clearance" || s.phase === "service") {
     const initial = s.phase === "clearance";
     $("article").innerHTML =
@@ -246,7 +265,7 @@ function guide() {
  <p><b>2 &nbsp; Level and square.</b> R raises, F lowers. Aim for a floor 10 cm below the sill (height error ±5.5 cm). Use Q / E to rotate left / right. Aim for zero angle error relative to the local fuselage taper. Keep the error under 3° and lateral error under 16 cm. Set height and angle before crossing the 1 m guard. These tolerances are simulator settings.</p>
  <p><b>3 &nbsp; Approach slowly.</b> Tap Creep to toggle precision speed or hold Shift. Release early to coast. Make light bumper contact at less than 0.105 m/s. Hard or off-center contact ends the run. Space toggles the emergency stop.</p>
  <p><b>4 &nbsp; Secure.</b> Use the yellow action button or Enter for each stage. Engage auto-level, deploy the canopy and inspect the seal. After service, retract and reverse 2–3 m to stand clear.</p>
- <h3>Bridge profiles</h3><p>The corrugated Jetway A2 and glass AT2 use published travel, lift and rotation rates. The AT2 has a faster travel drive and less left cab rotation. Legacy Hydraulic coasts heavily and hesitates after reversing. Nose Loader limits steering to ±9° and lateral travel to 75 cm. Changing equipment starts a new run.</p>
+ <h3>Ramp conditions</h3><p>Use the cloud icon to choose day, dusk or night and clear, rainy or foggy conditions. The work light comes on automatically in low light. The optional wind drill uses simulated ramp instructions. It does not apply a real equipment wind limit.</p><h3>Bridge profiles</h3><p>The corrugated Jetway A2 and glass AT2 use published travel, lift and rotation rates. The AT2 has a faster travel drive and less left cab rotation. Legacy Hydraulic coasts heavily and hesitates after reversing. Nose Loader limits steering to ±9° and lateral travel to 75 cm. Changing equipment starts a new run.</p>
  <p>References include <a href="https://oshkoshaerotech.com/products-and-services/gate-equipment/jetway-passenger-boarding-bridges" target="_blank">Oshkosh AeroTech</a> and <a href="https://www.melbourneairport.com.au/corporate/aerobridge-licence-abda" target="_blank">Melbourne Airport</a>. Handling delays are estimates. This is not an operator qualification tool.</p>
  <small>${backend} · Illustrative simulation only</small>`;
   clearInputs();
@@ -259,7 +278,7 @@ $("#specs").onclick = () => {
   if (gain) gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
   showPlanning(dialog, s, (preset) => {
     s = start(s.a, s.m, preset);
-    setDrill(s, selectedDrill);
+    setupRun();
     radioUntil = 0;
     panel.reset();
     setView(0);
@@ -414,13 +433,32 @@ function update(input) {
     )
       $("#notice").textContent = "Ramp clear · Verify before moving";
   }
+  if (!s.failed && !s.stop && s.wind) {
+    if (windHeld(s)) {
+      const ack = s.wind.phase === "ack";
+      $("#notice").textContent = ack
+        ? commands(input)
+          ? "Release controls to acknowledge"
+          : "Ramp clear · Acknowledge wind hold"
+        : "Wind hold · Wait for clearance · " +
+          Math.ceil(s.wind.remaining) +
+          " s";
+      $("#state").textContent = "Wind hold";
+      $("#dock").lastChild.textContent = ack ? "Acknowledge" : "Wind hold";
+      $("#dock").disabled = !ack || commands(input);
+    } else if (s.wind.phase === "advisory" && !$("#notice").textContent)
+      $("#notice").textContent =
+        "Wind advisory · Stand by for ramp instructions";
+  }
   $("#live").textContent = Math.abs(s.v).toFixed(2) + " m/s";
   $("#wheel").textContent = (s.steer > 0 ? "+" : "") + s.steer.toFixed(1) + "°";
   const auto = ["level", "deploy", "secure", "service"].includes(s.phase);
   const off = ["clearance", "parked"].includes(s.phase);
   modeKey.style.setProperty("--turn", off ? "-46deg" : auto ? "46deg" : "0deg");
   modeKey.disabled =
-    $("#dock").disabled || !["clearance", "drive", "service"].includes(s.phase);
+    $("#dock").disabled ||
+    windHeld(s) ||
+    !["clearance", "drive", "service"].includes(s.phase);
   modeKey.setAttribute(
     "aria-label",
     "Mode selector · " +

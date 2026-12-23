@@ -1,3 +1,4 @@
+import { stepWind, windHeld } from "./wind.js";
 import { advanceRamp } from "./hazards.js";
 // SI units. Aircraft origin at L1, +x aft, +z toward terminal.
 import { fleet, halfBreadth } from "./fleet.js";
@@ -52,6 +53,7 @@ export function start(a = 0, m = 0, preset = fleet[a].nominal) {
     locked: false,
     phase: "clearance",
     heave: 0,
+    wind: null,
     delay: {},
     last: {},
     px: nose ? 0 : m === 1 ? -12.6 : -18,
@@ -118,7 +120,7 @@ export function metrics(s) {
 }
 // Actions are separate from motion so no key repeat can skip a stage.
 export function advance(s) {
-  if (s.failed || s.stop || s.hazard?.phase === "removing") return;
+  if (s.failed || s.stop || windHeld(s) || s.hazard?.phase === "removing") return;
   switch (s.phase) {
     case "clearance":
       s.wait = s.m < 2 ? 1.2 : 0;
@@ -155,7 +157,9 @@ export function advance(s) {
   }
 }
 export function step(s, k, dt) {
-  if (s.hazard?.phase === "removing") {
+  stepWind(s, dt);
+  // The hold inhibits the bridge, but moving apron hazards remain live.
+  if (windHeld(s) || s.hazard?.phase === "removing") {
     advanceRamp(s, dt);
     return;
   }

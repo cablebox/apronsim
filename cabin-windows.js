@@ -173,30 +173,10 @@ export function windowGlass(c, x, y, w, h, shade = 0, id = 0) {
   c.fillRect(-1, -1, 2, 2);
   c.restore();
   c.restore();
-  // Cool sky, low apron horizon and a faint shifting terminal reflection.
-  const horizon = h * (0.013 + 0.03 * Math.sin(x * 0.38));
-  c.fillStyle = gradient(c, 0, -v, 0, horizon, [
-    "#bfd5e83c",
-    "#8bc1e54a",
-    "#c3e3f454",
-  ]);
-  c.fillRect(-u, -v, w, v + horizon);
-  c.fillStyle = gradient(c, 0, horizon, 0, v, [
-    "#5364762d",
-    "#88909539",
-    "#8fa9b735",
-  ]);
-  c.fillRect(-u, horizon, w, v - horizon);
-  c.fillStyle = "#1c2c395c";
-  for (let i = 0; i < 8; i++) {
-    const height = h * (0.018 + 0.048 * variation(4 * x + i));
-    c.fillRect(-u + (i * w) / 8, horizon - height, w / 8 + 0.001, height);
-  }
-  c.transform(1, -0.12, -0.08, 1, 0, 0);
-  c.fillStyle = "#e1f5ff19";
-  c.fillRect(-u, -v * 0.64, w, h * 0.038);
-  c.fillStyle = "#edfaff26";
-  c.fillRect(-u + w * (0.17 + 0.56 * seed), -v, 0.004, v);
+  // Mark only the clipped glazing in the atlas alpha channel.
+  c.globalCompositeOperation = "destination-out";
+  c.fillStyle = "rgba(0,0,0,0.5)";
+  c.fillRect(-u, -v, w, h);
   c.restore();
 }
 

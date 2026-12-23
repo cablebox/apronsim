@@ -1,3 +1,4 @@
+import { aircraftFinish } from "./finish.js";
 import * as T from "three/webgpu";
 import { embGlazing } from "./emb-glazing.js";
 import { wideGlazing } from "./wide-glazing.js";
@@ -73,24 +74,13 @@ function glassPaint(c, id, i, side) {
     c.fill();
   }
   c.clip();
-  const sky = c.createLinearGradient(
-    0.45,
-    0,
-    0.45 + side * (0.07 + 0.06 * i),
-    1,
-  );
-  const colors =
-    id === 1
-      ? ["#091325", "#0b1830", "#16253b", "#10192a", "#0a1019"]
-      : i
-        ? ["#081626", "#172a3d", "#34495b", "#243345", "#0c1622"]
-        : ["#142637", "#2c465e", "#455c70", "#304052", "#101c28"];
-  colors.forEach((col, k) =>
-    sky.addColorStop([0, 0.42, 0.69, 0.73, 1][k], col),
-  );
-  c.fillStyle = sky;
+  // Interior only. The exterior reflection is evaluated in world space.
+  const lining = c.createLinearGradient(0.3, 0, 0.3 + side * 0.12, 1);
+  lining.addColorStop(0, "#080e16");
+  lining.addColorStop(0.65, i ? "#172430" : "#202e39");
+  lining.addColorStop(1, "#0d1a23");
+  c.fillStyle = lining;
   c.fillRect(0, 0, 1, 1);
-  // Shaded flight deck, reflected horizon and terminal mullions.
   c.fillStyle = "#09152095";
   c.beginPath();
   c.moveTo(0, 0.95);
@@ -99,25 +89,12 @@ function glassPaint(c, id, i, side) {
   c.lineTo(1, 1);
   c.lineTo(0, 1);
   c.fill();
-  for (let k = 0; k < 17; k++) {
-    c.fillStyle = k % 4 ? "#d1e8f112" : "#0e263648";
-    c.fillRect(
-      k * 0.063,
-      0.69 + 0.009 * (k % 3) + side * (k - 9) * 0.004,
-      0.052,
-      0.05,
-    );
-  }
-  c.fillStyle = "#d0ecff0c";
-  c.beginPath();
-  c.moveTo(0.72, 0);
-  c.lineTo(0.93, 0);
-  c.lineTo(0.45, 1);
-  c.lineTo(0.31, 1);
-  c.fill();
   c.lineWidth = 0.07;
   c.strokeStyle = "#07111764";
   c.strokeRect(0.04, 0.04, 0.92, 0.92);
+  c.globalCompositeOperation = "destination-out";
+  c.fillStyle = "rgba(0,0,0,0.5)";
+  c.fillRect(0, 0, 1, 1);
 }
 
 export function cockpit(g, id, f, side, decals, helpers, sections, steps, map) {
@@ -221,12 +198,10 @@ export function cockpit(g, id, f, side, decals, helpers, sections, steps, map) {
     geo.setIndex(idx);
     geo.computeVertexNormals();
     const m = decals
-      ? new T.MeshStandardMaterial({
-          map: texture(512, 512, (ctx) => glassPaint(ctx, id, i, side)),
-          roughness: 0.22,
-          metalness: 0.21,
-          side: T.DoubleSide,
-        })
+      ? aircraftFinish(
+          texture(512, 512, (ctx) => glassPaint(ctx, id, i, side)),
+          { deck: true },
+        )
       : 0x15293b;
     const glass = mesh(g, geo, m);
     glass.name = "Windshield " + side + " " + i;
@@ -405,15 +380,7 @@ export function cockpit(g, id, f, side, decals, helpers, sections, steps, map) {
   const fairing = mesh(
     g,
     geo,
-    map
-      ? new T.MeshStandardMaterial({
-          map,
-          vertexColors: true,
-          side: T.DoubleSide,
-          roughness: 0.39,
-          metalness: 0.055,
-        })
-      : panels,
+    map ? aircraftFinish(map, { fairing: true }) : panels,
   );
   fairing.name = "Flight deck shell " + side;
   return (row, j) => row > start && row <= end && j > bottom;

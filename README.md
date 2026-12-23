@@ -2,6 +2,12 @@
 
 [Open ApronSim](https://apronsim-b12-jet-bridge.floralcity32.chatgpt.site) in Google Chrome while signed into the owner's ChatGPT account. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
 
+## Conditions
+
+Open Weather (the sky icon on phones) to switch between day, dusk and night or clear, rain and fog during an approach. Both cameras follow the selected conditions. Paint, glazing and wet concrete use approximate reflections. Distant vehicles are scenery. The tug and cart drills retain their original collision footprints.
+
+Changing the wind drill setting starts a new run. Two seconds into enabled travel, an advisory suspends motion for eight seconds. Release all motion controls and acknowledge clearance with the yellow button or Enter. Separate obstructions and emergency stops still need attention. The timings are illustrative. Weather does not alter braking or steering.
+
 ## Operator station
 
 The two Jetway presets use a screen with a bridge diagram, steering dial and live length, floor and steering readings. On full-size desktops, click the rotary selector to start pre-check, engage auto-level once aligned or begin withdrawal after service. The canopy switch becomes active after auto-level. The yellow action button and Enter provide the same sequence on smaller screens. The legacy and nose-loader presets use a tile display. Portrait phone mode keeps the joystick, motion buttons and camera in view and hides the instrument screen.
@@ -50,6 +56,6 @@ The code uses the sheets’ metric figures where available and converts to secon
 
 ## Limits and validation
 
-Aircraft shapes are approximate. The L1 sill presets come from manufacturer data and selected midpoints. Contact samples the bumper across a curved fuselage. There is no full-airframe, person or equipment collision model. Steering rate, inertia, approach slowdown, seal and loading animation, the 10 cm floor target, 5.5 cm height tolerance, 16 cm lateral tolerance, 3° angle and 0.105 m/s contact threshold are simulator assumptions. Wind, actual control panels, sensor failures, full interlocks and local procedures are outside this exercise. Do not use this game for operator qualification or real equipment operation.
+Aircraft shapes are approximate. The L1 sill presets come from manufacturer data and selected midpoints. Contact samples the bumper across a curved fuselage. There is no full-airframe, person or equipment collision model. Steering rate, inertia, approach slowdown, seal and loading animation, the 10 cm floor target, 5.5 cm height tolerance, 16 cm lateral tolerance, 3° angle and 0.105 m/s contact threshold are simulator assumptions. Physical wind loads, actual control panels, sensor failures, full interlocks and local procedures are outside this exercise. Do not use this game for operator qualification or real equipment operation.
 
 Run `npm test` for 52 docking, service and withdrawal scenarios plus five safety and limit checks and nine model geometry and profile checks. Additional tests exercise the four obstruction types, ramp clearance, analog steering and four recorded control sequences. Run `CHROME=/path/to/chrome node mobile.test.js` after the offline build for a touch emulation test. For automated rendering checks, start the dev server on port 3000 and run `CHROME=/path/to/chrome node check.js` on Linux. The browser flags are specific to the headless software graphics test.

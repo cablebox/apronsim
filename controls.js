@@ -1,3 +1,4 @@
+import { windHeld } from "./wind.js";
 // Pointer capture allows the operator to move two axes at once without
 // getting a stuck command when a finger leaves a control.
 export function operatorPanel(footer) {
@@ -182,6 +183,7 @@ export function operatorPanel(footer) {
     creep.setAttribute("aria-pressed", String(on));
     creep.querySelector("span").textContent = on ? "On" : "Off";
     const locked =
+      windHeld(s) ||
       s.stop ||
       s.failed ||
       s.locked ||
@@ -201,21 +203,23 @@ export function operatorPanel(footer) {
     );
     set(
       "mode",
-      s.failed
-        ? "Fault"
-        : s.stop
-          ? "Stop"
-          : s.phase === "parked"
-            ? "Clear"
-            : s.phase === "retract"
-              ? "Retract"
-              : s.locked
-                ? "Auto level"
-                : waiting
-                  ? "Standby"
-                  : on
-                    ? "Creep"
-                    : "Operate",
+      windHeld(s) && !s.stop
+        ? "Wind hold"
+        : s.failed
+          ? "Fault"
+          : s.stop
+            ? "Stop"
+            : s.phase === "parked"
+              ? "Clear"
+              : s.phase === "retract"
+                ? "Retract"
+                : s.locked
+                  ? "Auto level"
+                  : waiting
+                    ? "Standby"
+                    : on
+                      ? "Creep"
+                      : "Operate",
     );
     const length = Math.hypot(s.x - s.px, s.z - s.pz);
     set("hmiLength", length.toFixed(2) + " m");
@@ -239,24 +243,26 @@ export function operatorPanel(footer) {
     instruments.hmiWheel.setAttribute("transform", `rotate(${s.steer} 38 34)`);
     set(
       "instruction",
-      s.failed
-        ? "Contact · Reset required"
-        : s.stop
-          ? "Stopped · Press Resume"
-          : s.hazard?.phase === "removing"
-            ? "Ramp crew clearing path"
-            : s.phase === "clearance"
-              ? "Begin with Pre-check"
-              : s.wait > 0
-                ? "Wait to drive"
-                : s.phase === "parked"
-                  ? "Cycle complete"
-                  : s.phase === "withdraw"
-                    ? "Reverse 2–3 m"
-                    : s.limit ||
-                      (s.locked
-                        ? "Drive locked"
-                        : "Hold buttons or drag stick"),
+      windHeld(s) && !s.stop
+        ? "Ramp wind hold"
+        : s.failed
+          ? "Contact · Reset required"
+          : s.stop
+            ? "Stopped · Press Resume"
+            : s.hazard?.phase === "removing"
+              ? "Ramp crew clearing path"
+              : s.phase === "clearance"
+                ? "Begin with Pre-check"
+                : s.wait > 0
+                  ? "Wait to drive"
+                  : s.phase === "parked"
+                    ? "Cycle complete"
+                    : s.phase === "withdraw"
+                      ? "Reverse 2–3 m"
+                      : s.limit ||
+                        (s.locked
+                          ? "Drive locked"
+                          : "Hold buttons or drag stick"),
     );
     if (owner === null) {
       const dx = Number(input.d || 0) - Number(input.a || 0),

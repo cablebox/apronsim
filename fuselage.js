@@ -1,3 +1,4 @@
+import { aircraftFinish } from "./finish.js";
 import { cockpit } from "./flight-deck.js";
 import * as T from "three/webgpu";
 import { fleet, halfBreadth } from "./fleet.js";
@@ -237,17 +238,7 @@ export function fuselage(g, id, decals, { mesh, texture, beam, oval }) {
       geo.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
       geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
       geo.setIndex(idx);
-      mesh(
-        g,
-        geo,
-        decals
-          ? new T.MeshStandardMaterial({
-              map,
-              roughness: 0.39,
-              metalness: 0.055,
-            })
-          : 0xf0f3f5,
-      );
+      mesh(g, geo, decals ? aircraftFinish(map) : 0xf0f3f5);
     }
     for (let [station, w, height, delta] of side < 0 && f.right
       ? f.right

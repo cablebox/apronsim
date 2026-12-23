@@ -96,7 +96,7 @@
     .chapters time {font-variant-numeric:tabular-nums; color:var(--gold); margin-right:7px}
     .chapters button[aria-current], .chapters button:hover {border-color:var(--gold)}
     video {aspect-ratio: 1280 / 880; object-fit: contain}
-    #aircraft {scroll-margin-top: 16px}
+    #conditions, #aircraft {scroll-margin-top: 16px}
     .fleet .shot {grid-column:span 3}
     .pair {display:flex; justify-content:space-between; padding:0 15px 5px; gap:6px; flex-wrap:wrap}
     .pair a {font-size:14px; color:var(--gold); display:flex; align-items:center; min-height:44px}
@@ -122,9 +122,9 @@
     <h1>Jet bridge replays</h1>
     <p class="meta">
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></svg>
-      49 seconds · Accelerated replays · No audio
+      49 seconds · Earlier clear-day replays · No audio
     </p>
-    <video controls playsinline muted preload="metadata" poster="/approach.jpg" aria-label="Accelerated replays of simulated jet bridge operations">
+    <video controls playsinline muted preload="metadata" poster="/approach.jpg" aria-label="Earlier clear-day replays of simulated jet bridge operations">
       <source src="/demo.mp4" type="video/mp4">
       <a href="/demo.mp4">Watch the MP4</a>
     </video>
@@ -154,6 +154,47 @@
     </script>
     <a class="download" href="/demo.mp4">Open video directly (MP4) <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" fill="none" d="M1 11L11 1M2 1h9v9"/></svg></a>
     <a class="download jump" href="#aircraft">Browse aircraft close-ups</a>
+    <a class="download jump" href="#conditions">View weather and ramp drills</a>
+    <section id="conditions" aria-labelledby="conditions-title">
+      <div class="section-title">
+        <h2 id="conditions-title">Weather and ramp drills</h2>
+        <p>737 MAX 8 at B12 · Tap any view for full resolution.</p>
+      </div>
+      <div class="gallery fleet">
+        <a class="shot" href="/weather-day.jpg">
+          <img src="/weather-day.jpg" width="1440" height="900" style="height:auto" alt="Clear day at gate B12">
+          <div class="caption"><strong>Clear day</strong></div>
+        </a>
+        <a class="shot" href="/weather-day-fog.jpg">
+          <img src="/weather-day-fog.jpg" width="1440" height="900" style="height:auto" alt="Daytime fog at gate B12">
+          <div class="caption"><strong>Daytime fog</strong></div>
+        </a>
+        <a class="shot" href="/weather-dusk-clear.jpg">
+          <img src="/weather-dusk-clear.jpg" width="1440" height="900" style="height:auto" alt="Clear dusk at gate B12">
+          <div class="caption"><strong>Clear dusk</strong></div>
+        </a>
+        <a class="shot" href="/weather-dusk-rain.jpg">
+          <img src="/weather-dusk-rain.jpg" width="1440" height="900" style="height:auto" alt="Rain at dusk at gate B12">
+          <div class="caption"><strong>Rain at dusk</strong></div>
+        </a>
+        <a class="shot" href="/weather-night-clear.jpg">
+          <img src="/weather-night-clear.jpg" width="1440" height="900" style="height:auto" alt="Clear night at gate B12">
+          <div class="caption"><strong>Clear night</strong></div>
+        </a>
+        <a class="shot" href="/weather-night-rain.jpg">
+          <img src="/weather-night-rain.jpg" width="1440" height="900" style="height:auto" alt="Night rain at gate B12">
+          <div class="caption"><strong>Night rain</strong></div>
+        </a>
+        <a class="shot" href="/weather-hold.jpg">
+          <img src="/weather-hold.jpg" width="1440" height="900" style="height:auto" alt="Wind hold on the operator console at gate B12">
+          <div class="caption"><strong>Wind hold on the operator console</strong></div>
+        </a>
+        <a class="shot" href="/weather-tug-rain.jpg">
+          <img src="/weather-tug-rain.jpg" width="1440" height="900" style="height:auto" alt="Wheel camera · Parked tug in rain at gate B12">
+          <div class="caption"><strong>Wheel camera · Parked tug in rain</strong></div>
+        </a>
+      </div>
+    </section>
     <section id="aircraft" aria-labelledby="models">
       <div class="section-title">
         <h2 id="models">Aircraft close-ups</h2>

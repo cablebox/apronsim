@@ -1,3 +1,10 @@
+import { atmosphere, generator } from "./atmosphere.js";
+import { wetApron, wear } from "./pavement.js";
+import { airport } from "./airport.js";
+import { cabDetails } from "./cab-details.js";
+let updateAtmosphere,
+  lastRainTick = -1,
+  compactMode = false;
 import { hazardModel } from "./hazard-models.js";
 let obstacle;
 import * as T from "three/webgpu";
@@ -165,21 +172,6 @@ const apronPCF = Fn(({ depthTexture, shadowCoord, shadow }) => {
 
 function apron() {
   scene.fog = new T.FogExp2(0xc2d7e6, 0.0057);
-  let sky = texture(16, 512, (c, w, h) => {
-    let grad = c.createLinearGradient(0, 0, 0, h);
-    ["#3274b6", "#579ed8", "#98cdf1", "#e6eef2", "#d9e8f2"].forEach((v, i) =>
-      grad.addColorStop([0, 0.31, 0.444, 0.5, 1][i], v),
-    );
-    c.fillStyle = grad;
-    c.fillRect(0, 0, w, h);
-  });
-  scene.add(
-    new T.Mesh(
-      new T.SphereGeometry(500, 48, 40),
-      new T.MeshBasicMaterial({ map: sky, side: T.BackSide, fog: false }),
-    ),
-  );
-  scene.add(new T.HemisphereLight(0xe2f0ff, 0xb9c2d2, 1.63));
   sun = new T.DirectionalLight(0xfff0d6, 2.45);
   sun.position.set(-25, 38, 18);
   sun.castShadow = true;
@@ -189,6 +181,7 @@ function apron() {
     present ||
     !renderer.backend.isWebGPUBackend ||
     matchMedia("(pointer: coarse)").matches;
+  compactMode = compact;
   const density = compact ? 32 : 64;
   sun.shadow.mapSize.set(36 * density, 52 * density);
   Object.assign(sun.shadow.camera, {
@@ -205,10 +198,11 @@ function apron() {
   sun.shadow.normalBias = 0.72 / density;
   sun.shadow.autoUpdate = false;
   scene.add(sun);
+  const rnd = generator(246);
   let pavement = texture(1536, 1536, (c, w, h) => {
     for (let i = 0; i < 3; i++)
       for (let j = 0; j < 3; j++) {
-        let t = Math.random() * 12 + 151;
+        let t = rnd() * 12 + 151;
         c.fillStyle = "rgb(" + t + "," + (t + 2) + "," + (t + 3) + ")";
         c.fillRect(i * 512, j * 512, 512, 512);
         c.strokeStyle = "#565857";
@@ -217,30 +211,16 @@ function apron() {
       }
     let im = c.getImageData(0, 0, w, h);
     for (let i = 0; i < im.data.length; i += 4) {
-      let v = Math.random() * 36 - 18;
+      let v = rnd() * 36 - 18;
       for (let j = 0; j < 3; j++) im.data[i + j] += v;
     }
     c.putImageData(im, 0, 0);
-    for (let i = 0; i < 700; i++) {
-      c.fillStyle = "#29211c0a";
-      c.fillRect(
-        Math.random() * w,
-        Math.random() * h,
-        Math.random() * 80,
-        Math.random() * 8,
-      );
-    }
+    wear(c, w, h, rnd);
   });
   pavement.wrapS = pavement.wrapT = T.RepeatWrapping;
   pavement.repeat.set(32, 32);
-  let ground = mesh(
-    scene,
-    new T.PlaneGeometry(480, 480),
-    new T.MeshStandardMaterial({ map: pavement }),
-    0,
-    0,
-    0,
-  );
+  const asphalt = wetApron(pavement, texture);
+  let ground = mesh(scene, new T.PlaneGeometry(480, 480), asphalt.mat, 0, 0, 0);
   ground.rotation.x = -Math.PI / 2;
   ground.castShadow = false;
   let g = group();
@@ -267,25 +247,26 @@ function apron() {
     mesh(g, new T.CylinderGeometry(0.037, 0.155, 0.55), 0xff4a08, x, 0.34, z);
     mesh(g, new T.CylinderGeometry(0.074, 0.1, 0.119), white, x, 0.395, z);
   }
-  for (let i = 0; i < 90; i++) {
-    let x = Math.random() * 430 - 215,
-      z = -110 - Math.random() * 50;
-    box(g, x, 3, z, 16, 6 + Math.random() * 13, 13, i % 2 ? metal : white);
-    box(g, x, 5, z + 6.6, 16, 2, 1, glass);
-    mesh(
-      g,
-      new T.ConeGeometry(50, 16 + Math.random() * 22, 7),
-      0x657988,
-      x,
-      0,
-      z - 90,
-    );
-  }
+  const buildings = airport(g, {
+    group,
+    box,
+    mesh,
+    cyl,
+    beam,
+    oval,
+    texture,
+    label,
+    batch,
+  });
+  const lights = new T.MeshStandardMaterial({
+    color: 0xededee,
+    emissive: 0xffe9c8,
+  });
   for (let x = -90; x < 130; x += 29) {
     cyl(g, x, 10, -42, 0.14, 20, metal);
     box(g, x, 20, -42, 2.7, 1, 0.44, dark);
     for (let i = 0; i < 4; i++)
-      box(g, x - 1 + i * 0.65, 20, -41.75, 0.52, 0.78, 0.1, white);
+      box(g, x - 1 + i * 0.65, 20, -41.75, 0.52, 0.78, 0.1, lights);
   }
   let tower = group(g, -48, 0, -95);
   tower.scale.setScalar(0.64);
@@ -298,14 +279,15 @@ function apron() {
     [32, 0.1, 6, dark],
   ])
     cyl(tower, 0, y, 0, r, h, c);
-  for (let x of [-23, 19, 33, -45]) {
-    let v = group(g, x, 0, -15 - Math.random() * 12);
-    box(v, 0, 0.85, 0, 4, 0.95, 1.9, white);
-    box(v, -0.85, 1.6, 0, 1.8, 0.72, 1.75, glass);
-    box(v, -0.85, 2, 0, 2, 0.14, 1.94, white);
-    box(v, 0, 1, 0, 4, 0.2, 1.94, yellow);
-    for (let d of [-1, 1]) cyl(v, d * 1.38, 0.42, 0, 0.42, 2, rubber, "z");
-  }
+  updateAtmosphere = atmosphere(
+    scene,
+    sun,
+    asphalt,
+    lights,
+    buildings,
+    texture,
+    compact,
+  );
   batch(g);
 }
 export function airplane(id, decals = true) {
@@ -444,8 +426,7 @@ function build(s) {
     0.58,
     0xff4725,
   );
-  for (let j = -6; j <= 6; j++)
-    box(cab, j * 0.2, 0.08, -1.67, 0.104, 0.02, 0.15, yellow).rotation.y = 0.45;
+  cabDetails(cab, { mesh, box, cyl, beam, texture, oval });
   beacon = cyl(cab, 1, 2.84, 0, 0.115, 0.19, 0xff8200);
   for (let d of [-1, 1]) {
     for (let i = 0; i < 4; i++)
@@ -632,6 +613,8 @@ export function draw(s) {
   beacon.material.emissive.setHex(blink ? 0xff9a0a : 0);
   let key = [
     layout.visible,
+    s.light,
+    s.weather,
     layout.screen,
     blink,
     s.hazard?.x,
@@ -650,7 +633,14 @@ export function draw(s) {
     cam.aspect,
     renderer.domElement.width,
   ].join();
-  if (key === stamp) return;
+  const tick =
+    s.weather === "rain"
+      ? Math.floor(performance.now() / (compactMode ? 100 : 50))
+      : -1;
+  const changed = key !== stamp;
+  if (!changed && tick === lastRainTick) return;
+  lastRainTick = tick;
+  updateAtmosphere(s, tick * (compactMode ? 0.1 : 0.05));
   stamp = key;
   if (obstacle) {
     obstacle.visible = s.hazard.phase !== "clear";
@@ -692,7 +682,7 @@ export function draw(s) {
     layout.height,
   );
   // The wheel monitor reuses the main camera's map for the same frame.
-  sun.shadow.needsUpdate = true;
+  sun.shadow.needsUpdate = changed;
   renderer.render(scene, cam);
   renderMonitor(s, layout);
   if (present) {
