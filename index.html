@@ -7,6 +7,33 @@
     <title>ApronSim • Jet Bridge Simulator</title>
   </head>
   <body>
+    <div
+      id="loading"
+      role="status"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #10171f;
+        color: white;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        padding: 20px;
+        font: 16px/1.5 system-ui;
+      "
+    >
+      <b style="color: #ffc332; letter-spacing: 2px">APRON SIM · B12</b>
+      <p id="loadStage">Loading simulator…</p>
+      <a href="?compat" style="padding: 12px; color: #ffc332"
+        >Try low graphics mode</a
+      >
+      <small
+        >If loading stalls inside an app, open this page in Safari or
+        Chrome.</small
+      >
+      <noscript>JavaScript is required to play.</noscript>
+    </div>
     <header>
       <strong
         ><svg viewBox="0 0 40 34" width="38" fill="currentColor">
@@ -50,7 +77,6 @@
       </div>
     </header>
     <main>
-      <div id="loading">Preparing apron…</div>
       <div id="status" class="panel">
         <b>B12</b><span id="state"></span><time>00:00</time>
       </div>

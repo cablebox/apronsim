@@ -612,11 +612,15 @@ function tick(t) {
   requestAnimationFrame(tick);
 }
 try {
+  $("#loadStage").textContent = "Starting graphics…";
+  await new Promise((resolve) => requestAnimationFrame(resolve));
   backend = await init($("main"));
+  $("#loadStage").textContent = "Preparing the first view…";
+  await new Promise((resolve) => requestAnimationFrame(resolve));
   tick(performance.now());
   $("#loading").remove();
 } catch (e) {
   console.error(e);
-  $("#loading").textContent =
-    "Rendering unavailable. Enable graphics acceleration in Chrome and reload.";
+  $("#loadStage").textContent =
+    "Couldn’t start 3D graphics. This simulator needs WebGPU or WebGL 2.";
 }

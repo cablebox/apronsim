@@ -569,8 +569,12 @@ function renderMonitor(s, { width, height, screen }) {
 }
 
 export async function init(el) {
-  renderer = new T.WebGPURenderer({ antialias: true });
-  renderer.shadowMap.enabled = true;
+  // A separate entry works in embedded browsers with unreliable GPU adapters.
+  const lite =
+    location.pathname.endsWith("/phone.html") ||
+    new URLSearchParams(location.search).has("compat");
+  renderer = new T.WebGPURenderer({ antialias: !lite, forceWebGL: lite });
+  renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = T.PCFShadowMap;
   await renderer.init();
   // Headless SwiftShader can produce valid GPU frames but fail to composite them.
@@ -588,9 +592,11 @@ export async function init(el) {
     let w = el.clientWidth,
       h = el.clientHeight;
     // Keep the two viewports below a mobile pixel budget on high-DPI phones.
-    const limit = matchMedia("(pointer: coarse)").matches
-      ? Math.min(1.4, Math.sqrt(950000 / Math.max(1, w * h)))
-      : 1.6;
+    const limit = lite
+      ? Math.min(1, Math.sqrt(500000 / Math.max(1, w * h)))
+      : matchMedia("(pointer: coarse)").matches
+        ? Math.min(1.4, Math.sqrt(950000 / Math.max(1, w * h)))
+        : 1.6;
     renderer.setPixelRatio(Math.min(limit, devicePixelRatio));
     renderer.setSize(w, h);
     if (present) {

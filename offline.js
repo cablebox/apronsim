@@ -28,3 +28,18 @@ const file = read("/index.html")
 if (file.includes('src="/assets/') || file.includes("url(/assets/"))
   throw Error("External assets remain");
 writeFileSync("scratch/ApronSim.html", file);
+
+// Keep the simulator functional when an in-app browser does not forward
+// authentication to the separate module, stylesheet and font requests.
+if (process.argv.includes("--site")) {
+  writeFileSync(
+    "dist/phone.html",
+    file
+      .replace('href="?compat"', 'href="./index.html"')
+      .replace("Try low graphics mode", "Try standard graphics"),
+  );
+  writeFileSync(
+    "dist/index.html",
+    file.replace('href="?compat"', 'href="./phone.html"'),
+  );
+}
