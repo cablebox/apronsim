@@ -164,82 +164,117 @@ export const fleet = [
       "§4-2-0 · Type 1 uses asymmetric thrust with differential braking at initiation. Type 2 uses symmetric thrust without differential braking. At 72° the effective angles are 69.2° and 66.1° respectively.",
   },
 ];
-// Shared elliptical hull loft. The dimensions are published, the taper is estimated.
-for (const f of fleet) {
-  const nose = f.doors[0][0],
-    end = f.body - nose;
-  // Approximate radome, flight deck brow and crown stations. Keep the
-  // docking region in the same loft used by the seal contact solver.
-  const forebody = [
-    [
-      [0.99, 0.095, -0.28],
-      [0.94, 0.236, -0.262],
-      [0.85, 0.366, -0.213],
-      [0.78, 0.46, -0.16],
-      [0.65, 0.71, -0.05],
-      [0.51, 0.88, -0.015],
-    ],
-    [
-      [0.99, 0.107, -0.22],
-      [0.94, 0.244, -0.21],
-      [0.85, 0.405, -0.155],
-      [0.78, 0.53, -0.115],
-      [0.65, 0.747, -0.05],
-      [0.51, 0.875, -0.01],
-    ],
-    [
-      [0.99, 0.113, -0.16],
-      [0.94, 0.28, -0.145],
-      [0.85, 0.48, -0.1],
-      [0.78, 0.59, -0.075],
-      [0.65, 0.755, -0.032],
-      [0.51, 0.869, -0.008],
-    ],
-    [
-      [0.99, 0.106, -0.185],
-      [0.94, 0.267, -0.16],
-      [0.85, 0.467, -0.122],
-      [0.78, 0.592, -0.078],
-      [0.65, 0.766, -0.031],
-      [0.51, 0.894, -0.009],
-    ],
-  ][fleet.indexOf(f)];
-  const stations = [
-    [-nose, 0, forebody[0][2]],
-    ...forebody.map(([x, r, k]) => [-nose * x, r, k]),
-    [-nose * 0.28, 0.97, 0],
-    [-nose * 0.13, 1, 0],
-    [end * 0.76, 1, 0],
-    [end * 0.81, 0.96, 0.035],
-    [end * 0.87, 0.75, 0.19],
-    [end * 0.94, 0.43, 0.43],
-    [end, 0.047, 0.64],
-  ];
-  f.profile = [];
-  for (let i = 0; i < stations.length - 1; i++) {
-    const a = stations[Math.max(0, i - 1)],
-      b = stations[i],
-      c = stations[i + 1],
-      d = stations[Math.min(i + 2, stations.length - 1)];
-    const dx = c[0] - b[0],
-      steps = i === 8 ? 1 : 8;
-    for (let j = 0; j < steps; j++) {
-      const t = j / steps;
-      f.profile.push(
-        b.map((v, k) => {
-          if (!k || i === 7 || i === 8) return v + (c[k] - v) * t;
-          const m = ((c[k] - a[k]) * dx) / (c[0] - a[0]),
-            n = ((d[k] - v) * dx) / (d[0] - b[0]);
+import { embProfile, embGlass } from "./emb-profile.js";
+import { wideProfiles, wideGlass } from "./wide-profile.js";
+
+// D6-38A004 Rev K, PDF p.26, general arrangement, checked against
+// pp.30 and 43. Scale 24.35 px/m, nose x=226, centreline y=560 in
+// plan. Register heights to the nominal L1 sill and full barrel depth.
+// Station aft of tip, crown and keel heights, half beam (metres).
+const maxProfile = [
+  [0, 2.81, 2.81, 0],
+  [0.012, 2.906, 2.724, 0.098],
+  [0.05, 2.994, 2.65, 0.185],
+  [0.12, 3.077, 2.567, 0.264],
+  [0.25, 3.175, 2.47, 0.369],
+  [0.45, 3.3, 2.35, 0.48],
+  [0.75, 3.46, 2.2, 0.6],
+  [1.08, 3.61, 2.055, 0.714],
+  [1.47, 3.766, 1.9, 0.845],
+  [1.925, 4.204, 1.746, 0.988],
+  [2.19, 4.399, 1.67, 1.071],
+  [2.56, 4.58, 1.585, 1.18],
+  [3.06, 4.768, 1.5, 1.32],
+  [3.54, 4.908, 1.445, 1.44],
+  [4.26, 5.079, 1.405, 1.59],
+  [5.03, 5.213, 1.395, 1.717],
+  [5.9, 5.314, 1.395, 1.818],
+  [6.85, 5.383, 1.395, 1.87],
+  [7.8, 5.405, 1.395, 1.88],
+];
+const maxGlass = [
+  [
+    [1.925, 4.198],
+    [2.116, 4.161],
+    [1.915, 3.79],
+    [1.51, 3.788],
+  ],
+  [
+    [2.165, 4.136],
+    [2.617, 4.14],
+    [2.442, 3.655],
+    [1.972, 3.776],
+  ],
+  [
+    [2.674, 4.18],
+    [3.162, 4.18],
+    [3.13, 3.819],
+    [2.516, 3.649],
+  ],
+];
+
+// Shape-preserving piecewise cubic interpolation. Independent tangent
+// limits on each ordinate prevent the underside from following the brow.
+export function loft(rows, breakAt) {
+  const out = [];
+  for (let i = 0; i < rows.length - 1; i++) {
+    const a = rows[i],
+      b = rows[i + 1],
+      dx = b[0] - a[0];
+    const count = Math.min(32, Math.max(4, Math.ceil(dx / 0.075)));
+    for (let j = 0; j < count; j++) {
+      const t = j / count;
+      out.push(
+        a.map((v, k) => {
+          if (!k) return v + t * dx;
+          const slope = (b[k] - v) / dx;
+          const tangent = (p, q) => {
+            if (!p || !q || (k === 1 && (p[0] === breakAt || q[0] === breakAt)))
+              return slope;
+            const other = (q[k] - p[k]) / (q[0] - p[0]);
+            return slope * other > 0
+              ? (2 * slope * other) / (slope + other)
+              : 0;
+          };
+          const l = tangent(rows[i - 1], a),
+            r = tangent(b, rows[i + 2]);
           return (
             v +
-            (c[k] - v) * t * t * (3 - 2 * t) +
-            t * (1 - t) * ((1 - t) * m - t * n)
+            (b[k] - v) * t * t * (3 - 2 * t) +
+            dx * t * (1 - t) * ((1 - t) * l - t * r)
           );
         }),
       );
     }
   }
-  f.profile.push(stations.at(-1));
+  return [...out, rows.at(-1)];
+}
+for (const [id, f] of fleet.entries()) {
+  const nose = f.doors[0][0],
+    end = f.body - nose;
+  f.glass = [maxGlass, embGlass, wideGlass[2], wideGlass[3]][id];
+  const forward = [maxProfile, embProfile, wideProfiles[2], wideProfiles[3]][
+    id
+  ];
+  const tail = [
+    [0.76, 1, 0],
+    [0.81, 0.96, 0.035],
+    [0.87, 0.75, 0.19],
+    [0.94, 0.43, 0.43],
+    [1, 0.047, 0.64],
+  ].map(([x, s, k]) => [
+    x * end,
+    f.center + (f.depth / 2) * (k + s),
+    f.center + (f.depth / 2) * (k - s),
+    (f.width / 2) * s,
+  ]);
+  f.profile = [
+    ...loft(forward, id === 0 ? 1.47 : undefined).map(([x, ...rest]) => [
+      x - nose,
+      ...rest,
+    ]),
+    ...loft(tail),
+  ];
 }
 export function halfBreadth(f, x, y) {
   let lo = 1,
@@ -249,10 +284,12 @@ export function halfBreadth(f, x, y) {
     if (f.profile[mid][0] < x) lo = mid + 1;
     else i = mid;
   }
-  const [a, b, c] = f.profile[i - 1],
-    [d, e, k] = f.profile[i];
-  const t = Math.max(0, Math.min(1, (x - a) / (d - a)));
-  const radius = b + t * (e - b),
-    dy = ((y - f.center) * 2) / f.depth - (c + t * (k - c));
-  return f.width * 0.5 * Math.sqrt(Math.max(0, radius * radius - dy * dy));
+  const [a, top, bottom, r] = f.profile[i - 1],
+    [b, T, B, R] = f.profile[i];
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  const high = top + (T - top) * t,
+    low = bottom + (B - bottom) * t;
+  if (y <= low || y >= high) return 0;
+  const dy = (2 * (y - low)) / (high - low) - 1;
+  return (r + (R - r) * t) * Math.sqrt(Math.max(0, 1 - dy * dy));
 }

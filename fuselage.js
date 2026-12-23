@@ -1,5 +1,6 @@
 import * as T from "three/webgpu";
 import { fleet, halfBreadth } from "./fleet.js";
+import { cabinWindows } from "./cabin-windows.js";
 import { paintDoor } from "./door-paint.js";
 
 const ink = "#112d52",
@@ -44,80 +45,60 @@ function windowGlass(c, x, y, w, h, shade) {
   c.fillRect(-w / 2, -h / 2, w, h * shade);
   c.restore();
 }
-function flightDeck(c, id, n) {
-  // Side projections in fractions of nose length and metres above body axis
-  const panels = [
-    [
-      [0.806, 0.43, 0.807, 0.43],
-      [0.707, 0.69, 0.755, 0.14],
-      [0.59, 0.76, 0.609, 0.15],
-      [0.483, 0.663, 0.493, 0.249],
-    ],
-    [
-      [0.84, 0.35, 0.84, 0.35],
-      [0.71, 0.68, 0.76, 0.12],
-      [0.592, 0.67, 0.618, 0.13],
-      [0.473, 0.54, 0.488, 0.23],
-    ],
-    [
-      [0.859, 0.83, 0.859, 0.83],
-      [0.767, 1.26, 0.811, 0.52],
-      [0.617, 1.22, 0.65, 0.53],
-      [0.531, 1.06, 0.536, 0.68],
-    ],
-    [
-      [0.866, 0.79, 0.866, 0.79],
-      [0.766, 1.23, 0.812, 0.5],
-      [0.638, 1.22, 0.664, 0.53],
-      [0.55, 1.08, 0.559, 0.64],
-    ],
-  ][id].map(([a, b, d, e]) => [
-    [-n * a, -b],
-    [-n * d, -e],
-  ]);
+function flightDeck(c, id, f, n) {
+  const panes = f.glass.map((pane) =>
+    pane.map(([x, y]) => [x - n, f.center - y]),
+  );
   c.lineJoin = "round";
-  const outline = [
-    ...panels.map((p) => p[0]),
-    ...panels.map((p) => p[1]).reverse(),
-  ];
-  if (id === 3) path(c, outline, "#121820", "#141b23", 0.215);
-  for (let i = 0; i < 3; i++) {
-    const [a, b] = panels[i],
-      [d, e] = panels[i + 1];
-    let pts = [a, d, e, b],
-      grad = c.createLinearGradient(...d, ...e);
-    ["#0f1925", "#436379", "#7491a2", "#2a3948", "#182734"].forEach((v, j) =>
-      grad.addColorStop([0, 0.29, 0.54, 0.55, 1][j], v),
-    );
-    path(c, pts, grad, id === 3 ? "#151a1e" : "#e4e7e7", 0.055);
+  if (id === 3) {
+    const outline = [
+      ...panes.flatMap((p) => p.slice(0, 2)),
+      ...panes
+        .slice()
+        .reverse()
+        .flatMap((p) => p.slice(2)),
+    ];
+    path(c, outline, "#111924", "#141b23", 0.205);
+  }
+  for (const [i, pts] of panes.entries()) {
+    const [a, b, d, e] = pts;
+    const grad = c.createLinearGradient(...b, ...d);
+    [
+      i ? "#132332" : "#213444",
+      i ? "#253f50" : "#547788",
+      i ? "#425969" : "#7e99a6",
+      "#182836",
+      "#0c1721",
+    ].forEach((v, j) => grad.addColorStop([0, 0.32, 0.61, 0.63, 1][j], v));
+    path(c, pts, grad, id === 3 ? "#131b21" : "#747d80", 0.045);
+    path(c, pts, grad, id === 3 ? "#20262b" : "#d8dcdd", 0.032);
+    path(c, pts, grad, "#0c1720", 0.015);
     c.save();
     c.clip();
-    path(c, pts, null, "#1b242d", 0.091);
-    path(c, pts, null, "#929ca1", 0.068);
-    path(c, pts, null, id === 3 ? "#0a111c" : "#dee0de", 0.05);
+    path(c, [a, [b[0] - 0.08, b[1]], [e[0] + 0.11, e[1]], e], "#b1d0dd16");
     c.restore();
   }
-  const [x, y] = panels[1][1];
+  const [, b, d, e] = panes[0];
   path(
     c,
     [
-      [x + 0.065, y + 0.075],
-      [x - 0.034, y - 0.195],
-      [x - 0.105, y - 0.245],
+      [d[0] + 0.025, d[1] + 0.056],
+      [d[0] - 0.105, d[1] - 0.036],
+      [e[0] + 0.125, e[1] - 0.063],
     ],
     null,
-    "#1a2532",
-    0.023,
+    "#192330",
+    0.021,
   );
   path(
     c,
     [
-      [x - 0.162, y - 0.39],
-      [x - 0.03, y - 0.081],
+      [e[0] + 0.079, e[1] - 0.07],
+      [d[0] - 0.032, d[1] - 0.038],
     ],
     null,
-    "#101826",
-    0.018,
+    "#0b1116",
+    0.017,
   );
 }
 function paint(c, W, H, f, id, side, start, end) {
@@ -140,7 +121,7 @@ function paint(c, W, H, f, id, side, start, end) {
   ]) {
     c.fillStyle = color;
     c.beginPath();
-    c.moveTo(-n, belt - 0.78 + pad);
+    c.moveTo(-n, belt + 0.48 + pad);
     c.bezierCurveTo(
       -n * 0.5,
       belt + 0.13 + pad,
@@ -190,22 +171,7 @@ function paint(c, W, H, f, id, side, start, end) {
       0.004,
     );
   const doors = side < 0 && f.right ? f.right : f.doors;
-  for (
-    let x = 1.08, j = 0;
-    x < f.body * 0.77 - n;
-    x += big ? 0.755 : 0.535, j++
-  ) {
-    if (doors.some(([station, w]) => Math.abs(x + n - station) < w / 2 + 0.22))
-      continue;
-    windowGlass(
-      c,
-      x,
-      -h - (big ? 1.14 : 1.045),
-      [0.222, 0.215, 0.27, 0.257][id],
-      [0.334, 0.305, 0.46, 0.39][id],
-      [0.05, 0.1, 0, 0.04, 0.2, 0.06, 0.01, 0.5, 0.12][j % 9],
-    );
-  }
+  cabinWindows(c, id, f, side, windowGlass);
   c.fillStyle = ink;
   c.font = "italic bold " + (big ? 0.806 : 0.52) + "px sans-serif";
   c.save();
@@ -239,13 +205,14 @@ function paint(c, W, H, f, id, side, start, end) {
     0.96,
     -h + 0.015,
   );
-  flightDeck(c, id, n);
+  flightDeck(c, id, f, n);
+  const seam = [1.47, 1.22, 1.67, 1.8][id] - n;
   path(
     c,
     [
-      [-n * 0.835, -0.95],
-      [-n * 0.816, 0.12],
-      [-n * 0.844, 2],
+      [seam, -1.2],
+      [seam, 0.12],
+      [seam, 2],
     ],
     null,
     "#677683",
@@ -295,15 +262,37 @@ export function fuselage(g, id, decals, { mesh, texture, beam, oval }) {
         idx = [],
         steps = 96;
       const sections = f.profile.filter(([x]) => x >= start && x <= stop);
-      if (start === 8) sections.unshift([8, 1, 0]);
-      else sections.push([8, 1, 0]);
-      for (let [x, s, k] of sections) {
+      const barrel = [8, f.center + ry, f.center - ry, r];
+      if (start === 8) sections.unshift(barrel);
+      else sections.push(barrel);
+      const normals = [];
+      for (const [row, [x, top, bottom, width]] of sections.entries()) {
+        const prev = sections[Math.max(0, row - 1)],
+          next = sections[Math.min(sections.length - 1, row + 1)];
+        const dx = next[0] - prev[0],
+          dy = top - bottom;
         for (let j = 0; j <= steps; j++) {
           const t = Math.PI * (j / steps - 0.5),
-            y = k + s * Math.sin(t),
+            sn = Math.sin(t),
+            cs = Math.cos(t),
+            u = (sn + 1) * 0.5,
             i = v.length / 3;
-          v.push(x, f.center + ry * y, side * r * s * Math.cos(t));
-          uv.push((x - start) / (stop - start), 0.5 + y * 0.5);
+          const Y = bottom + dy * u;
+          v.push(x, Y, side * width * cs);
+          uv.push((x - start) / (stop - start), 0.5 + (Y - f.center) / f.depth);
+          if (!width) normals.push(-1, 0, 0);
+          else {
+            const ny = (2 * sn) / dy,
+              nz = cs / width,
+              nx =
+                -(
+                  (next[1] - prev[1]) * u * ny +
+                  (next[2] - prev[2]) * (1 - u) * ny +
+                  (next[3] - prev[3]) * cs * nz
+                ) / dx,
+              len = Math.hypot(nx, ny, nz);
+            normals.push(nx / len, ny / len, (side * nz) / len);
+          }
           if (j && i > steps) {
             const a = i - steps - 2;
             idx.push(a, i - 1, i, a, i, a + 1);
@@ -312,27 +301,9 @@ export function fuselage(g, id, decals, { mesh, texture, beam, oval }) {
       }
       if (side < 0) idx.reverse();
       geo.setAttribute("position", new T.Float32BufferAttribute(v, 3));
+      geo.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
       geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
       geo.setIndex(idx);
-      geo.computeVertexNormals();
-      // Use the true section tangent for both halves and the paint seam.
-      const normals = geo.attributes.normal;
-      sections.forEach(([x, s], row) => {
-        for (let j = 0; j <= steps; j++) {
-          const i = row * (steps + 1) + j,
-            t = Math.PI * (j / steps - 0.5);
-          let nx = normals.getX(i),
-            l =
-              Math.sqrt(Math.max(0, 1 - nx ** 2)) /
-              Math.hypot(Math.sin(t) / ry, Math.cos(t) / r);
-          normals.setXYZ(
-            i,
-            nx,
-            (l * Math.sin(t)) / ry,
-            (side * l * Math.cos(t)) / r,
-          );
-        }
-      });
       mesh(
         g,
         geo,
@@ -374,13 +345,12 @@ export function fuselage(g, id, decals, { mesh, texture, beam, oval }) {
       });
     }
     for (let [x, y] of [
-      [-0.667, -0.026],
-      [-0.59, -0.105],
-      [-0.51, -0.041],
+      [-0.531, -0.068],
+      [-0.431, -0.052],
     ]) {
       const a = pos(x * n, f.center + y * ry),
         b = [a[0] - 0.066, a[1] - 0.013, a[2] + side * 0.14];
-      oval(g, ...a, 0.081, 0.051, 0.016, 0x81909a);
+      oval(g, ...a, 0.067, 0.043, 0.016, 0x81909a);
       beam(g, a, b, 0.031, 0x9da9b1);
       beam(g, b, [b[0] - 0.165, b[1], b[2]], 0.018, 0xc8cbd1);
     }

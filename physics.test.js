@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   start,
+  dockAngles,
   step,
   advance,
   metrics,
@@ -31,15 +32,21 @@ for (let a in aircraft)
             run(s, { [key]: true }, seconds);
             run(s, {}, lag * 9);
           }
-          let heading = Math.atan2(-s.x, 4.87) / rad;
+          const target = dockAngles[a] * rad;
+          const travel =
+            s.z -
+            1.85 * Math.cos(target) -
+            halfBreadth(fleet[a], 0, aircraft[a][4] - 0.01);
+          let heading =
+            Math.atan2(-s.x - 1.85 * Math.sin(target), travel) / rad;
           pulse("d", heading / steer);
           let level = metrics(s).level;
           pulse(level > 0 ? "f" : "r", Math.abs(level) / lift);
           // Advance in small pulses and compensate for the tunnel swing
           for (let i = 0; i < 70 && !metrics(s).ready; i++) {
             let b = metrics(s);
-            if (Math.abs(s.yaw) > 1)
-              pulse(s.yaw > 0 ? "q" : "e", Math.abs(s.yaw) / spin);
+            if (Math.abs(b.angle) > 1)
+              pulse(b.angle > 0 ? "q" : "e", Math.abs(b.angle) / spin);
             let error = heading - s.steer;
             if (Math.abs(error) > 0.35)
               pulse(error > 0 ? "d" : "a", Math.abs(error) / steer);
@@ -48,7 +55,7 @@ for (let a in aircraft)
               run(s, {}, 2);
               break;
             }
-            pulse("w", Math.min(0.4, Math.max(0.01, b.gap - 0.1)) / speed);
+            pulse("w", Math.min(0.4, Math.max(0.01, b.edge - 0.1)) / speed);
           }
           assert.ok(metrics(s).ready, JSON.stringify(metrics(s)));
           advance(s);
@@ -101,8 +108,8 @@ test("centred fast strike still fails", () => {
   const s = start();
   advance(s);
   s.wait = 0;
-  s.x = 0;
-  s.yaw = 0;
+  s.yaw = dockAngles[0];
+  s.x = -1.85 * Math.sin(s.yaw * rad);
 
   s.v = 0.27;
   s.h = aircraft[0][4] - 0.1;
@@ -185,14 +192,22 @@ published.forEach(
         near(door.min.x + 0.013, -width / 2, 0.004);
         near(new Box3().setFromObject(gear, true).min.y, 0);
         s.h = s.sill - 0.1;
-        s.yaw = 0;
-        s.x = 0;
+        s.yaw = dockAngles[i];
+        s.x = -1.85 * Math.sin(s.yaw * rad);
         s.z -= metrics(s).edge;
         assert.ok(metrics(s).ready);
         for (let u of [-1.365, 0, 1.365]) {
           let v = height + 0.24,
             d = canopyReach(s, u, v);
-          near(s.z - d, halfBreadth(fleet[i], u, sill - 0.1 + v));
+          const angle = s.yaw * rad;
+          near(
+            s.z + u * Math.sin(angle) - d * Math.cos(angle),
+            halfBreadth(
+              fleet[i],
+              s.x + u * Math.cos(angle) + d * Math.sin(angle),
+              sill - 0.1 + v,
+            ),
+          );
         }
       }
       model.removeFromParent();
@@ -245,3 +260,45 @@ for (let i = 0; i < 4; i++)
     if (i < 2) assert.ok(last.done);
     else assert.equal(last.failed, "Unsafe contact");
   });
+
+for (const [id, f] of fleet.entries()) {
+  test(f.name + " nose has no extra bulges or pinches", () => {
+    const rows = f.profile.filter((row) => row[0] < 6);
+    near(rows[0][1], rows[0][2]);
+    near(rows[0][3], 0);
+    for (let i = 1; i < rows.length; i++) {
+      const [x, high, low, r] = rows[i],
+        prev = rows[i - 1];
+      assert.ok(
+        x > prev[0] && high >= prev[1] && low <= prev[2] && r >= prev[3],
+      );
+      near(halfBreadth(f, x, (high + low) / 2), r);
+    }
+    near(rows.at(-1)[3], f.width / 2);
+    const a = dockAngles[id] * rad,
+      dx = 1.39 * Math.cos(a),
+      y = f.sills[f.nominal] - 0.01;
+    near(
+      halfBreadth(f, dx, y) - halfBreadth(f, -dx, y),
+      2.78 * Math.sin(a),
+      0.001,
+    );
+  });
+}
+test("737 MAX radome and windshield follow Boeing p.26 side and plan silhouettes", () => {
+  // Check stations between loft control points. Allow for line thickness
+  // and vertical registration to the selected load condition.
+  const f = fleet[0];
+  for (const [station, top, base, width] of [
+    [0.57, 3.41, 2.26, 0.54],
+    [1.23, 3.68, 2.0, 0.78],
+    [1.72, 4.02, 1.82, 0.94],
+    [2.83, 4.67, 1.54, 1.27],
+    [4.68, 5.16, 1.4, 1.66],
+  ]) {
+    const row = f.profile.find(([x]) => x + f.doors[0][0] >= station);
+    near(row[1], top, 0.1);
+    near(row[2], base, 0.1);
+    near(row[3], width, 0.08);
+  }
+});

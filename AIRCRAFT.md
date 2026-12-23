@@ -74,3 +74,18 @@ Only the selected L1 height drives initial vertical displacement. This simplifie
 ## Visual models
 
 The four procedural airframes share the collision solver's cross sections, with separate nose curves, cockpit glazing, window sizes and door paint. Wings, engine nacelles, gear, fan blades, fins and pylons are modeled in 3D. The close-up skin uses painted panel seams, glazing, latches and placards. The Northstar paint scheme and gear numbers are fictional. Profiles between known dimensions, surface details, window counts, equipment markings and lighting are illustrative. Manufacturer planning diagrams establish dimensions and access points, not production surface geometry.
+
+### Nose and cockpit revision
+
+The forward loft now interpolates independent crown, keel and half-width measurements. Section heights are registered to the simulated nominal loading condition. Side and plan drawings provide the silhouettes. Elliptical sections between those contours, glazing depth and rounded transitions remain estimates. The actual section shape around the windshield is more complex.
+
+| Model | Drawing used | Source file with stations |
+|---|---|---|
+| 737 MAX 8 | Boeing D6-38A004 Rev K, PDF pp. 26, 30 and 43 | fleet.js |
+| E175 | Embraer airport planning manual, Fig. 2.7 | emb-profile.js |
+| 787-9 | Boeing D6-58333 Rev Q, §§2.2.2 and 2.3.2 | wide-profile.js |
+| A350-900 | Airbus aircraft characteristics, general arrangement and ground clearances | wide-profile.js |
+
+The 737 front windshield starts at the break in slope approximately 1.47 m aft of the nose. Regression tests check intermediate samples against the drawing and verify that the forward sections on all aircraft widen without reversing direction.
+
+The game now calculates the target cab angle from a 2.78 m chord across the hull at bumper height. The guidance panel shows the difference from this target. The instrument display retains actual cab rotation. These targets depend on the simulated hull and bumper and are not manufacturer operating instructions.

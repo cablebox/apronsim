@@ -1,14 +1,15 @@
 import { advance, metrics, step, start } from "./physics.js";
 
 // Each row is a sequence of held controls, in 100 ms ticks from drive enable.
-// Steer right and rotate left at t=0. Return the wheels to straight with A.
+// Steer right at t=0. Signed cab ticks use E (+) or Q (−) to account for
+// the local hull slope and pivot swing. Return the wheels to straight with A.
 // A zero creep distance intentionally leaves W at full travel through impact.
 const runs = [
-  // aircraft, model, result, D, Q, lift, lift ticks, W start, A start, A ticks, creep at (m)
-  [0, 0, "success", 10, 27, "f", 305, 145, 281, 8, 0.08],
-  [1, 2, "success", 12, 13, "f", 72, 13, 84, 13, 0.22],
-  [2, 2, "failure", 12, 13, "r", 41, 13, 84, 13, 0],
-  [3, 1, "failure", 10, 29, "r", 176, 85, 165, 9, 0.13],
+  // aircraft, model, result, D, cab ticks, lift, lift ticks, W start, A start, A ticks, creep at (m)
+  [0, 0, "success", 9, 5, "f", 305, 145, 279, 7, 0.08],
+  [1, 2, "success", 12, -10, "f", 72, 13, 82, 13, 0.22],
+  [2, 2, "failure", 10, 8, "r", 41, 13, 85, 11, 0],
+  [3, 1, "failure", 9, 12, "r", 176, 85, 171, 8, 0.21],
 ];
 
 export function replay(a, m, scenario) {
@@ -35,7 +36,7 @@ export function replay(a, m, scenario) {
     const { edge } = metrics(s);
     const keys = {};
     if (t < right) keys.d = true;
-    if (t < rotate) keys.q = true;
+    if (t < Math.abs(rotate)) keys[rotate > 0 ? "e" : "q"] = true;
     if (t < liftTime) keys[lift] = true;
     if (t >= drive) keys.w = true;
     if (t >= straighten && t < straighten + left) keys.a = true;

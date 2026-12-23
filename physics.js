@@ -18,6 +18,17 @@ export const models = [
   ["Nose Loader", 0.34, 0.36, 0.053, 14, 3, 0.08],
 ];
 export const rad = Math.PI / 180;
+// Fit the bumper to the local hull at the target floor height. Use a
+// chord across the rubber face, rather than the aircraft centreline.
+export const dockAngles = fleet.map((f) => {
+  const y = f.sills[f.nominal] - 0.01;
+  let angle = 0;
+  for (let i = 0; i < 4; i++) {
+    const x = 1.39 * Math.cos(angle);
+    angle = Math.atan2(halfBreadth(f, x, y) - halfBreadth(f, -x, y), 2 * x);
+  }
+  return angle / rad;
+});
 export function start(a = 0, m = 0, preset = fleet[a].nominal) {
   let nose = m === 3;
   return {
@@ -86,12 +97,15 @@ export function metrics(s) {
     );
   }
   let aligned =
-    Math.abs(offset) < 0.16 && Math.abs(level) < 0.055 && Math.abs(s.yaw) < 3;
+    Math.abs(offset) < 0.16 &&
+    Math.abs(level) < 0.055 &&
+    Math.abs(s.yaw - dockAngles[s.a]) < 3;
   return {
     offset,
     gap,
     level,
     edge,
+    angle: s.yaw - dockAngles[s.a],
     aligned,
     ready:
       aligned &&
@@ -255,7 +269,7 @@ function move(s, k, dt) {
     s.phase === "drive" &&
     before.edge >= 0.99999 &&
     b.edge < 1 &&
-    (Math.abs(b.level) >= 0.055 || Math.abs(s.yaw) >= 3)
+    (Math.abs(b.level) >= 0.055 || Math.abs(b.angle) >= 3)
   ) {
     s.z += 1 - b.edge;
     s.v = 0;
