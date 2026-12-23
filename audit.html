@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Realism audits · ApronSim</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101720;
+      color: #edf3f7;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 22px 20px 72px;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    nav {
+      display: flex;
+      gap: 20px;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #3b4752;
+    }
+    a {
+      color: #ffca55;
+      text-underline-offset: 0.2em;
+    }
+    nav a {
+      text-decoration: none;
+      font-weight: 650;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 46px);
+      margin: 35px 0 15px;
+    }
+    h1,
+    h2,
+    h3 {
+      line-height: 1.15;
+      letter-spacing: -0.028em;
+    }
+    h2 {
+      margin: 40px 0 12px;
+      border-top: 1px solid #3b4752;
+      padding-top: 26px;
+    }
+    h3 {
+      font-size: 19px;
+      margin: 25px 0 8px;
+    }
+    p,
+    li {
+      color: #c9d5de;
+      margin: 0 0 14px;
+    }
+    strong {
+      color: #fff;
+    }
+    img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+    }
+    figure {
+      margin: 24px 0;
+    }
+    figcaption {
+      color: #9faeba;
+      font-size: 14px;
+      margin: 9px 0;
+    }
+    ol {
+      padding-left: 22px;
+    }
+  </style>
+  <nav>
+    <a href="./">ApronSim</a><a href="./media.html#equipment">View renders ↗</a>
+  </nav>
+  <style>
+code,a{overflow-wrap:anywhere}table{width:100%;font-size:14px;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid #47545c;vertical-align:top}tr{background:#17222f} table col{width:auto!important} section{scroll-margin:18px}section h2{font-size:1.9em;color:#ffca55}section h3{margin:1.5em 0 .7em} nav{flex-wrap:wrap}
+@media(max-width:600px){table,tbody,tr,td{display:block}thead{display:none}td:first-child{font-weight:bold}td:nth-child(2):before{content:"Dimensions in metres · "} td:nth-child(3):before{content:"Wheelbase in metres · "}tr{margin-bottom:16px}body{padding:14px}ol{padding-left:18px}}
+</style>
+<main>
+<h1>Realism review</h1>
+<p>Three independent reviews compared release 03a5aae with airport procedures, aircraft planning drawings and equipment specifications. The reports below preserve the measurements and findings from that version.</p>
+<nav><a href="#operations">Operations</a><a href="#visual">Visuals</a><a href="#equipment">Equipment</a></nav>
+<h2>Changes since the review</h2>
+<p>Open Drills, select a vehicle and switch to Wheel cam. The new models use dimensions from the <a href="./review.html">manufacturer references</a>. The airport now has narrower conveyor belts with rollers and emergency stops, and longer baggage trains with connected drawbars.</p>
+<a href="./media.html#equipment"><img src="./ground-pushback.jpg" alt="New pushback drill in the wheel camera"></a>
+<p><a href="./media.html#equipment">See all four new views ↗</a></p>
+<ul>
+<li>The open tractor measures 3.200 × 1.397 m including hitches. Its wheelbase is 1.499 m.</li>
+<li>The loaded cart body measures 3.023 × 1.524 m. The folded drawbar and hitch bring overall length to 3.303 m.</li>
+<li>The new pushback tractor body measures 4.862 × 2.184 m. Couplings bring overall length to 5.202 m. Coupling and drawbar projections are estimates.</li>
+<li>Collision checks continue while equipment clears. The simulator compares the highest fitting over the entire vehicle footprint with the circular cab underside. That conservative approximation can report contact early. It excludes the rest of the tunnel and background vehicles.</li>
+<li>The wheel camera moved forward. Two stand bars now cover all four nose axle positions.</li>
+</ul>
+<h2>Full procedure and fault exercises</h2>
+<p>Under Drills, select Full procedure or Fault exercise, then a stand. Request approval and check the wheel path before moving. Stop 2–3 inches short of the aircraft. Any bumper contact fails the run. Inspect the seal, coordinate opening with the crew and place the shoe. Report any loss of tracking. After withdrawal the exercise covers pushback, HOME, sign-off and a review of your decisions.</p>
+<p><a href="./media.html#training">See the new cab, doorway and ground crew views</a> · <a href="./media.html#sound-demo">Hear the sound engine</a></p>
+<p>The simulator models a generic galley and the two door states. The safety shoe, canopy defect, fault response and shutter checks are illustrative. Maintenance, departure and parking are compressed. Real recovery procedures and pressure limits remain unverified. The following audits describe the earlier release.</p>
+<section id="operations"><h2 id="apronsim-operating-procedure-audit">ApronSim operating procedure
+audit</h2>
+<p>Reviewed revision <code>03a5aae</code> against the published
+documents below, using their locally archived text. This review covers a
+single bridge approaching L1. ApronSim gives useful practice steering a
+moving cab, observing a wheel camera, approaching slowly, engaging
+auto-level, deploying the canopy and making an initial withdrawal. A
+successful run demonstrates only part of an operator’s work. The largest
+gaps occur when the simulator accepts an unsafe decision or gives the
+operator no opportunity to detect a problem.</p>
+<h3 id="highest-priorities">Highest priorities</h3>
+<p>The proposed checks below are exercise design recommendations. They
+do not establish actual hardware interlocks or operating limits. Use a
+named local procedure when teaching a specific sequence.</p>
+<ol type="1">
+<li><p><strong>Make authority to move a decision.</strong> In
+<code>main.js</code> (<code>dock</code>), the briefing supplies the
+chocks, engine shutdown, extinguished beacons and aircrew all-clear.
+Confirmation advances to drive even with a parked tug. Perth p. 9 also
+requires approval from the person receiving the aircraft. Melbourne p. 2
+assesses waiting for approval and checking the path visually and via
+CCTV where fitted. Simulate a delayed or withheld receiving signal and
+an obstructed stand independently. In coaching mode explain a premature
+move. In assessment mode record the attempt even if the operator avoids
+a collision. Test an aircrew all-clear with receiving approval pending,
+then a valid approval with a blocked path. Neither should earn a clean
+approach.</p></li>
+<li><p><strong>Protect the aircraft doorway before releasing
+passengers.</strong> In <code>physics.js</code> (<code>advance</code>,
+<code>move</code>) three seconds of canopy animation enable “Confirm
+seal,” which immediately starts service. <code>scene.js</code> fits the
+skirt to the hull. No failed seal, roller door, aircraft door movement,
+opening clearance or shoe placement can be evaluated. AVIW0010 §2.4
+covers doors and the safety shoe. Manchester §7 requires full canopy
+deployment around the doorway. For Melbourne p. 3, simulate roller door
+and strap where fitted, airline-authorised door opening and canopy
+clearance, then placement of the shoe 75–150 mm underneath the open door
+and a final inspection. Do not interpret this placement dimension as a
+floor-height target. Include a bad seal or obstructed door and require
+the operator to withhold service. Assign the door action to the
+appropriate crew role under airline policy.</p></li>
+<li><p><strong>Make contact quality observable throughout the final
+approach.</strong> The 1 m guard in <code>physics.js</code>
+(<code>move</code>) checks only the crossing. Subsequent changes in
+height or cab angle can undo alignment. The nearest of 17 bumper samples
+controls contact. The correction resets forward velocity, so continued
+forward input can still satisfy <code>metrics().ready</code>. Perth p. 9
+calls for light contact. Melbourne pp. 2–4 assess parallel alignment by
+1 m, marker position at the door edge, controlled connection and
+knowledge of overpressure. Record alignment excursions after passing 1
+m, show a door-edge reference, and distinguish first touch from
+sustained drive against the hull. Require release of the drive command
+before accepting auto-level in the exercise. Test continuing to drive
+into an already touching bumper. Keep the existing numerical tolerances
+labelled as simulation assumptions until equipment-specific evidence is
+available.</p></li>
+<li><p><strong>Give the operator a service fault to recognise and
+report.</strong> Service moves the aircraft and floor together by up to
+50 mm with no possibility of lag or loss of tracking.
+<code>s.done</code> is already true, so <code>main.js</code>
+(<code>stop</code>, <code>update</code>) disables the emergency stop
+while this animation is running. The contact failure prompt offers
+reset. Separate “docked” from “exercise ended,” distinguish aircraft
+motion from bridge response, and introduce loss of levelling, shoe
+activation or safety hoop activation. Grade hazard recognition and
+reporting before retry. Melbourne pp. 1 and 4 and the AVIW0010
+assessment pp. 2–3 support this scope. Obtain the applicable manual
+before simulating which circuits stop, whether protection remains
+energised and who may reset. Avoid teaching a generic reset as fault
+recovery.</p></li>
+<li><p><strong>Separate initial withdrawal from parking.</strong> The
+service dialog asserts transfer has ended and bundles shoe stowage, door
+closure, shutter clearance and path checks. Canopy retraction unlocks
+travel automatically. The “Stand clear” action checks only distance and
+travel speed, then sets <code>parked</code>. For Melbourne p. 3, test
+shoe removal, confirmed aircraft door closure, auto-level disengagement
+and canopy retraction, roller door closure and strap where fitted,
+followed by another path check. Require fresh travel input and verify
+all axes have stopped when declaring clear. Keep the existing 2–3 m
+endpoint labelled “initial withdrawal” in a short exercise. In a full
+exercise wait for pushback before HOME, then sign off and inspect.
+AVIW0010 §§3.2–3.6 also distinguish minimum clearance from
+post-departure parking and shutdown.</p></li>
+</ol>
+<h3 id="further-coverage">Further coverage</h3>
+<ul>
+<li><strong>Before arrival</strong> — <code>start()</code> begins near a
+parked aircraft. A full Melbourne scenario would include tunnel,
+rotunda, cabin, apron and personnel inspection, HOME indication,
+sign-on, compatibility chart, sensitive aircraft structures and
+aircraft-specific pre-positioning where applicable (p. 2). AVIW0010
+§§1.1–1.6 include secured roll-door and low-visibility lighting. The
+automatic work light demonstrates illumination without assessing the
+decision to use it. Multi-bridge sequencing is a separate endorsement
+scenario (Melbourne pp. 3–4).</li>
+<li><strong>Situational awareness</strong> — <code>hazards.js</code>
+checks one active obstacle against the wheel carriage. Add a person
+entering during withdrawal and an obstruction outside that footprint but
+inside the movement area. Reward stopping, communication, checking the
+route again and resuming on fresh input. Perth p. 9 also prohibits use
+of attached service stairs during movement. Camera selection alone
+cannot establish a visual check.</li>
+<li><strong>Weather and feedback</strong> — <code>wind.js</code> issues
+a timed hold and acknowledgement. Keep this labelled as a radio
+exercise. Perth p. 9 addresses removal of apron drives in winds greater
+than 100 km/h. That local provision does not establish a universal trip
+point or removal procedure. For assessment, log attempted actions,
+coaching and unresolved faults alongside completion time. Melbourne p. 1
+requires recording coaching. Exact alignment numbers and the protective
+stop can remain practice aids.</li>
+</ul>
+<h3 id="reproduced-behaviours">Reproduced behaviours</h3>
+<p>Direct Node probes used the default bridge and aircraft, 0.01 s steps
+and no wind. These exercise the state machine independently of the
+browser. For contact probes, set yaw to the default dock angle, centre
+the bumper at L1, set the floor 0.10 m below the sill and translate
+along z to the stated minimum edge gap after startup.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Observed result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Set tug drill, confirm clearance, hold W for 1.8 s including
+startup</td>
+<td>Forward speed reached 0.282 m/s with tug still parked and no failure
+yet.</td>
+</tr>
+<tr class="even">
+<td>Start 0.50 m out, hold E for 2.5 s</td>
+<td>Angle error reached 5.50° at 0.415 m, with no recorded failure.</td>
+</tr>
+<tr class="odd">
+<td>Start at contact, hold W for 2 s</td>
+<td>Ready remained true at effectively zero gap. Auto-level was
+accepted.</td>
+</tr>
+<tr class="even">
+<td>Advance through canopy deployment and confirm seal, immediately
+request retraction, hold S for 3.3 s</td>
+<td>Service had marked the run done. Reverse speed reached 0.079 m/s
+without a new command after canopy stowage.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sources-and-limits">Sources and limits</h3>
+<ul>
+<li><a
+href="https://training.gov.au/TrainingComponentFiles/AVI/AVIW0010_R1.pdf">AVIW0010
+Operate an aerobridge, release 1</a>, pp. 3–4, and <a
+href="https://training.gov.au/TrainingComponentFiles/AVI/AVIW0010_AssessmentRequirements_R1.pdf">assessment
+requirements</a>, pp. 2–3. Australian competency outcomes defer to
+workplace procedures and manufacturer instructions.</li>
+<li><a
+href="https://www.melbourneairport.com.au/_assets/be08d7b0-97a1-02f9-2be6-a0c139c3c337/afba702c-b491-4d3d-ac67-afe7916d1074/Aerobridge%20Driver%20Authority%20Practical%20Assesment%20APAM-1830-TE-CHK-0002%206.0.pdf">Melbourne
+Airport practical assessment APAM-1830-TE-CHK-0002 v6.0</a>, pp. 1–4.
+Local assessment criteria, including the distances above. Its
+troubleshooting questions do not supply recovery instructions.</li>
+<li><a
+href="https://www.perthairport.com.au/-/media/Files/CORPORATE/Work-with-us/Airport-Operating-Standards/AOS004-Aircraft-Turnaround.pdf">Perth
+Airport AOS004 Aircraft Turnaround, July 2025</a>, p. 9, Passenger
+Boarding Bridge / Stair Docking. Perth allows risk-assessed alternatives
+for very short turnarounds.</li>
+<li><a
+href="https://assets.live.dxp.maginfrastructure.com/f/73114/x/802372ec9b/egcc-i-aops-026-asi-026-airbridge-operations.pdf">Manchester
+Airport ASI 026, issue 1</a>, §§2–4 and 7. Equipment-specific
+authorisation and canopy positioning. The separate training manual was
+unavailable.</li>
+</ul>
+<p>The archived editions were not checked for supersession. No complete
+OEM operating manual, stand compatibility chart or airline door
+procedure was verified. Exact pressure limits, acceptable contact speed,
+enable logic, tracking tolerances, alarms and reset sequences remain
+unresolved. These findings do not validate ApronSim for operator
+qualification.</p>
+</section><section id="visual"><h2 id="apronsim-visual-audit">ApronSim visual audit</h2>
+<p>Baseline <code>03a5aae</code>. I compared the eight
+<code>public/weather-*.jpg</code> stills, nose views and
+<code>docked.jpg</code> with the scene code, manufacturer drawings and
+archived photographs linked below. The nose and docking stills show an
+earlier apron and cab. I used them only for aircraft details. Priorities
+reflect what the operator sees during a run.</p>
+<ol type="1">
+<li><p><strong>Align the parking marks with the aircraft.</strong> In <a
+href="./weather-day.jpg">daylight</a> the 737 nose wheel sits midway
+between yellow bars. In <code>scene.js</code> the bars sit at −4, −2, 0,
+2 and 4 m. Subtracting L1 station from nose axle station in
+<code>fleet.js</code> gives −0.940 m for the 737, −0.955 for the E175,
+−0.890 for the 787 and −2.190 for the A350. Draw labeled stops at the
+modeled axle positions, grouping the three close marks. Check all four
+from above. The <a
+href="https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737MAX_RevK.pdf">Boeing
+737 MAX drawings, pp. 2-10 and 2-26</a> support the aircraft geometry.
+The stand layout is fictional.</p></li>
+<li><p><strong>Give the wheel camera recognizable clearance
+cues.</strong> In <a href="./weather-tug-rain.jpg">the tug drill</a> a
+hoist strut obscures much of the axle. The <a
+href="https://oshkoshaerotech.com/hubfs/pdf/Gate-Equipment-Jetway-Overview-2024.pdf">Oshkosh
+photographs, pp. 2–3</a> show a clear view along the tunnel on the
+monitor, yellow wheel protection, suspended equipment and cable loops.
+Reframe <code>aimWheelCamera</code> to keep the wheel edges and travel
+path visible. Model guards where fitted and check their footprint
+against the hazard logic. For a Perth-style stand, add fixed red
+hatching at the bridge parking area per <a
+href="https://www.perthairport.com.au/-/media/Files/CORPORATE/Work-with-us/Airport-Operating-Standards/AOS004-Aircraft-Turnaround.pdf?rev=c536bfb6b2234c3eae99fab48b8b13fe">Perth
+Airport AOS004, p. 5</a>. This marking is airport-specific.</p></li>
+<li><p><strong>Improve depth at L1.</strong> The <a
+href="./docked.jpg">docked close-up</a> fills the opening with the door.
+Its perimeter has geometry, but <code>door-paint.js</code> paints the
+recess, latch and viewport highlights. Give the closed latch a shallow
+recess and apply the existing <code>cabin-windows.js</code> glass mask
+to the viewport. Add a narrow contact shadow where the seal meets the
+hull. Check that highlights move while the sill stays fixed. <a
+href="https://oshkoshaerotech.com/hubfs/JetDock-Sell-Sheet__8.5X11_C2024.pdf">JetDock,
+p. 2</a> shows the handle and threshold in close-up. The photographed
+hardware cannot establish exact fittings for each type.</p></li>
+<li><p><strong>Ground the reflections.</strong> In <a
+href="./weather-night-rain.jpg">night rain</a> bright mast streaks extend
+beneath the nose. <code>pavement.js</code> reflects the sky and lamp
+pattern without accounting for the intervening aircraft or vehicles.
+Attenuate streaks using projected aircraft and equipment silhouettes.
+Check for light leaking through the tug in both camera views.</p></li>
+<li><p><strong>Differentiate the desks.</strong> The pale panel, left
+monitor and right joystick already match the general arrangement on p. 2
+of the Oshkosh overview. Its hooded display and rounded window reveals
+would give the desk depth. For the alternate desk, offer the <a
+href="https://oshkoshaerotech.com/hubfs/images/CCTV.jpg">photographed
+stacked monitor arrangement</a> on wide screens. Preserve touch targets.
+Neither photo establishes a particular bridge model, calibrated lens or
+operating sequence.</p></li>
+</ol>
+<p>These are visual recommendations. The stills cannot establish
+animation quality or equipment-specific operating clearances.</p>
+</section><section id="equipment"><h2 id="apronsim-ground-equipment-review">ApronSim ground equipment
+review</h2>
+<p>Baseline <code>03a5aae</code>. All dimensions are in metres. The
+ranking prioritizes what the operator sees and what affects a collision.
+The equipment is generic. The named products provide scale references,
+and other models can have different proportions.</p>
+<p>I measured the unrotated meshes from <code>hazard-models.js</code>
+with Three.js <code>Box3.setFromObject</code>. All three touch the
+ground and match the horizontal rectangles in <code>hazards.js</code>.
+Heights include beacons or baggage. Scenery dimensions below are
+calculated from primitive sizes and placement in
+<code>airport.js</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Drill</th>
+<th>Length × width × height</th>
+<th>Wheelbase</th>
+<th>Manufacturer comparison</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Baggage tractor</td>
+<td>3.400 × 1.550 × 2.057</td>
+<td>2.024</td>
+<td><a
+href="https://textrongse.txtsv.com/sites/default/files/2026-09/GSE-0926_MA_SS_82718-G3_DIGITAL.pdf#page=2">Textron
+TUG MA, p. 2</a> gives 3.200 with both hitches, 1.397 wide, 2.070 with
+cab and 1.499 between axles.</td>
+</tr>
+<tr class="even">
+<td>Loaded open cart</td>
+<td>2.200 × 1.250 × 1.068</td>
+<td>1.460</td>
+<td><a
+href="https://fastglobalsolutions.s3.us-east-2.amazonaws.com/FAST+Open+Cart+Data+Sheet.pdf#page=2">FAST
+Open Cart, pp. 1–2</a> shows a 119 × 60 inch body (3.023 × 1.524),
+excluding hitch and towbar, and 81 inch axle spacing (2.057).</td>
+</tr>
+<tr class="odd">
+<td>Stray cone</td>
+<td>0.420 × 0.420 × 0.669</td>
+<td>—</td>
+<td>No specific product assumed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ranked-gaps">Ranked gaps</h3>
+<ol type="1">
+<li><p><strong>Clearance during removal.</strong> <code>overlap</code>
+tests the steering carriage in plan only. In <code>advanceRamp</code>,
+the removal branch returns before testing overlap, including during the
+1.4 second wait. Check the complete removal path against the stationary
+carriage and low bridge structure, especially with the E175 at minimum
+sill. Test a late request with steering held at an angle. A successful
+drill alone cannot establish vertical clearance. The crossing cart rolls
+at 1.8 m/s and leaves at 2.4 m/s with no visible mover or wheel
+rotation. Depict the incursion as a runaway and make the recovery action
+clear.</p></li>
+<li><p><strong>Tractor proportions and description.</strong> The MA
+wheelbase is 0.525 shorter than the model's. Bring the axles closer
+together and reshape the surrounding steps and wheel arches if targeting
+the MA. Keep the drill rectangle for a generic variant. The 1.25 height
+in <code>public/review.html</code> is obsolete. The roof is already
+1.950 high and the beacons reach 2.057. Textron's cab measurement and
+the beacon tip have different datums.</p></li>
+<li><p><strong>Cart connections and scale.</strong> FAST shows
+towbar-actuated front brakes and a rear hitch. The standalone cart has
+neither visible. Add a raised drawbar for parking and a hinged drawbar
+to the steering axle on trains. In <code>airport.js</code>, the first
+gap is 0.30 and the next is 0.54, both bridged by identical 0.68 rods.
+Derive ends from the coupling pins. A FAST body at the existing 2.74
+centre spacing would overlap its neighbour by 0.283. Retain a compact
+cart unless changing train spacing, drill bounds and crossing tests
+together.</p></li>
+<li><p><strong>Belt loader proportions.</strong> <a
+href="https://textrongse.txtsv.com/sites/default/files/_images/content/GSE_TUG_660_Sell_Sheet.pdf#page=2">Textron
+TUG 660, p. 2</a> lists a 7.468 conveyor, 0.864 overall conveyor width,
+0.610 moving belt and 2.794 wheelbase. The scenery has an 8.06 frame,
+1.16 outer width, 0.99 black belt slab and 2.80 wheelbase. Narrow the
+belt and separate the rollers, fixed side rails and emergency stops. The
+current 16.9° pose puts the upper belt surface ends at approximately
+0.81 and 3.13 above the apron. These are calculated pose estimates, not
+rated limits.</p></li>
+<li><p><strong>Pushback tractor and stand layout.</strong> The <a
+href="https://textrongse.txtsv.com/sites/default/files/_images/content/GSE_TUG_ALPHA1_Sell_Sheet.pdf#page=2">TUG
+ALPHA 1, p. 2</a> length excluding hitches (4.862) and wheelbase (2.337)
+match the principal chassis and axle spacing. Its published width is
+2.184. The model's outer hub faces span about 2.47, calculated from the
+wheel offsets. Check track and hub depth before adopting that product
+name. In <code>scene.js</code>, fixed stripes at z = ±14 and six fixed
+cones serve every airframe. Distinguish staged scenery from interactive
+hazards, and check equipment placement in top view against each airframe
+and bridge sweep. Use the <a href="#source-register">aircraft planning
+sources</a> and the intended operator's stand plan before assigning
+safety meanings to the stripes.</p></li>
+</ol>
+<p>The manufacturer figures above were checked directly against the
+linked specifications and drawings. Suggested edits are visual and
+simulation design recommendations. No physical clearance trial, site
+survey or operational approval is implied.</p>
+<h3 id="source-register">Source register</h3>
+<ol type="1">
+<li><a
+href="https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737MAX_RevK.pdf">Boeing
+737 MAX, D6-38A004 Rev K, July 2025</a>. Printed pp. 2-10, 2-14,
+2-26–27, 2-31, 4-3, 4-6 and 7-4. Standard 737-8, excluding the -8-200
+mid exit. Boeing states ±6 in on the arrangement drawing and ±3 in
+additional nominal ground-clearance variation. L1 and aft entry centres
+are 5.03 and 31.88.</li>
+<li><a
+href="https://web.archive.org/web/20190306043428id_/https://www.flyembraer.com/irj/go/km/docs/download_center/Anonymous/Ergonomia/Home%20Page/Documents/APM_175.pdf">Embraer
+175, APM-2259 Rev 13, 25 May 2018, archived FlyEmbraer PDF</a>. Printed
+pp. 2-4–6, 2-8, 2-13, 2-16, 4-2, 4-4 and 7-2. The live document was
+unavailable. This is the original conventional winglet LR configuration,
+distinct from the 28.65 enhanced wingtip and E175-E2. Used metric values
+where units disagree.</li>
+<li><a
+href="https://www.boeing.com/content/dam/boeing/v2/airports/acaps/787_ACAP_Rev_Q.pdf">Boeing
+787, D6-58333 Rev Q, October 2025</a>. Printed pp. 2-6, 2-9, 2-16–17,
+4-3, 4-5 and 7-4. L1 through L4 at 6.30, 18.36, 35.43 and 49.66. The -9
+GE engine reference is used. The Rolls-Royce clearance range
+differs.</li>
+<li><a
+href="https://mediaassets.airbus.com/pm_38_916_916746-gxtwm2qvq4.pdf?fileName=a350-aircraft-characteristics-airport-and-maintenance-planning.pdf">Airbus
+A350 Aircraft Characteristics, July 2026</a>. PDF pp. 50–51, 57, 110,
+115–119, 187, 244–245, 251 and 472. Standard -900, Trent XWB-84. Overall
+plan dimension 66.80 is used rather than the 66.61 side projection. L1
+through L4 at 6.82, 18.86, 37.93 and 52.55.</li>
+</ol>
+</section></main></html>
