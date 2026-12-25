@@ -1,10 +1,10 @@
-"""Build the ODbL gate directory from two OSM query exports and the airport CSVs."""
+"""Build the ODbL gate directory from three OSM query exports and the airport CSVs."""
 import csv
 import json
 import re
 import sys
 from collections import Counter, defaultdict
-from itertools import pairwise
+from itertools import chain, pairwise
 from math import cos, dist, radians, sin
 from pathlib import Path
 
@@ -40,10 +40,29 @@ def bridges(path):
                     yield tuple(x + (y - x) * i / n for x, y in zip(a, b))
 
 
-def gate_code(raw):
-    code = re.sub(r'^(GATE|PUERTA)\s+', '', raw.strip().upper())
-    if re.fullmatch(r'[A-Z]{1,2}|[A-Z]{0,3}-?\d{1,4}-?[A-Z]{0,2}', code):
-        return code.strip('-')
+def gate_codes(raw):
+    """Return only individually spelled gate labels, never expand ranges."""
+    code = re.sub(r'^(?:(?:BUS GATE|GATES?|PUERTA(?:/GATE)?|ВЫХОД)\s+|搭乗口\s*)',
+                  '', raw.strip().upper())
+    # Some US gates include the airline in a parenthesized suffix.
+    code = re.sub(r'\s+\((?:AMERICAN|ALLEGIANT|DELTA|UNITED)\)$', '', code)
+    # Some maps put spaces between the parts of one code, e.g. B 18C.
+    if re.fullmatch(r'[A-Z]{0,2}\s*\d{1,4}\s*[A-Z]?', code):
+        return [re.sub(r'\s+', '', code)]
+    if re.fullmatch(r'[A-Z]{1,2}', code):
+        return [code]
+    # Preserve only the explicitly named endpoints of ranges such as A1-A4.
+    code = re.sub(r'(?<=\d)\s*-\s*(?=[A-Z]{0,2}\d)', '/', code)
+    labels = re.split(r'\s*[,;/&+|]\s*|\s+', code)
+    if not all(re.fullmatch(r'(?:[A-Z]{1,3}-?)?\d{1,4}(?:-?[A-Z]{1,2})?', part)
+               for part in labels):
+        return []
+    if len(labels) > 1:
+        # "A1/2" may abbreviate A1/A2. Don't turn that into plain gate 2.
+        if any(label[0].isalpha() for label in labels) and not all(
+                label[0].isalpha() for label in labels):
+            return []
+    return list(dict.fromkeys(labels))
 
 
 def gate_order(code):
@@ -60,9 +79,9 @@ def main(folder):
     lines = cKDTree(list(bridges(folder / 'bridges.csv')))
     matches = defaultdict(lambda: defaultdict(list))
     stats = Counter()
-    for row in rows(folder / 'gates.csv'):
-        ref = gate_code(row['ref'])
-        if not ref or not row['geometry'].startswith('POINT('):
+    for row in chain(rows(folder / 'gates.csv'), rows(folder / 'names.csv')):
+        labels = gate_codes(row.get('ref', row.get('name', '')))
+        if not labels or not row['geometry'].startswith('POINT('):
             stats['unsupported'] += 1
             continue
         point, = vertices(row['geometry'])
@@ -72,7 +91,13 @@ def main(folder):
         elif second - first < 1000:
             stats['ambiguous'] += 1
         else:
-            matches[codes[idx]][ref].append(point)
+            for label in labels:
+                # A grouped sign cannot identify each gate's individual bridge.
+                matches[codes[idx]][label].append(point if len(labels) == 1 else None)
+            if len(labels) > 1:
+                stats['groupedPoints'] += 1
+            if 'name' in row:
+                stats['namePoints'] += 1
             stats['matched'] += 1
 
     directory = {}
@@ -80,7 +105,8 @@ def main(folder):
         airport = airports[code]
         gates = sorted(refs, key=gate_order)
         repeated = [g for g in gates if len(refs[g]) > 1]
-        nearby = [g for g in gates if len(refs[g]) == 1 and lines.query(refs[g][0])[0] <= 25]
+        nearby = [g for g in gates if len(refs[g]) == 1 and refs[g][0] is not None
+                  and lines.query(refs[g][0])[0] <= 25]
         directory[code] = dict(name=airport['name'], city=airport['municipality'],
                                country=airport['country_code'], icao=airport['icao'],
                                gates=gates, nearBridge=nearby, repeated=repeated)

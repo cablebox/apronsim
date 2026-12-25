@@ -30,12 +30,28 @@ def main():
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise ValueError('Unexpected source checksum. Check the revision before updating.')
 
+    with Path(__file__).with_name('service-checks.csv').open(encoding='utf-8', newline='') as f:
+        checks = {}
+        for row in csv.DictReader(f):
+            code = row['iata']
+            if code in checks or not row['evidence'].startswith('https://'):
+                raise ValueError(f'Invalid or duplicate service evidence for {code}')
+            checks[code] = row['ourairports_id']
+
     groups = {'major': [], 'additional': []}
     codes, ids = set(), set()
     for airport in csv.DictReader(io.StringIO(data.decode('utf-8-sig'), newline='')):
         group = GROUP.get(airport['type'])
-        if not group or airport['scheduled_service'] != 'yes' or not airport['iata_code']:
+        code = airport['iata_code']
+        if not group or not code:
             continue
+        if airport['scheduled_service'] != 'yes':
+            if checks.get(code) != airport['id']:
+                continue
+            del checks[code]
+        # Tongren's airport opening announcement supersedes the older status suffix.
+        if code == 'DEJ':
+            airport['name'] = airport['name'].removesuffix(' (Under Construction)')
         row = tuple(airport[field].strip() for field in FIELDS)
         code, _, name, _, country, _, _, lat, lon, airport_id = row
         if (not re.fullmatch('[A-Z]{3}', code) or code in codes or airport_id in ids
@@ -45,6 +61,9 @@ def main():
         codes.add(code)
         ids.add(airport_id)
         groups[group].append(row)
+
+    if checks:
+        raise ValueError(f'Review outdated service evidence for {sorted(checks)}')
 
     for group, rows in groups.items():
         path = Path(__file__).with_name(group + '.csv')

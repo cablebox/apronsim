@@ -1,3 +1,9 @@
+import {
+  loadChallenge,
+  simulate,
+  rankedResult,
+  capture,
+} from "./leaderboard/client.js";
 import { gaugeText, speedText } from "./units.js";
 import { watchFold } from "./fold.js";
 import { showGraphics } from "./graphics.js";
@@ -103,7 +109,14 @@ function setupRun() {
   setWind(s, conditions.wind);
   applyConditions(s);
 }
-setupRun();
+const race = loadChallenge();
+if (race) {
+  s = race.s;
+  course = race.run.mode;
+  selectedDrill = "clear";
+  setWind(s, false);
+  applyConditions(s);
+} else setupRun();
 const dialog = $("dialog");
 function icon(i) {
   return '<i data-lucide="' + i + '"></i>';
@@ -139,14 +152,38 @@ $("#fleet").innerHTML = [
   )
   .join("");
 let selects = document.querySelectorAll("select");
+if (race) {
+  for (const [index, select] of [...selects].entries()) {
+    select.value = String(index ? s.m : s.a);
+    select.previousElementSibling.previousElementSibling.querySelector(
+      "span",
+    ).textContent = select.selectedOptions[0].text;
+    select.disabled = true;
+  }
+  $("#specs").disabled = $("#weather").disabled = true;
+  $("#drills span").textContent = "Ranked";
+  $("#drills").title =
+    "Weekly challenge · " + race.run.airport + " " + race.run.gate;
+  s.training.team = race.run.airport + " · " + race.run.gate;
+  $("#status b").textContent = race.run.airport + " · " + race.run.gate;
+  document.title =
+    "Ranked · " + race.run.airport + " " + race.run.gate + " | ApronSim";
+}
 $("#weather").onclick = () => {
   clearInputs();
   showConditions(dialog, (restart) => (restart ? reset() : applyConditions(s)));
 };
 $("#drills").onclick = () => {
   clearInputs();
+  if (race) {
+    $("article").innerHTML =
+      '<small>WEEKLY CHALLENGE</small><h2></h2><p>Finish the full procedure and sign off to submit. Leaving the run discards unsubmitted progress.</p><a class="boardLink" href="./gates/">Leave for leaderboard</a><a href="./">Return to practice</a>';
+    $("article h2").textContent = race.run.airport + " · " + race.run.gate;
+    dialog.showModal();
+    return;
+  }
   $("article").innerHTML =
-    '<small>Bridge operations</small><h2>Practice scenarios</h2><div class="choices" id="courses"><button data-course="quick">Quick practice</button><button data-course="full">Full procedure</button><button data-course="fault">Fault exercise</button></div><p id="courseInfo"></p><h3>Select a stand or drill</h3><div class="choices">' +
+    '<small>Bridge operations</small><h2>Practice scenarios</h2><a class="boardLink" href="./gates/">Weekly leaderboard · Choose a gate ↗</a><div class="choices" id="courses"><button data-course="quick">Quick practice</button><button data-course="full">Full procedure</button><button data-course="fault">Fault exercise</button></div><p id="courseInfo"></p><h3>Select a stand or drill</h3><div class="choices">' +
     Object.entries(drills)
       .map(
         ([id, name]) =>
@@ -160,6 +197,8 @@ $("#drills").onclick = () => {
       )
       .join("") +
     "</div><p>In <b>Stuck joystick</b>, hold any direction for half a second. Random can also jam the stick during travel or steering. Hit E-stop, then Reset.</p><p>Check <b>Wheel cam</b> before moving. If the path is blocked, stop all motion and use <b>Call ramp</b>. Wait for the ground crew to clear the equipment. Check the path again before you resume.</p>";
+  if (location.protocol === "file:")
+    $(".boardLink").href = "https://cablebox.github.io/apronsim/gates/";
   let draft = course;
   function choose(value) {
     draft = value;
@@ -189,6 +228,10 @@ $("#drills").onclick = () => {
   dialog.showModal();
 };
 function reset() {
+  if (race) {
+    $("#drills").click();
+    return;
+  }
   const id = +selects[0].value;
   s = start(id, +selects[1].value, s.a === id ? s.preset : undefined);
   clearInputs();
@@ -254,6 +297,7 @@ refresh();
 function stop() {
   if (s.failed || (s.done && s.phase === "parked")) return;
   if (s.stop && s.jam?.direction) return;
+  if (race && !s.done) capture(race, s.stop ? "resume" : "stop");
   if (s.stop) s.stop = false;
   else emergencyStop(s);
   clearInputs();
@@ -282,7 +326,17 @@ function dock() {
     (["drive", "withdraw"].includes(s.phase) && commands(readInputs()))
   )
     return;
-  if (trainingAction(s, { dialog, setView, clearInputs })) return;
+  if (
+    trainingAction(s, {
+      dialog,
+      setView,
+      clearInputs,
+      onAction: race ? (action) => capture(race, action) : undefined,
+      onResult: race ? (box) => rankedResult(race, box) : undefined,
+    })
+  )
+    return;
+  if (race && ["drive", "level"].includes(s.phase)) capture(race, "advance");
   if (s.phase === "clearance" || s.phase === "service") {
     const initial = s.phase === "clearance";
     $("article").innerHTML =
@@ -346,6 +400,7 @@ function guide() {
 }
 $("#help").onclick = guide;
 $("#specs").onclick = () => {
+  if (race) return;
   clearInputs();
   showPlanning(dialog, s, (preset) => {
     s = start(s.a, s.m, preset);
@@ -364,6 +419,7 @@ $("#graphics").onclick = () => {
 $("#more").onclick = () => {
   clearInputs();
   const items = [
+    ["drills", "Shuffle", race ? "Ranked run" : "Drills and leaderboard"],
     ["graphics", "Settings", "Graphics settings"],
     ["specs", "Ruler", "Aircraft data and sill height"],
     ["help", "CircleHelp", "Operator guide"],
@@ -475,7 +531,9 @@ function update(input) {
   }[s.phase];
   $("#dock").lastChild.textContent = action;
   $("#state").textContent = s.failed
-    ? "Contact"
+    ? race
+      ? "Unranked"
+      : "Contact"
     : s.stop
       ? "Stopped"
       : s.phase === "parked"
@@ -512,7 +570,7 @@ function update(input) {
   $("#stop").lastChild.textContent = s.stop ? "Resume" : "E-stop";
   $("#stop").disabled = !!(s.failed || (s.done && s.phase === "parked"));
   $("#notice").textContent = s.failed
-    ? s.failed + " · Reset to retry"
+    ? s.failed + (race ? " · Open Ranked to retry" : " · Reset to retry")
     : s.stop
       ? "Emergency stop · Press Resume"
       : {
@@ -733,15 +791,17 @@ function tick(t) {
   pollController(dt);
   if (!dialog.open) {
     const input = readInputs();
-    while (dt > 0) {
-      const delta = Math.min(dt, 0.01);
-      step(
-        s,
-        s.training ? trainingStep(s, input, delta, activeView) : input,
-        delta,
-      );
-      dt -= 0.01;
-    }
+    if (race) simulate(race, dt, input, activeView);
+    else
+      while (dt > 0) {
+        const delta = Math.min(dt, 0.01);
+        step(
+          s,
+          s.training ? trainingStep(s, input, delta, activeView) : input,
+          delta,
+        );
+        dt -= 0.01;
+      }
     if (t >= nextUpdate) {
       update(input);
       nextUpdate = t + 45;

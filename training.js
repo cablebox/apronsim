@@ -520,16 +520,22 @@ export function chooseTraining(s, index) {
   if (!t.feedback && !inReview) record(t, option[0]);
   return result;
 }
-export function trainingAction(s, { dialog, setView, clearInputs }) {
+export function finishWithdrawal(s) {
+  advance(s);
+  if (s.phase !== "parked") return false;
+  s.done = false;
+  record(s.training, "Initial withdrawal complete");
+  next(s.training, "pushback", 8);
+  return true;
+}
+export function trainingAction(
+  s,
+  { dialog, setView, clearInputs, onAction, onResult },
+) {
   if (!s.training) return false;
   if (s.phase === "withdraw" && s.training.stage === "travel") {
-    advance(s);
-    if (s.phase === "parked") {
-      s.done = false;
-      record(s.training, "Initial withdrawal complete");
-      next(s.training, "pushback", 8);
-      clearInputs();
-    }
+    onAction?.("withdraw");
+    if (finishWithdrawal(s)) clearInputs();
     return true;
   }
   const status = trainingStatus(s);
@@ -547,6 +553,9 @@ export function trainingAction(s, { dialog, setView, clearInputs }) {
       detail +
       '</p><div role="status"></div></div>';
     const box = article.firstChild;
+    if (t.team)
+      box.querySelector("small").textContent =
+        t.team + " · RANKED / " + (t.faultEnabled ? "FAULT" : "FULL");
     box.lastChild.textContent = t.feedback;
     if (s.done) {
       const list = document.createElement("ol");
@@ -557,11 +566,13 @@ export function trainingAction(s, { dialog, setView, clearInputs }) {
         list.append(li);
       }
       box.append(list);
+      onResult?.(box);
     }
     choices.forEach(([label], i) => {
       const button = document.createElement("button");
       button.textContent = label;
       button.onclick = () => {
+        if (!s.done) onAction?.(i);
         const result = chooseTraining(s, i);
         if (result) {
           dialog.close();

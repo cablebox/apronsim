@@ -19,6 +19,24 @@ assert.equal(ids.size, rows.length);
 const directory = JSON.parse(
   readFileSync("leaderboard/gates/gates.json", "utf8"),
 );
+const extras = JSON.parse(
+  readFileSync("leaderboard/supplements/gates.json", "utf8"),
+);
+for (const [id, labels] of Object.entries(extras)) {
+  const [, icao, name, city, country] = rows.find((row) => row[0] === id);
+  const info = (directory[id] ??= {
+    icao,
+    name,
+    city,
+    country,
+    gates: [],
+    nearBridge: [],
+    repeated: [],
+  });
+  info.gates = [...new Set([...info.gates, ...labels])].sort((a, b) =>
+    a.localeCompare(b, "en", { numeric: true }),
+  );
+}
 for (const [id, { gates, nearBridge, repeated }] of Object.entries(directory)) {
   assert(ids.has(id), id);
   assert.equal(new Set(gates).size, gates.length);
@@ -26,5 +44,7 @@ for (const [id, { gates, nearBridge, repeated }] of Object.entries(directory)) {
   assert(!nearBridge.some((g) => repeated.includes(g)));
 }
 writeFileSync(out + "/airports.json", JSON.stringify(rows));
-copyFileSync("leaderboard/gates/gates.json", out + "/gates.json");
+writeFileSync(out + "/gates.json", JSON.stringify(directory));
 copyFileSync("leaderboard/index.html", out + "/index.html");
+for (const file of ["board.js", "api.js"])
+  copyFileSync("leaderboard/" + file, out + "/" + file);

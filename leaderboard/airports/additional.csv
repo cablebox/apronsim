@@ -45,6 +45,7 @@ AGS,KAGS,Augusta Regional At Bush Field,Augusta,US,US-GA,medium_airport,33.3699,
 AGX,VOAT,Agatti Airport,Agatti,IN,IN-LD,medium_airport,10.8237,72.176003,26602
 AHA,VEAP,Maa Mahamaya Airport,Ambikapur,IN,IN-CT,medium_airport,22.98753,83.19612,598586
 AHE,NTHE,Ahe Airport,Ahe Atoll,PF,PF-U-A,medium_airport,-14.4281,-146.257004,4997
+AHJ,ZUHY,Hongyuan Airport,Ngawa (Hongyuan),CN,CN-51,medium_airport,32.53154,102.35224,312371
 AHO,LIEA,Alghero-Fertilia Airport,Alghero,IT,IT-88,medium_airport,40.632099,8.29077,4330
 AHU,GMTA,Cherif Al Idrissi Airport,Al Hoceima,MA,MA-01,medium_airport,35.177101,-3.83952,3119
 AIA,KAIA,Alliance Municipal Airport,Alliance,US,US-NE,medium_airport,42.052543,-102.803965,19257
@@ -90,6 +91,7 @@ AOK,LGKP,Karpathos Airport,Karpathos Island,GR,GR-L,medium_airport,35.421398,27.
 AOO,KAOO,Altoona Blair County Airport,Altoona,US,US-PA,medium_airport,40.296398,-78.32,3380
 AOR,WMKA,Sultan Abdul Halim Airport,Alor Satar,MY,MY-02,medium_airport,6.189670085906982,100.39800262451172,26866
 APF,KAPF,Naples Municipal Airport,Naples,US,US-FL,medium_airport,26.152599,-81.775299,19293
+APJ,ZUPL,Ali Pulan Airport,Burang Town,CN,CN-54,medium_airport,30.397898,81.13317,355511
 APK,NTGD,Apataki Airport,Apataki,PF,PF-U-A,small_airport,-15.57544,-146.41313,30648
 APN,KAPN,Alpena County Regional Airport,Alpena,US,US-MI,medium_airport,45.0780983,-83.56030273,3382
 APO,SKLC,Antonio Roldán Betancur Airport,Carepa,CO,CO-ANT,medium_airport,7.81196,-76.7164,6127
@@ -112,6 +114,7 @@ ASM,HHAS,Asmara International Airport,Asmara,ER,ER-SK,medium_airport,15.2919,38.
 ASO,HASO,Asosa Airport,Asosa,ET,ET-BE,medium_airport,10.018500328063965,34.586299896240234,3169
 ASP,YBAS,Alice Springs Airport,Alice Springs,AU,AU-NT,medium_airport,-23.806588,133.903427,26900
 ASV,HKAM,Amboseli Airport,Ol Tukai,KE,KE-34,medium_airport,-2.644786,37.252922,28481
+ATA,SPHZ,Comandante FAP German Arias Graziani Airport,Anta,PE,PE-ANC,medium_airport,-9.347439765930176,-77.59839630126953,6216
 ATC,MYCA,Arthur's Town Airport,Arthur's Town,BS,BS-CI,medium_airport,24.6294,-75.673797,4936
 ATK,PATQ,Atqasuk Edward Burnell Sr Memorial Airport,Atqasuk,US,US-AK,medium_airport,70.46704,-157.436013,5416
 ATM,SBHT,Altamira Interstate Airport,Altamira,BR,BR-PA,medium_airport,-3.253144,-52.253938,5914
@@ -194,6 +197,7 @@ BGC,LPBG,Bragança Airport,Bragança,PT,PT-04,medium_airport,41.8578,-6.70713,44
 BGG,LTCU,Bingöl Airport,Bingöl,TR,TR-12,medium_airport,38.860131,40.594489,44781
 BGK,MZBG,Big Creek Airport,Big Creek,BZ,BZ-SC,small_airport,16.519369,-88.407913,42216
 BGM,KBGM,Greater Binghamton/Edwin A Link field,Binghamton,US,US-NY,medium_airport,42.20869827,-75.97979736,3404
+BGN,UESG,Belaya Gora Airport,Belaya Gora,RU,RU-SA,medium_airport,68.556227,146.22784,43667
 BGR,KBGR,Bangor International Airport,Bangor,US,US-ME,medium_airport,44.806364,-68.826668,3405
 BHB,KBHB,Hancock County-Bar Harbor Airport,Bar Harbor,US,US-ME,medium_airport,44.45000076,-68.3615036,19373
 BHD,EGAC,George Best Belfast City Airport,Belfast,GB,GB-NIR,medium_airport,54.618099,-5.8725,2387
@@ -217,8 +221,10 @@ BIR,VNVT,Biratnagar Airport,Biratnagar,NP,NP-P1,medium_airport,26.48150062561035
 BIS,KBIS,Bismarck Municipal Airport,Bismarck,US,US-ND,medium_airport,46.772734,-100.746874,3409
 BJB,OIMN,Bojnord Airport,Bojnord,IR,IR-28,medium_airport,37.49300003051758,57.30820083618164,5184
 BJF,ENBS,Båtsfjord Airport,Båtsfjord,NO,NO-56,medium_airport,70.60025,29.692612,2571
+BJI,KBJI,Bemidji Regional Airport,Bemidji,US,US-MN,medium_airport,47.50939941,-94.93370056,19380
 BJR,HABD,Bahir Dar Airport,Bahir Dar,ET,ET-AM,medium_airport,11.6081,37.321602,3161
 BJZ,LEBZ,Badajoz Airport,Badajoz,ES,ES-EX,medium_airport,38.8913,-6.82133,4005
+BKB,VIBK,Nal Airport,Bikaner,IN,IN-RJ,medium_airport,28.070601,73.207199,26543
 BKC,PABL,Buckland Airport,Buckland,US,US-AK,small_airport,65.981598,-161.149002,5340
 BKG,KBBG,Branson Airport,Branson,US,US-MO,medium_airport,36.532082,-93.200544,45961
 BKM,WBGQ,Bakalalan Airport,Bakalalan,MY,MY-13,small_airport,3.974,115.617996,30764
@@ -511,12 +517,14 @@ DEC,KDEC,Decatur Airport,Decatur,US,US-IL,medium_airport,39.834598541259766,-88.
 DED,VIDN,Dehradun Jolly Grant Airport,Dehradun (Jauligrant),IN,IN-UT,medium_airport,30.189243,78.176651,26554
 DEE,UHSM,Yuzhno-Kurilsk Mendeleyevo Airport,Yuzhno-Kurilsk,RU,RU-SAK,small_airport,43.961066,145.684977,41837
 DEF,OIAD,Dezful Airport,Dezful,IR,IR-06,medium_airport,32.434399,48.397598,5131
+DEJ,ZUDJ,Tongren Dejiang Airport,Tongren,CN,CN-52,medium_airport,28.121,108.1631,600647
 DEM,HADD,Dembidollo Airport,Dembidollo,ET,ET-OR,small_airport,8.554,34.858002,30885
 DEX,WAVD,Nop Goliat Dekai Airport,Dekai,ID,ID-PP,small_airport,-4.8557,139.482006,315622
 DGA,MZPB,Dangriga Airport,Dangriga,BZ,BZ-SC,medium_airport,16.98251,-88.230988,42207
 DGH,VEDO,Deoghar Airport,Deoghar,IN,IN-JH,small_airport,24.446842,86.704955,312234
 DGO,MMDO,General Guadalupe Victoria International Airport,Durango,MX,MX-DUR,medium_airport,24.125468,-104.527938,4707
 DGT,RPVD,Sibulan Airport,Dumaguete City,PH,PH-NER,medium_airport,9.334183,123.30191,5735
+DHH,ZWLK,Barkol Dahe Airport,Barkol,CN,CN-65,medium_airport,43.756544,93.137164,605890
 DHM,VIGG,Kangra Airport,Kangra,IN,IN-HP,medium_airport,32.164902,76.263018,26557
 DHN,KDHN,Dothan Regional Airport,Dothan,US,US-AL,medium_airport,31.321300506591797,-85.44960021972656,3489
 DHX,WARD,Dhoho International Airport,Kediri,ID,ID-JI,medium_airport,-7.749527,111.946831,507227
@@ -529,6 +537,7 @@ DIU,VADU,Diu Airport,Diu,IN,IN-DH,small_airport,20.714185,70.921855,3296
 DIY,LTCC,Diyarbakır Airport,Diyarbakır,TR,TR-21,medium_airport,37.893902,40.201,4549
 DJB,WIJJ,Sultan Thaha Airport,Jambi,ID,ID-JA,small_airport,-1.638685,103.645063,26850
 DKA,DNKT,Umaru Musa Yar'adua Airport,Katsina,NG,NG-KT,medium_airport,13.0078,7.66045,4971
+DKS,UODD,Dikson Airport,Dikson,RU,RU-KYA,medium_airport,73.517807,80.379669,42953
 DLE,LFGJ,Dole Tavaux Airport,Dole,FR,FR-BFC,medium_airport,47.038955,5.427589,4107
 DLG,PADL,Dillingham Airport,Dillingham,US,US-AK,medium_airport,59.04470062,-158.5050049,5351
 DLH,KDLH,Duluth International Airport,Duluth,US,US-MN,medium_airport,46.841873,-92.198746,3491
@@ -673,6 +682,7 @@ FLW,LPFL,Flores Airport,Santa Cruz das Flores,PT,PT-20,medium_airport,39.4552993
 FLZ,WIMS,Dr. Ferdinand Lumban Tobing Airport,Sibolga (Pinangsori),ID,ID-SU,medium_airport,1.557127,98.887145,26841
 FMA,SARF,Formosa National Airport,Formosa,AR,AR-P,medium_airport,-26.2127,-58.2281,5805
 FMI,FZRF,Kalemie Airport,Kalemie,CD,CD-TA,medium_airport,-5.87556,29.25,3061
+FMN,KFMN,Four Corners Regional Airport,Farmington,US,US-NM,medium_airport,36.741199,-108.230003,19881
 FMT,VRQF,Faresmaathoda Airport,Faresmaathodaa,MV,MV-28,small_airport,0.192647,73.196755,509454
 FND,VRCF,Funadhoo Airport,Funadhoo,MV,MV-24,small_airport,6.162443,73.28752,336106
 FNI,LFTW,Nîmes-Arles-Camargue Airport,Nîmes/Garons,FR,FR-OCC,medium_airport,43.757401,4.41635,4242
@@ -990,6 +1000,7 @@ ITO,PHTO,Hilo International Airport,Hilo,US,US-HI,medium_airport,19.72135,-155.0
 ITU,UHSI,Iturup Airport,Kurilsk,RU,RU-SAK,small_airport,45.256389,147.95549,319423
 IUE,NIUE,Niue International Airport,Alofi,NU,NU-U-A,medium_airport,-19.080109,-169.923493,4974
 IVC,NZNV,Invercargill Airport,Invercargill,NZ,NZ-STL,medium_airport,-46.41239929199219,168.31300354003906,5045
+IVR,YIVL,Inverell Airport,Inverell,AU,AU-NSW,medium_airport,-29.888299942,151.143997192,27016
 IWA,UUBI,Ivanovo South Airport,Ivanovo,RU,RU-IVA,medium_airport,56.93939971923828,40.940799713134766,31690
 IWD,KIWD,Gogebic Iron County Airport,Ironwood,US,US-MI,small_airport,46.525298,-90.131578,20195
 IWJ,RJOW,Iwami Airport,Masuda,JP,JP-32,medium_airport,34.676399231,131.789993286,5602
@@ -1158,6 +1169,7 @@ KKR,NTGK,Kaukura Airport,Raitahiti,PF,PF-U-A,medium_airport,-15.6633,-146.884995
 KKS,OIFK,Kashan Airport,Kashan,IR,IR-10,medium_airport,33.895302,51.577,5155
 KKW,FZCA,Kikwit Airport,Kikwit,CD,CD-KL,medium_airport,-5.03577,18.785601,3045
 KKX,RJKI,Kikai Airport,Kikai,JP,JP-46,medium_airport,28.321300506599997,129.927993774,5579
+KLF,UUBC,Grabtsevo Airport,Kaluga,RU,RU-KLU,medium_airport,54.5499992371,36.3666687012,42934
 KLG,PALG,Kalskag Airport,Kalskag,US,US-AK,small_airport,61.53630065917969,-160.34100341796875,20333
 KLH,VAKP,Kolhapur Airport,Kolhapur,IN,IN-MM,medium_airport,16.6647,74.289398,26451
 KLN,PALB,Larsen Bay Airport,Larsen Bay,US,US-AK,small_airport,57.53516,-153.976455,9282
@@ -1223,6 +1235,7 @@ KTD,RORK,Kitadaito Airport,Kitadaitōjima,JP,JP-47,medium_airport,25.9447002411,
 KTG,WIOK,Rahadi Osman Airport,Ketapang,ID,ID-KB,medium_airport,-1.817165,109.963469,26844
 KTN,PAKT,Ketchikan International Airport,Ketchikan,US,US-AK,medium_airport,55.35559845,-131.7140045,5382
 KTP,MKTP,Tinson Pen Airport,Tinson Pen,JM,JM-02,medium_airport,17.98859977722168,-76.82379913330078,4683
+KTR,YPTN,Tindal Airport,,AU,AU-NT,medium_airport,-14.521100044250488,132.3780059814453,27120
 KTS,PFKT,Brevig Mission Airport,Brevig Mission,US,US-AK,small_airport,65.331826,-166.467848,21224
 KUA,WMKD,Kuantan Airport,Kuantan,MY,MY-06,medium_airport,3.7753899097442627,103.20899963378906,26869
 KUD,WBKT,Kudat Airport,Kudat,MY,MY-12,small_airport,6.924111,116.837068,31785
@@ -1332,6 +1345,7 @@ LKM,WAMI,Bolaang Mongondow Airport,Lolak,ID,ID-SA,small_airport,0.88855,124.0336
 LKN,ENLK,Leknes Airport,Leknes,NO,NO-18,medium_airport,68.152496337891,13.609399795532,29264
 LLB,ZULB,Libo Airport,Qiannan (Libo),CN,CN-52,small_airport,25.4525,107.961667,327351
 LLF,ZGLG,Yongzhou Lingling Airport,Yongzhou,CN,CN-43,medium_airport,26.338661,111.610043,308238
+LLJ,WIPB,Silampari Airport,Lubuk Linggau,ID,ID-SS,small_airport,-3.288165,102.91449,41459
 LLK,UBBL,Lankaran International Airport,Lankaran,AZ,AZ-LA,small_airport,38.757919,48.807042,72
 LLO,WAFD,Bua - Palopo Lagaligo Airport,Palopo,ID,ID-SN,small_airport,-3.08227,120.244823,331735
 LLV,ZBLL,Lüliang Dawu Airport,Lüliang,CN,CN-61,medium_airport,37.683333,111.142778,327444
@@ -1368,6 +1382,7 @@ LRE,YLRE,Longreach Airport,Longreach,AU,AU-QLD,medium_airport,-23.43202,144.2774
 LRH,LFBH,La Rochelle Île de Ré Airport,La Rochelle,FR,FR-NAQ,medium_airport,46.179199,-1.19528,4064
 LRR,OISL,Lar Airport,Lar,IR,IR-07,medium_airport,27.6747,54.383301,5195
 LRS,LGLE,Leros Airport,Leros Island,GR,GR-L,small_airport,37.184898,26.800301,4270
+LRT,LFRH,Lorient South Brittany (Bretagne Sud) Airport,Lorient/Lann/Bihoué,FR,FR-BRE,medium_airport,47.760601,-3.44,4212
 LRU,KLRU,Las Cruces International Airport,Las Cruces,US,US-NM,medium_airport,32.289398,-106.921997,3653
 LRV,SVRS,Los Roques Airport,Gran Roque Island,VE,VE-W,small_airport,11.946935,-66.668333,40293
 LSA,AYKA,Losuia Airport,Losuia,PG,PG-MBA,small_airport,-8.505820274353027,151.08099365234375,35188
@@ -1390,12 +1405,14 @@ LTX,SELT,Cotopaxi International Airport,Latacunga,EC,EC-X,medium_airport,-0.9068
 LUA,VNLK,Tenzing-Hillary Airport,Lukla,NP,NP-P1,medium_airport,27.686768,86.729479,28150
 LUD,FYLZ,Luderitz Airport,Luderitz,NA,NA-KA,medium_airport,-26.687400817871094,15.242899894714355,3029
 LUG,LSZA,Lugano Airport,Agno,CH,CH-TI,medium_airport,46.004299,8.91058,4502
+LUH,VILD,Ludhiana Airport,,IN,IN-PB,medium_airport,30.854700088500977,75.95259857177734,26568
 LUK,KLUK,Cincinnati Municipal Airport Lunken Field,Cincinnati,US,US-OH,medium_airport,39.102357,-84.418945,3659
 LUM,ZPMS,Dehong Mangshi International Airport,Dehong (Mangshi),CN,CN-53,medium_airport,24.4011,98.5317,31862
 LUP,PHLU,Kalaupapa Airport,Kalaupapa,US,US-HI,small_airport,21.211,-156.973999,21732
 LUQ,SAOU,Brigadier Mayor D Cesar Raul Ojeda Airport,San Luis,AR,AR-D,medium_airport,-33.273201,-66.3564,5802
 LUR,PALU,Cape Lisburne LRRS Airport,Cape Lisburne,US,US-AK,medium_airport,68.875099,-166.110001,5385
 LUV,WAPF,Karel Sadsuitubun Airport,Langgur,ID,ID-MA,medium_airport,-5.760278,132.759444,333039
+LUW,WAFW,Syukuran Aminuddin Amir Airport,Luwok,ID,ID-ST,medium_airport,-1.035893,122.773934,26774
 LVO,YLTN,Laverton Airport,Laverton,AU,AU-WA,small_airport,-28.614267,122.428673,27040
 LWB,KLWB,Greenbrier Valley Airport,Lewisburg,US,US-WV,medium_airport,37.857914,-80.400438,20390
 LWK,EGET,Lerwick / Tingwall Airport,"Lerwick, Shetland Islands",GB,GB-SCT,small_airport,60.1922,-1.24361,29133
@@ -1621,6 +1638,7 @@ NBC,UWKE,Begishevo Airport,Nizhnekamsk,RU,RU-TA,medium_airport,55.564701,52.0924
 NBE,DTNH,Enfidha - Hammamet International Airport,Enfidha,TN,TN-51,medium_airport,36.075833,10.438611,44483
 NBN,FGAN,Annobón Airport,San Antonio de Palé,GQ,GQ-AN,small_airport,-1.408615,5.624163,313672
 NBS,ZYBS,Changbaishan Airport,Baishan,CN,CN-22,medium_airport,42.066944,127.602222,300544
+NBX,WABI,Douw Aturure Airport,Nabire,ID,ID-PT,medium_airport,-3.397973,135.393071,525702
 NCA,MBNC,North Caicos Airport,North Caicos,TC,TC-NC,medium_airport,21.916094,-71.942954,4627
 NCN,PFCB,Chenega Bay Airport,Chenega,US,US-AK,small_airport,60.077602,-147.99468,16509
 NCY,LFLP,Annecy Meythet airport,Annecy,FR,FR-ARA,medium_airport,45.928947,6.0987,4141
@@ -1696,6 +1714,7 @@ NZC,SPZA,Maria Reiche Neuman Airport,Nazca,PE,PE-ICA,medium_airport,-14.854,-74.
 NZG,,Nizhneangarsk International Airport,Nizhneangarsk,RU,RU-BU,small_airport,55.8008,109.595001,32528
 NZH,ZBMZ,Manzhouli Xijiao Airport,Manzhouli,CN,CN-15,medium_airport,49.566667,117.33,322165
 NZL,ZBZL,Zhalantun Genghis Khan Airport,Zhalantun,CN,CN-15,medium_airport,47.865942,122.768662,323666
+OAG,YORG,Orange Airport,Orange,AU,AU-NSW,medium_airport,-33.382014,149.131262,27095
 OAJ,KOAJ,Albert J Ellis Airport,Richlands,US,US-NC,medium_airport,34.829201,-77.612099,20709
 OAL,SSKW,Cacoal Airport,Cacoal,BR,BR-RO,small_airport,-11.496,-61.4508,45617
 OBN,EGEO,Oban Airport,"North Connel, Argyll and Bute",GB,GB-SCT,small_airport,56.463501,-5.39967,2412
@@ -1770,6 +1789,7 @@ OSW,UWOR,Orsk Airport,Orsk,RU,RU-ORE,medium_airport,51.072498,58.5956,26409
 OSY,ENNM,Namsos Airport,Namsos,NO,NO-50,small_airport,64.472198,11.5786,29267
 OTD,MPRA,Raul Arias Espinoza Airport,Contadora Island,PA,PA-8,small_airport,8.62876,-79.034698,35195
 OTH,KOTH,Southwest Oregon Regional Airport,North Bend,US,US-OR,medium_airport,43.41709899902344,-124.24600219726562,3759
+OTI,,Pitu Airport,Gotalalamo-Morotai Island,ID,ID-MU,medium_airport,2.04599,128.324997,26772
 OTS,,Anacortes Airport,Anacortes,US,US-WA,small_airport,48.498513,-122.662513,19030
 OTZ,PAOT,Ralph Wien Memorial Airport,Kotzebue,US,US-AK,medium_airport,66.88469696,-162.598999,5395
 OUI,LFEC,Ouessant Airport,Ushant,FR,FR-BRE,small_airport,48.4632,-5.06358,28820
@@ -1889,6 +1909,7 @@ PRM,LPPM,Portimão Airport,Portimão,PT,PT-08,medium_airport,37.1493,-8.58396,44
 PSC,KPSC,Tri Cities Airport,Pasco,US,US-WA,medium_airport,46.264702,-119.119003,20870
 PSE,TJPS,Mercedita International Airport,Ponce,PR,PR-U-A,medium_airport,18.008301,-66.563004,6383
 PSG,PAPG,Petersburg James A Johnson Airport,Petersburg,US,US-AK,medium_airport,56.80170059,-132.9450073,5398
+PSJ,,Kasiguncu Airport,Poso-Celebes Island,ID,ID-ST,medium_airport,-1.414121,120.659241,26771
 PSM,KPSM,Portsmouth International Airport at Pease,Portsmouth,US,US-NH,medium_airport,43.0779,-70.823303,3791
 PSO,SKPS,Antonio Nariño Airport,Chachagüí,CO,CO-NAR,medium_airport,1.396722,-77.29093,6154
 PSS,SARP,Libertador Gral D Jose De San Martin Airport,Posadas,AR,AR-N,medium_airport,-27.3858,-55.9707,5809
@@ -1962,6 +1983,7 @@ RFD,KRFD,Chicago Rockford International Airport,Chicago/Rockford,US,US-IL,medium
 RFP,NTTR,Raiatea Airport,Uturoa,PF,PF-U-A,medium_airport,-16.7229,-151.466003,5009
 RGA,SAWE,Gobernador Ramón Trejo Noel International Airport,Rio Grande,AR,AR-V,medium_airport,-53.7777,-67.7494,5833
 RGI,NTTG,Rangiroa Airport,,PF,PF-U-A,medium_airport,-14.9543,-147.660995,5004
+RGK,UNBG,Gorno-Altaysk Airport,Gorno-Altaysk,RU,RU-AL,medium_airport,51.969204,85.836539,42913
 RGO,ZKHM,Orang (Chongjin) Airport,Hoemun-ri,KP,KP-09,medium_airport,41.428538,129.647555,35242
 RHD,SANR,Termas de Río Hondo international Airport,Termas de Río Hondo,AR,AR-G,medium_airport,-27.4966,-64.93595,318304
 RHI,KRHI,Rhinelander Oneida County Airport,Rhinelander,US,US-WI,medium_airport,45.63119888305664,-89.46749877929688,3846
@@ -2004,6 +2026,7 @@ ROW,KROW,Roswell Air Center Airport,Roswell,US,US-NM,medium_airport,33.301601,-1
 RPR,VERP,Swami Vivekananda Airport,Raipur,IN,IN-CT,medium_airport,21.180401,81.7388,26459
 RQA,ZWRQ,Ruoqiang Loulan Airport,Ruoqiang Town,CN,CN-65,medium_airport,38.974722,88.008333,333070
 RRG,FIMR,Sir Charles Gaetan Duval Airport,Port Mathurin,MU,MU-RO,medium_airport,-19.757668,63.36103,2879
+RRK,VERK,Rourkela Airport,Rourkela,IN,IN-OR,medium_airport,22.256571,84.815193,26520
 RRR,NTKO,Raroia Airport,Raroia,PF,PF-U-A,small_airport,-16.050485,-142.476568,302302
 RRS,ENRO,Røros Airport,Røros,NO,NO-50,medium_airport,62.578399658203,11.342300415039,2591
 RSA,SAZR,Santa Rosa Airport,Santa Rosa,AR,AR-L,medium_airport,-36.588299,-64.275703,5851
@@ -2203,6 +2226,7 @@ SWQ,WADS,Sultan Muhammad Kaharuddin III Airport,Sumbawa Besar,ID,ID-NB,small_air
 SWX,FBSW,Shakawe Airport,Shakawe,BW,BW-NW,small_airport,-18.373899459838867,21.832599639892578,30411
 SXK,WAPS,Mathilda Batlayeri Airport,Saumlaki-Yamdena Island,ID,ID-MA,small_airport,-7.848354,131.337068,311018
 SXP,,Nunam Iqua Airport,Nunam Iqua,US,US-AK,small_airport,62.520599,-164.848006,24678
+SXV,VOSM,Salem Airport,Salem,IN,IN-TN,medium_airport,11.78330039978,78.06559753418,26624
 SYM,ZPSM,Pu'er Simao Airport,Pu'er,CN,CN-53,small_airport,22.793301,100.959,32417
 SYO,RJSY,Shonai Airport,Shonai,JP,JP-06,medium_airport,38.812199,139.787003,5617
 SYQ,MRPV,Tobías Bolaños International Airport,San Jose,CR,CR-SJ,medium_airport,9.95705,-84.139801,4813
@@ -2234,6 +2258,7 @@ TBN,KTBN,Waynesville-St. Robert Regional Airport-Forney Field,Fort Leonard Wood,
 TBO,HTTB,Tabora Airport,Tabora,TZ,TZ-24,small_airport,-5.07639,32.833302,32426
 TBP,SPME,Captain Pedro Canga Rodríguez International Airport,Tumbes,PE,PE-TUM,medium_airport,-3.552074,-80.381086,6226
 TBT,SBTT,Tabatinga International Airport,Tabatinga,BR,BR-AM,medium_airport,-4.25567,-69.935799,5988
+TBW,UUOT,Donskoye Airport,Tambov,RU,RU-TAM,medium_airport,52.806099,41.4828,32427
 TCA,YTNK,Tennant Creek Airport,Tennant Creek,AU,AU-NT,medium_airport,-19.6343994140625,134.18299865722656,27159
 TCB,MYAT,Treasure Cay Airport,Treasure Cay,BS,BS-CO,medium_airport,26.7453,-77.391296,4931
 TCD,SKRA,Tarapacá Airport,Tarapacá,CO,CO-AMA,small_airport,-2.895802,-69.749762,35319
@@ -2263,6 +2288,7 @@ TGH,NVST,Tongoa Airport,Tongoa Island,VU,VU-SEE,small_airport,-16.8910999298,168
 TGJ,NWWA,Tiga Airport,Tiga,NC,NC-01,medium_airport,-21.096407,167.80379,32439
 TGM,LRTM,Târgu Mureş Transilvania International Airport,Recea,RO,RO-MS,medium_airport,46.467701,24.4125,4487
 TGO,ZBTL,Tongliao Airport,Tongliao,CN,CN-15,medium_airport,43.556702,122.199997,32440
+TGP,UNIP,Podkamennaya Tunguska Airport,Bor,RU,RU-KYA,medium_airport,61.589699,89.994003,42955
 TGQ,SWTS,Tangará da Serra Airport,Tangará da Serra,BR,BR-MT,small_airport,-14.662,-57.443744,586
 TGR,DAUK,Touggourt Sidi Madhi Airport,Touggourt,DZ,DZ-55,medium_airport,33.067799,6.08867,2081
 TGT,HTTG,Tanga Airport,Tanga,TZ,TZ-25,medium_airport,-5.09236,39.071201,3259
@@ -2405,6 +2431,7 @@ UIB,SKUI,El Caraño Airport,Quibdó,CO,CO-CHO,medium_airport,5.69076,-76.6412,61
 UIH,VVPC,Phu Cat Airport,Quy Nohn,VN,VN-SCC,medium_airport,13.955,109.042,26703
 UII,MHUT,Utila Airport,Utila Island,HN,HN-IB,small_airport,16.1131,-86.880302,32522
 UIN,KUIN,Quincy Regional Airport Baldwin Field,Quincy,US,US-IL,medium_airport,39.942699,-91.194603,3940
+UIP,LFRQ,Quimper-Cornouaille Airport,Quimper/Pluguffan,FR,FR-BRE,medium_airport,47.973031,-4.169655,4220
 UIT,,Jaluit Airport,Jabor Jaluit Atoll,MH,MH-JAL,small_airport,5.909213,169.637256,32527
 UJE,,Ujae Atoll Airport,Ujae Atoll,MH,MH-UJA,small_airport,8.92806,165.761993,32529
 UKE,VEUK,Utkela Airport,Bhawanipatna,IN,IN-OR,medium_airport,20.097778,83.183333,26522
@@ -2450,6 +2477,7 @@ UVI,SSUV,José Cleto Airport,União da Vitória,BR,BR-PR,small_airport,-26.23322
 UYL,HSNN,Nyala Airport,Nyala,SD,SD-11,medium_airport,12.0535,24.9562,3244
 UYN,ZLYL,Yulin Yuyang Airport,Yulin,CN,CN-61,medium_airport,38.35971,109.590927,32563
 UZR,UASU,Urzhar Airport,Urzhar,KZ,KZ-ABA,small_airport,47.091786,81.668216,313684
+VAG,SBVG,Major Brigadeiro Trompowsky Airport,Varginha,BR,BR-MG,medium_airport,-21.591375,-45.474116,5996
 VAI,AYVN,Vanimo Airport,Vanimo,PG,PG-SAN,medium_airport,-2.6926,141.3028,69
 VAK,PAVA,Chevak Airport,Chevak,US,US-AK,small_airport,61.5409,-165.6005,25432
 VAL,SNVB,Valença Airport,Valença,BR,BR-BA,small_airport,-13.2965,-38.992401,412
@@ -2484,6 +2512,7 @@ VIT,LEVT,Vitoria Airport,Alava,ES,ES-PV,medium_airport,42.882801,-2.72447,4045
 VJB,FQXA,Xai-Xai Chongoene Airport,Xai-Xai,MZ,MZ-G,small_airport,-24.892909,33.753024,32579
 VKG,VVRG,Rach Gia Airport,Rach Gia,VN,VN-SW,medium_airport,9.95802997234,105.132379532,32580
 VKT,UUYW,Vorkuta Airport,Vorkuta,RU,RU-KO,medium_airport,67.488602,63.993099,32581
+VKV,,Vaskovo Airport,Arkhangelsk,RU,RU-ARK,medium_airport,64.441704,40.4217,35124
 VLD,KVLD,Valdosta Regional Airport,Valdosta,US,US-GA,medium_airport,30.782499313354492,-83.27670288085938,3946
 VLL,LEVD,Valladolid Airport,Valladolid,ES,ES-CL,medium_airport,41.7061,-4.85194,4043
 VLS,NVSV,Valesdir Airport,Epi Island,VU,VU-SEE,small_airport,-16.796100616500002,168.177001953,32583
@@ -2639,6 +2668,7 @@ YDF,CYDF,Deer Lake Airport,Deer Lake,CA,CA-NL,medium_airport,49.208159,-57.39614
 YDL,CYDL,Dease Lake Airport,Dease Lake,CA,CA-BC,small_airport,58.422199,-130.031998,1708
 YDN,CYDN,Dauphin Barker Airport,Dauphin,CA,CA-MB,medium_airport,51.1008,-100.052002,1710
 YDP,CYDP,Nain Airport,Nain,CA,CA-NL,small_airport,56.550778,-61.682224,1712
+YDQ,CYDQ,Dawson Creek Airport,Dawson Creek,CA,CA-BC,medium_airport,55.741245,-120.183263,1713
 YDV,CZTA,Bloodvein River Airport,Bloodvein River,CA,CA-MB,small_airport,51.784568,-96.692305,2040
 YEI,LTBR,Bursa Yenişehir Airport,Yenişehir,TR,TR-16,medium_airport,40.255199,29.562599,4541
 YEK,CYEK,Arviat Airport,Arviat,CA,CA-NU,small_airport,61.0942,-94.070801,1718
@@ -2664,6 +2694,7 @@ YGW,CYGW,Kuujjuarapik Airport,Kuujjuarapik,CA,CA-QC,medium_airport,55.2818984985
 YGX,CYGX,Gillam Airport,Gillam,CA,CA-MB,small_airport,56.35712,-94.711504,1753
 YGZ,CYGZ,Grise Fiord Airport,Grise Fiord,CA,CA-NU,small_airport,76.425823,-82.908583,1754
 YHA,,Port Hope Simpson Airport,Port Hope Simpson,CA,CA-NL,small_airport,52.528099060058594,-56.28609848022461,771
+YHD,CYHD,Dryden Regional Airport,Dryden,CA,CA-ON,medium_airport,49.831699,-92.744202,1757
 YHG,,Charlottetown Airport,Charlottetown,CA,CA-NL,small_airport,52.765774,-56.11237,758
 YHI,CYHI,Ulukhaktok Holman Airport,Ulukhaktok,CA,CA-NT,small_airport,70.762802,-117.806,1761
 YHK,CYHK,Gjoa Haven Airport,Gjoa Haven,CA,CA-NU,small_airport,68.635597,-95.849701,1762
@@ -2833,6 +2864,7 @@ ZCL,MMZC,General Leobardo C. Ruiz International Airport,Zacatecas,MX,MX-ZAC,medi
 ZDY,OMDL,Delma Airport,Delma Island,AE,AE-AZ,small_airport,24.51,52.3352,315507
 ZEL,CBBC,Bella Bella (Campbell Island) Airport,Bella Bella,CA,CA-BC,medium_airport,52.185001,-128.156994,664
 ZEM,CZEM,Eastmain River Airport,Eastmain River,CA,CA-QC,small_airport,52.226398,-78.522499,2013
+ZER,VEZO,Ziro Airport,Ziro,IN,IN-AR,medium_airport,27.588301,93.828102,26524
 ZFD,CZFD,Fond-du-Lac Airport,Fond-du-Lac,CA,CA-SK,small_airport,59.3344,-107.181999,2015
 ZFL,ZWZS,Zhaosu Tianma Airport,Zhaosu,CN,CN-65,small_airport,43.088477,81.223013,355952
 ZFM,CZFM,Fort Mcpherson Airport,Fort Mcpherson,CA,CA-NT,small_airport,67.406993,-134.860182,2017
@@ -2853,6 +2885,7 @@ ZOS,SCJO,Cañal Bajo Carlos Hott Siebert Airport,Osorno,CL,CL-LL,medium_airport,
 ZPB,CZPB,Sachigo Lake Airport,Sachigo Lake,CA,CA-ON,small_airport,53.890885,-92.195935,2033
 ZPC,SCPC,Pucón Airport,Pucon,CL,CL-AR,small_airport,-39.292801,-71.915901,6033
 ZQZ,ZBZJ,Zhangjiakou Ningyuan Airport,Zhangjiakou,CN,CN-13,medium_airport,40.738664,114.933395,44100
+ZRI,WABO,Stevanus Rumbewas Airport,Serui,ID,ID-PA,medium_airport,-1.82842,136.062402,356138
 ZRJ,CZRJ,Round Lake (Weagamow Lake) Airport,Round Lake,CA,CA-ON,small_airport,52.9436,-91.312798,2036
 ZSJ,CZSJ,Sandy Lake Airport,Sandy Lake,CA,CA-ON,medium_airport,53.06420135498047,-93.34439849853516,2037
 ZTB,,Tête-à-la-Baleine Airport,Tête-à-la-Baleine,CA,CA-QC,small_airport,50.674400329589844,-59.38359832763672,1590

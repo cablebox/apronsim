@@ -35,3 +35,29 @@
 dialog:has(.training) {
   max-height: 92dvh;
 }
+.boardLink,
+.raceResult button {
+  display: block;
+  background: var(--yellow);
+  color: #121d29;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.training .raceResult button {
+  background: var(--yellow);
+  color: #121d29;
+}
+.raceResult {
+  border-bottom: 1px solid #667382;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+.raceResult p {
+  margin: 8px 0;
+}
+.raceResult a {
+  color: #9ee6dc;
+}

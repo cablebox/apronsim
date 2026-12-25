@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node physics.test.js && node wind.test.js && node training.test.js && node controls.test.js && node gamepad.test.js",
+    "test": "node physics.test.js && node wind.test.js && node training.test.js && node controls.test.js && node gamepad.test.js && node leaderboard/build.js && node leaderboard/test.js",
     "dev": "vite",
+    "build:api": "node leaderboard/build.js && node leaderboard/bundle.js",
     "build": "vite build && node offline.js --site && node leaderboard/build.js"
   },
   "keywords": [],

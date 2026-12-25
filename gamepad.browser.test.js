@@ -21,6 +21,27 @@ try {
   const url = "https://cablebox.github.io/apronsim/";
   await page.route("**/*", (r) => {
     const u = r.request().url();
+    if (u.includes(".chatgpt.site/api/board"))
+      return r.fulfill({
+        headers: { "Access-Control-Allow-Origin": "*" },
+        json: {
+          rows: [],
+          id: "test",
+          aircraft: "737",
+          bridge: "A2",
+          date: "test",
+        },
+      });
+    if (u.includes(".chatgpt.site/api/start"))
+      return r.fulfill({
+        headers: { "Access-Control-Allow-Origin": "*" },
+        json: {
+          ...r.request().postDataJSON(),
+          date: "2026-12-21",
+          token: "test",
+          mode: "full",
+        },
+      });
     if (!u.startsWith(url)) {
       errors.push(u);
       return r.abort();
@@ -56,6 +77,16 @@ try {
   );
   console.log("Mobile airport and gate selection passed");
   await page.setViewportSize({ width: 1040, height: 760 });
+  await page.click("#start");
+  await page.waitForSelector("#status");
+  await page.locator("#loading").waitFor({ state: "detached", timeout: 90000 });
+  assert.equal(await page.textContent("#status b"), "DEN · B12");
+  assert.equal(await page.locator("select:disabled").count(), 2);
+  await page.click("#dock");
+  await page.getByText("Request receiving approval", { exact: true }).click();
+  console.log(
+    "Ranked start, team identity, equipment lock and pre-check passed",
+  );
   await page.goto(url);
   await page.locator("#loading").waitFor({ state: "detached", timeout: 90000 });
   const frames = () =>

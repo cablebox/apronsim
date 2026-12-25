@@ -2,7 +2,7 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ApronSim · Airport and gate directory</title>
+  <title>ApronSim · Weekly leaderboard</title>
   <style>
     * {
       box-sizing: border-box;
@@ -120,15 +120,153 @@
       letter-spacing: 0.12em;
       color: #bdcddd;
     }
+
+    [hidden] {
+      display: none !important;
+    }
+    #mode {
+      color: #edfbff;
+      background: #192b3a;
+      padding: 11px 10px;
+      border-radius: 8px;
+      border: 1px solid #55687a;
+      font: inherit;
+      max-width: 100%;
+    }
+    #start {
+      background: #ffcb69;
+      color: #111e29;
+      font-weight: bold;
+      width: 100%;
+      margin: 0 0 10px;
+    }
+    #challenge {
+      color: #89dfcf;
+      font-weight: bold;
+      margin: 12px 0;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .row button {
+      font-size: 14px;
+      padding: 8px;
+    }
+    table {
+      width: 100%;
+      text-align: right;
+      border-collapse: collapse;
+      font-size: clamp(12px, 3.3vw, 16px);
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      padding: 12px 2px;
+      border-bottom: 1px solid #314153;
+    }
+    th {
+      font-weight: 500;
+      color: #acbace;
+    }
+    th:nth-child(2),
+    td:nth-child(2) {
+      text-align: left;
+      padding-left: 9px;
+    }
+    td:nth-child(2) {
+      font-weight: bold;
+      color: #ffcb69;
+    }
+    #empty:not(:empty) {
+      padding: 18px 0;
+    }
+    #problem:empty,
+    #best:empty,
+    #empty:empty {
+      display: none;
+    }
+    details {
+      font-size: 14px;
+      color: #bbc8d5;
+      margin: 14px 0 20px;
+    }
+    summary {
+      cursor: pointer;
+      color: #89dfcf;
+    }
+    h2 {
+      margin-bottom: 0;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    @media (max-width: 500px) {
+      main {
+        padding: 16px 12px;
+      }
+    }
   </style>
   <main>
     <header>
       <strong>Apron<span>Sim</span></strong
       ><a href="../">Open simulator ↗</a>
     </header>
-    <h1>Choose your airport and gate</h1>
-    <p>Preview your leaderboard entry. No names or scores are collected.</p>
+    <h1>Weekly leaderboard</h1>
+    <p>
+      Represent a boarding gate. The best verified run for each gate counts.
+    </p>
+    <div class="row">
+      <select id="mode" aria-label="Challenge">
+        <option value="full">Full procedure</option>
+        <option value="fault">Fault exercise</option>
+      </select>
+      <button id="scope" aria-pressed="false" disabled>Airport</button>
+      <button id="refresh">Refresh</button>
+    </div>
+    <p id="challenge"></p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Gate</th>
+          <th>Coached</th>
+          <th>Alignment</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody id="scores"></tbody>
+    </table>
+    <p id="empty" role="status"></p>
+    <div class="row">
+      <button hidden id="prev">Previous</button
+      ><button hidden id="next">Next</button>
+    </div>
+    <details>
+      <summary>Scoring and sign-off</summary>
+      <p>
+        Complete pre-check, dock with a 2–3 inch gap, supervise service,
+        withdraw, return HOME and sign off. Choose Submit to send the control
+        replay for verification. Only the gate and verified result appear
+        publicly.
+      </p>
+      <p>
+        Fewest coached decisions wins, followed by best alignment and then
+        shortest active driving time. Alignment uses the worst percentage of
+        allowed lateral, height or angle error. Leave any gap within the safe
+        band. E-stop stays available. The fault board includes canopy and
+        tracking faults.
+      </p>
+      <p>
+        Complete within 15 simulated minutes and submit within one hour, before
+        Monday 00:00 UTC. Your airport label does not change the practice stand.
+      </p>
+    </details>
     <section>
+      <h2>Choose your gate</h2>
       <label for="airport">Airport</label>
       <input
         type="search"
@@ -150,10 +288,13 @@
       </div>
       <output id="tag" aria-live="polite"></output>
       <p id="note">Loading directory…</p>
+      <button id="start" hidden disabled>Start ranked run</button>
+      <p id="problem" role="status"></p>
+      <p id="best"></p>
     </section>
     <footer>
       <a href="https://github.com/cablebox/apronsim/tree/main/leaderboard"
-        >Plan and data sources</a
+        >Rules and data sources</a
       >
       <div>
         <a href="https://ourairports.com/data/">OurAirports</a> · ©
@@ -168,6 +309,8 @@
     </footer>
   </main>
   <script type="module">
+    import { team } from "./board.js";
+    import { stored } from "./api.js";
     const $ = (id) => document.getElementById(id);
     const normalize = (s) =>
       s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
@@ -207,6 +350,7 @@
         " with mapped gates. Listings may be incomplete.";
       note.textContent = totals;
       function select(a) {
+        team(a.id, "");
         const info = db[a.id];
         airport.value = a.id + " · " + a.name;
         $("results").replaceChildren();
@@ -220,6 +364,7 @@
         gate.value = "";
         gate.oninput = () => {
           tag.textContent = a.id;
+          team(a.id, "");
           const list = info.gates.filter((g) =>
             g.includes(gate.value.trim().toUpperCase()),
           );
@@ -232,6 +377,7 @@
                 for (const el of $("choices").children)
                   el.setAttribute("aria-pressed", String(b === el));
                 tag.textContent = a.id + " · " + g;
+                team(a.id, info.repeated.includes(g) ? "" : g);
                 note.textContent = info.repeated.includes(g)
                   ? "This label appears more than once. Terminal details need verification."
                   : info.nearBridge.includes(g)
@@ -244,8 +390,17 @@
         };
         gate.oninput();
       }
+      const last = stored("team");
+      const prev = airports.find((a) => a.id === last?.airport);
+      if (prev && db[prev.id]?.gates.includes(last.gate)) {
+        select(prev);
+        [...$("choices").children]
+          .find((b) => b.textContent === last.gate)
+          ?.click();
+      }
       airport.onfocus = () => airport.select();
       airport.oninput = () => {
+        team("", "");
         $("gates").hidden = true;
         tag.textContent = "";
         const q = normalize(airport.value);

@@ -22,9 +22,11 @@ Connect a USB or Bluetooth controller that the browser recognizes with the [stan
 
 A disconnect during motion triggers E-stop. Recenter after a reset, focus change or dialog. A jam still requires a reset. Use touch or mouse for setup menus. Run `npm test` for mapping tests and `npm run build` followed by `CHROME=/path/to/chrome node gamepad.browser.test.js` for simulated gamepad input in Chromium.
 
-## Leaderboard preview
+## Weekly leaderboard
 
-[Browse airports and boarding gates](https://cablebox.github.io/apronsim/gates/) · [Ranking plan and data sources](leaderboard/README.md). Scores are not collected. The gate directory is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Open **Drills → Weekly leaderboard** or [choose a gate here](https://cablebox.github.io/apronsim/gates/). Select Full procedure or Fault exercise and start a ranked run. Complete the return HOME and sign off. Press **Submit to leaderboard** to send your replay for verification. The best run for each airport and boarding gate appears on the board. Practice stays separate.
+
+[Rules, verification and data sources](leaderboard/README.md). The gate directory is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Playing on a phone
 

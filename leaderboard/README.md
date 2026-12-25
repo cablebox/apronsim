@@ -1,38 +1,44 @@
-# ApronSim leaderboard proposal
+# ApronSim weekly leaderboard
 
-[Try the airport and gate picker](https://cablebox.github.io/apronsim/gates/). This is a directory preview. It sends no selections to a score service. The proposed ranked mode below has not shipped.
+[Choose a gate and compete](https://cablebox.github.io/apronsim/gates/). Each weekly challenge runs from Monday 00:00 UTC until the next Monday. Start in the directory or select **Drills → Weekly leaderboard**. Choose Full procedure or Fault exercise, search by airport code, city or name, and select a boarding gate. For airport standings select **Only** followed by your airport code. Select the same button again for worldwide standings.
 
-## What players see
+Your team is an airport and gate, such as **DEN · B12**. Anyone can represent a gate. It does not imply affiliation. The simulator stand remains B12. The best verified result per gate counts. Equal scores share a rank.
 
-1. Choose a challenge, then search by city, airport name, IATA or ICAO code. Select a listed gate. Show **DEN · B12** on the scorecard and board. No name, account, location permission or affiliation claim. The airport is a team label and does not change the simulated stand geometry.
-2. Remember the last choice on the device. Lock the pair when a ranked run starts. Many players can represent the same gate. For each challenge, show one row per gate with its best verified run, plus the player's own result and previous local best. Group ties at the same rank. Offer worldwide and within-airport views.
-3. After sign-off, display safety checks, final alignment, elapsed operating time and the reason for any disqualification. Upload only on explicit submission. Practice stays available offline without a gate selection.
+## How to finish
 
-## What the data supports
+1. Request approval and inspect the wheel path. Stop the nearest bumper edge 2–3 inches from the aircraft. Get all axes stationary and within tolerance before engaging auto-level.
+2. Deploy the canopy, handle any faults, oversee service and secure the entrance. Check the withdrawal route and stop 6.6–9.8 feet clear. Wait for pushback, command HOME, sign off and record the inspection.
+3. Select **Submit to leaderboard** in the review. The server checks the replay before accepting a score. If submission fails, retry from Review before leaving. Reloading, changing graphics settings that restart the game, or leaving the run loses unsubmitted progress. Practice is available without submitting anything.
 
-| Source | Coverage |
+Each challenge uses a fixed aircraft, nominal load, bridge and clear daytime stand. A four-week rotation covers the 737 MAX 8, E175, 787 and A350. Fault exercise has its own board for the folded canopy and tracking failure. Random equipment, jam and wind drills remain in practice.
+
+## How ranking works
+
+1. Fewer coached decisions wins. Mistakes that require coaching must still be corrected. Contact, a failed run or missing sign-off cannot qualify.
+2. Higher alignment wins next. At auto-level engagement, divide the absolute lateral, height and angle errors by their respective tolerances of 6.30 in, 2.17 in and 3°. Subtract the largest ratio from one and express as a percentage rounded to tenths. No bonus for getting closer to the aircraft inside the gap band.
+3. Shorter active time breaks remaining ties. Time includes hesitation and E-stop time during authorized travel. It excludes the drive warning, scripted handoffs, modal dialogs and automatic HOME travel.
+
+## Verification and storage
+
+The browser remembers team selection and device bests locally. Starting a run reserves a single-use token for one gate, challenge version and mode. The run must finish within 15 simulated minutes and 14,500 input records. Submit within one hour of reservation and before weekly rollover. The HTTP body limit is 600,000 bytes.
+
+Submission sends quantized motion inputs, creep state, camera selections, E-stop and procedure decisions. The server reruns the same 100 Hz physics and training logic. This verifies feasibility, not whether a human drove. The database stores gate results, expiring attempts and short-lived rate limits. Input logs are processed in memory. No name, registration, geolocation or controller identifier is required.
+
+The static game uses GitHub Pages and the shared [worker](worker.js) uses Cloudflare D1 via the existing ApronSim Site. GET /api/board lists 25 gates per page with optional airport and mode filters. POST /api/start reserves an attempt. POST /api/finish verifies a replay and atomically updates the best result and consumes the token. API routes use the existing ApronSim Site origin in [api.js](api.js).
+
+Run `npm test` with Node 24 to test the simulator, fixed-step replays and SQLite ranking logic. Run `npm run build` for Pages and `npm run build:api` for the Worker module and initial D1 migration in dist-api. Keep deployed game and server versions in sync and increment the challenge version when changing scoring or physics.
+
+## Coverage and sources
+
+| Directory | Count |
 | --- | ---: |
-| [Large scheduled IATA airports](airports/major.csv) | 1,147 |
-| [Other scheduled IATA airports](airports/additional.csv) | 2,862 |
-| [Distinct airport and gate pairs](gates/gates.json) | 18,716 |
-| Airports with mapped gates | 885, including 607 large airports |
-| Gate labels near a mapped jet bridge | 9,516 |
+| [Major scheduled airports](airports/major.csv) | 1,147 |
+| [Additional airports](airports/additional.csv) | 2,895 |
+| [Combined airport and boarding gate pairs](https://cablebox.github.io/apronsim/gates/gates.json) | 20,672 |
+| Airports with gate listings | 931 |
+| Eligible ranked pairs | 20,349 |
+| Airports with at least one eligible gate | 927 |
 
-[OurAirports](airports/README.md) supplies the airport size and service filters. [Gate methodology](gates/README.md) covers the geographic match and exclusions. The public maps leave 540 major airports without matched gate labels. Even mapped terminals can have gaps. A nearby bridge is a clue, not confirmation of its gate assignment. Some labels serve buses or walking routes.
+[Airport records](airports/README.md) combine OurAirports with published service checks. [Mapped gates](gates/README.md) are supplemented by [airport operator publications](supplements/README.md). The directory excludes 323 repeated labels from competition pending terminal verification. Coverage is incomplete. Some labels represent bus gates. A mapped bridge nearby does not verify the gate assignment.
 
-For ranked play, exclude the 251 repeated labels until verified against terminal maps. Key records by stable airport ID, terminal where needed and literal gate label, preserving leading zeros. Version the directory and retain historical aliases. For missing gates, offer a correction form with an airport operator map link for review. Never publish free text directly. Start verification with the busiest missing airports and keep a source URL, review date and status per correction. Refresh monthly, review large deletions and renamed terminals, and run the directory checks before release.
-
-Airport metadata is public domain. Gate data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep attribution and the downloadable database visible on picker and ranking screens. Keep scores separate from map data.
-
-## Ranking and safety
-
-- Start with a weekly full docking and withdrawal challenge. Use the same aircraft, load, bridge, initial pose, weather, hazards, fault seed and simulator version for everyone in a challenge. Keep fault exercises on a separate board. Allow gamepad, touch and keyboard.
-- Require a clean pre-check, safe approach, stopped auto-level engagement with the nearest bumper edge 2–3 inches clear, successful service, safe withdrawal and sign-off. Aircraft contact, collisions, skipped required checks and unresolved faults make a run ineligible. Preserve correct E-stop use. Report safe aborts separately without a speed penalty.
-- Sort eligible runs by fewest coaching interventions, then smallest worst normalized alignment error at auto-level, then active time rounded to tenths. Divide absolute lateral, height and angular errors by their simulator tolerances and take the maximum. Treat the entire allowed gap band equally. Exclude scripted waiting, crew handoffs and mandated holds from the clock. Do not reward getting closer to the aircraft.
-- For a stuck-stick challenge that ends at E-stop, rank successful containment separately by clearance preserved after the jam. Only compare identical fault onset conditions.
-
-## Delivery plan
-
-1. Validate labels and score breakdown locally. Extract a shared deterministic 100 Hz step from the frame loop using a time accumulator. Seed the existing drill generator. Record quantized axes, creep, camera checks, discrete actions and elapsed ticks. Verify identical outcomes across mobile and desktop frame rates with replay fixtures.
-2. Keep [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) as the static client. Add a separate HTTPS API and database. POST /runs validates the directory pair and issues a single-use expiring run ID with version and challenge seed. POST /runs/{id}/finish accepts a bounded input log. Replay it server-side through the same physics, hazard, wind and training code. Reject duplicate, expired, invalid or impossible runs. Recompute metrics and timing on the server. Replay validates feasibility but cannot prove a human drove.
-3. Store verified results by challenge, airport ID and gate ID. Update a gate's best atomically. GET /boards/{challenge} returns paged ranks with an optional airport filter. Keep credentials server-side, rate-limit writes, expire input logs after review and avoid persistent player tracking. Test repeated submissions, ties, directory changes and offline recovery before opening rankings publicly.
+Airport metadata comes from [OurAirports](https://ourairports.com/data/). Gate data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Scores are stored separately.

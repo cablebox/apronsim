@@ -1,12 +1,12 @@
 # Mapped boarding gates
 
-[gates.json](gates.json) contains 18,716 distinct airport and gate label combinations at 885 airports across 145 country and territory codes. It covers 607 of 1,147 [major airports](../airports/major.csv) and 278 of 2,862 [additional airports](../airports/additional.csv). Use the directory for game suggestions. Allow manual entry for missing or outdated labels.
+[gates.json](gates.json) contains 20,518 distinct airport and gate label combinations at 919 airports across 147 country and territory codes. It covers 625 of 1,147 [major airports](../airports/major.csv) and 294 of 2,895 [additional airports](../airports/additional.csv). Excluding repeated labels leaves 20,195 options at 915 airports. These figures describe this OpenStreetMap extract alone, before any independently sourced additions.
 
 Look up an IATA code to get the airport name, city, country code, ICAO code and three arrays of strings. Preserve leading zeros.
 
 - `gates` lists mapped [passenger gate](https://wiki.openstreetmap.org/wiki/Tag:aeroway%3Dgate) references. Some serve buses or walking routes.
-- `nearBridge` includes 9,516 labels at 510 airports within about 25 metres of a mapped [jet bridge](https://wiki.openstreetmap.org/wiki/Tag:aeroway%3Djet_bridge). Proximity is a hint. The bridge might serve the next gate, or a nearby bridge may be missing from the map. This field cannot verify equipment, current operation or a one-to-one gate assignment.
-- `repeated` identifies 251 labels with multiple source points at one airport. These may represent mapping duplicates or separate terminals. Each appears once in `gates` and is excluded from `nearBridge`. Ask for a terminal if distinguishing these gates matters.
+- `nearBridge` includes 9,608 individual labels at 516 airports within about 25 metres of a mapped [jet bridge](https://wiki.openstreetmap.org/wiki/Tag:aeroway%3Djet_bridge). Proximity is a hint. The bridge might serve the next gate, or a nearby bridge may be missing from the map. This field cannot verify equipment, current operation or a one-to-one gate assignment.
+- `repeated` identifies 323 labels with multiple source points at one airport. These may represent mapping duplicates or separate terminals. Each appears once in `gates` and is excluded from `nearBridge`. Ask for a terminal if distinguishing these gates matters.
 
 ## Source and reuse
 
@@ -14,7 +14,14 @@ Gate and bridge geometry © [OpenStreetMap contributors](https://www.openstreetm
 
 ## Method and refresh
 
-The export contained 20,372 gate points with references and 14,106 bridge geometries. The generator uppercases references, removes a leading Gate or Puerta word and accepts short individual codes. It skips 1,152 unsupported labels, including ranges and grouped gates, without inventing codes. It matches the nearest airport from the two CSVs within 5 km, dropping 229 points outside this radius. It would skip matches where the runner-up is less than 1 km farther away. None met that ambiguity rule. Airport assignments are geographic estimates. The generator groups the remaining 18,991 points by IATA code and label and measures proximity to bridge lines and polygon edges sampled every 2 m or less.
+We obtained 20,372 gate points with references, another 453 named gates without a reference and 14,106 jet bridge geometries. The generator uses the following rules.
+
+1. Require a mapped passenger gate point. Skip stand, bay and check-in descriptions. Do not turn jet bridge equipment IDs, aircraft parking positions or unlabeled points into gates.
+2. Normalize case, remove common gate words and retain leading zeros. Split lists of fully specified labels such as `A05/A06`. A range like `A1-A4` contributes the named endpoints only. Skip ambiguous shortcuts such as `A1/2`. This excludes 477 unsupported records.
+3. Match the nearest airport from the two CSVs within 5 km. Reject a match if the next airport is less than 1 km farther away. This excluded 249 distant points and no ambiguous matches. Geographic assignments are estimates.
+4. Group 20,099 matched points by IATA code and gate label. These include 308 matched by name and 723 listing multiple gates. Test bridge proximity only for individually mapped labels with a single source point. Measure distance to bridge lines and polygon edges sampled every 2 m or less.
+
+Compared with the original directory, this adds 1,802 airport and gate pairs and 34 airports while preserving all previous labels. Airport and gate data can change independently. Use this snapshot for simulation only.
 
 To refresh, run these commands in this directory with curl, Python 3.10+ and SciPy. The live index changes. Review counts and the [index timestamp](https://qlever.dev/api/osm-planet?cmd=stats) after rebuilding.
 
@@ -25,6 +32,9 @@ prefix='PREFIX geo: <http://www.opengis.net/ont/geosparql#> PREFIX osmkey: <http
 curl -fsSLG "$endpoint" -H 'Accept: text/csv' --data-urlencode \
   "query=$prefix "'SELECT ?gate ?ref ?geometry WHERE { ?gate osmkey:aeroway "gate"; osmkey:ref ?ref; geo:hasGeometry/geo:asWKT ?geometry . }' -o "$data/gates.csv"
 curl -fsSLG "$endpoint" -H 'Accept: text/csv' --data-urlencode \
+  "query=$prefix "'SELECT ?gate ?name ?geometry WHERE { ?gate osmkey:aeroway "gate"; osmkey:name ?name; geo:hasGeometry/geo:asWKT ?geometry . FILTER NOT EXISTS { ?gate osmkey:ref ?ref } }' -o "$data/names.csv"
+curl -fsSLG "$endpoint" -H 'Accept: text/csv' --data-urlencode \
   "query=$prefix "'SELECT ?bridge ?geometry WHERE { ?bridge osmkey:aeroway "jet_bridge"; geo:hasGeometry/geo:asWKT ?geometry . }' -o "$data/bridges.csv"
+python3 -B test_generate.py
 python3 generate.py "$data"
 ```
