@@ -58,7 +58,8 @@ import {
   maxGap,
   emergencyStop,
 } from "./physics";
-import { init, draw, camera, refreshGraphics } from "./scene";
+import { Controller } from "./gamepad.js";
+import { init, draw, camera, look, refreshGraphics } from "./scene";
 const $ = (q) => document.querySelector(q),
   icons = {
     Plane,
@@ -233,7 +234,15 @@ function setView(i) {
 views.forEach((b, i) => (b.onclick = () => setView(i)));
 setView(0);
 const panel = operatorPanel($("footer"));
+const controller = new Controller();
+function readInputs() {
+  const input = panel.read(keys);
+  for (const [key, value] of Object.entries(controller.input))
+    input[key] ||= value;
+  return input;
+}
 function clearInputs() {
+  controller.release();
   keys = {};
   panel.release();
 }
@@ -265,12 +274,12 @@ stopButton.onclick = (e) => {
 function dock() {
   if (dialog.open || s.stop || s.failed) return;
   if (windHeld(s)) {
-    acknowledgeWind(s, panel.read(keys));
+    acknowledgeWind(s, readInputs());
     return;
   }
   if (
     s.hazard?.phase === "removing" ||
-    (["drive", "withdraw"].includes(s.phase) && commands(panel.read(keys)))
+    (["drive", "withdraw"].includes(s.phase) && commands(readInputs()))
   )
     return;
   if (trainingAction(s, { dialog, setView, clearInputs })) return;
@@ -323,6 +332,7 @@ function guide() {
   $("article").innerHTML =
     `<small>APRON OPERATIONS &nbsp; / &nbsp; B12</small><h2>Operator guide</h2>
  <p>Bring the bumper to the forward left passenger door (L1). The four gauges show errors from the target. Green means within tolerance.</p>
+ <p><b>Gamepad</b> · Press a button, then release all controls. Left stick drives and steers. Right stick looks around, click to recenter. RT raises and LT lowers. LB / RB rotate the cab. A / ✕ performs the next action or resumes when centered. B / ○ latches E-stop. X / □ toggles creep. Y / △ cycles cameras. Back calls ramp in Wheel cam. Start opens the guide or closes a dialog. Use D-pad up/down and A to select buttons. Scroll with the right stick.</p>
  <p><b>1 &nbsp; Line up.</b> Select Pre-check and confirm the all-clear. Hold the labelled controls or drag the joystick. Up drives forward, down reverses and sideways input turns the wheels. A/D steer and W/S drive on a keyboard. Steering stays where you leave it. Positive lateral error means the cab is too far right. Start near +15° to +18° (+1° to +4° on Nose Loader). Adjust as the tunnel swings. Use 1 / 2 / 3 for the operator view, bumper and live wheel feed. Check the wheel path before starting. Stop and use Call ramp in Wheel cam if equipment blocks the path. Drills selects a scenario. Drag to look around. Pinch or scroll to zoom. Select the same camera again to reset it.</p>
  <p><b>2 &nbsp; Level and square.</b> R raises, F lowers. Aim for a floor 3.94 in below the sill (height error ±2.17 in). Use Q / E to rotate left / right. Aim for zero angle error relative to the local fuselage taper. Keep the error under 3° and lateral error under 6.30 in. Set height and angle before crossing the 3.28 ft guard. These tolerances are simulator settings.</p>
  <p><b>3 &nbsp; Approach slowly.</b> Tap Creep to toggle precision speed or hold Shift. Reversing takes up slack before the drive catches. Expect a stronger lurch on Legacy Hydraulic. Release early to coast. Stop with the nearest bumper edge 2–3 inches from the hull. Any bumper touch ends the run. The gap gauge switches to inches for the final approach. Space toggles the emergency stop.</p>
@@ -622,7 +632,15 @@ function update(input) {
       action,
   );
   hood.disabled = $("#dock").disabled || s.phase !== "level";
-  panel.display(input, s);
+  panel.display(
+    input,
+    s,
+    controller.id
+      ? controller.armed
+        ? "Gamepad · B / ○ E-stop"
+        : "Center sticks & release buttons"
+      : "",
+  );
   const procedure = trainingStatus(s);
   if (procedure && !clearing) {
     $("#instruction").textContent = procedure.action;
@@ -652,11 +670,69 @@ $("section").insertAdjacentHTML(
 refresh();
 let last = performance.now(),
   nextUpdate = 0;
+function pollController(dt) {
+  const previousPad = controller.input;
+  let pads;
+  try {
+    pads = navigator.getGamepads?.();
+  } catch {
+    // Embedded and privacy-restricted browsers may deny access.
+  }
+  const {
+    lost,
+    stop: brake,
+    pressed,
+    neutral,
+    lookX,
+    lookY,
+  } = controller.poll(pads);
+  if (lost && (commands(previousPad) || s.jam?.direction || !stopped(s))) {
+    if (!s.stop) stop();
+    return;
+  }
+  if (document.hidden || !document.hasFocus()) {
+    controller.release();
+    return;
+  }
+  if (brake) {
+    if (dialog.open) dialog.close();
+    if (!s.stop) stop();
+    return;
+  }
+  if (!pressed) return;
+  if (dialog.open) {
+    const items = [
+      ...dialog.querySelectorAll("button:enabled,select:enabled,input:enabled"),
+    ].filter((el) => el.getClientRects().length);
+    const current = document.activeElement;
+    const direction = pressed[12] ? -1 : pressed[13] ? 1 : 0;
+    if (pressed[9]) dialog.close();
+    else if (direction && items.length)
+      items[
+        (items.indexOf(current) + direction + items.length) % items.length
+      ].focus();
+    else if (pressed[0] && items.includes(current)) current.click();
+    else if (lookY) dialog.scrollTop += lookY * dt * 520;
+    return;
+  }
+  if (lookX || lookY) look(lookX * dt * 1.65, lookY * dt * 1.25);
+  if (pressed[9]) guide();
+  else if (pressed[3]) setView((activeView + 1) % views.length);
+  else if (pressed[11]) setView(activeView);
+  else if (pressed[2]) $("#creep").click();
+  else if (pressed[8] && activeView === 2) $("#radio").click();
+  else if (pressed[0] && neutral && !commands(readInputs())) {
+    if (s.stop) stop();
+    else dock();
+  }
+}
+dialog.addEventListener("close", clearInputs);
 function tick(t) {
   let dt = Math.min(0.25, (t - last) / 1000);
   last = t;
+  pollController(dt);
   if (!dialog.open) {
-    const input = panel.read(keys);
+    const input = readInputs();
     while (dt > 0) {
       const delta = Math.min(dt, 0.01);
       step(

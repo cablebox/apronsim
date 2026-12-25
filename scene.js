@@ -516,6 +516,10 @@ function build(s) {
   hoist = group(bridge);
   undercarriage(bogie, hoist, { box, beam, cyl, mesh, batch });
 }
+export function look(dx, dy) {
+  orbit = T.MathUtils.clamp(orbit - dx, -1.05, 1.45);
+  pitch = T.MathUtils.clamp(pitch + dy, -0.33, 1);
+}
 export function camera(i) {
   orbit = pitch = 0;
   zoom = 1;
@@ -668,8 +672,7 @@ export async function init(el) {
       if (before > 12 && after > 12)
         zoom = T.MathUtils.clamp((zoom * before) / after, 0.48, 2.2);
     } else {
-      orbit = T.MathUtils.clamp(orbit - dx * 0.005, -1.05, 1.45);
-      pitch = T.MathUtils.clamp(pitch + dy * 0.005, -0.33, 1);
+      look(dx * 0.005, dy * 0.005);
     }
   };
   c.onpointerup =

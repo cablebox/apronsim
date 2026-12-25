@@ -2,6 +2,30 @@
 
 [Open ApronSim](https://cablebox.github.io/apronsim/) in Google Chrome or a mobile browser. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
 
+## Playing with a controller
+
+Connect a USB or Bluetooth controller that the browser recognizes with the [standard gamepad mapping](https://www.w3.org/TR/gamepad/#remapping). Focus the simulator, press a button and release all controls. The first controller stays active until disconnected.
+
+| Control | Action |
+| --- | --- |
+| Left stick | Travel and steer together |
+| Right stick / click | Look around / recenter |
+| RT / LT | Raise / lower proportionally |
+| LB / RB | Rotate cab left / right |
+| A / Cross | Next action, confirm, or resume from E-stop with motion controls centered |
+| B / Circle | Latch E-stop, including during a jam |
+| X / Square | Toggle creep |
+| Y / Triangle | Cycle cameras |
+| Back / Share | Call ramp in Wheel cam |
+| Start / Options | Open guide or close dialog |
+| D-pad up / down | Move focus between dialog controls |
+
+A disconnect during motion triggers E-stop. Recenter after a reset, focus change or dialog. A jam still requires a reset. Use touch or mouse for setup menus. Run `npm test` for mapping tests and `npm run build` followed by `CHROME=/path/to/chrome node gamepad.browser.test.js` for simulated gamepad input in Chromium.
+
+## Leaderboard preview
+
+[Browse airports and boarding gates](https://cablebox.github.io/apronsim/gates/) · [Ranking plan and data sources](leaderboard/README.md). Scores are not collected. The gate directory is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
 ## Playing on a phone
 
 Rotate to landscape for a wider cab view. Drag the window to look around and pinch to zoom. Use the joystick to drive and steer together, or hold individual direction buttons. Tap Creep for precision speed. You can tap E-stop with your other thumb while driving. The three-dot menu holds the operator guide, specifications and full-screen mode on supported browsers.

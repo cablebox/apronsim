@@ -247,7 +247,7 @@ export function operatorPanel(footer) {
     if (y) input[y > 0 ? "s" : "w"] ||= Math.abs(y);
     return input;
   }
-  function display(input, s) {
+  function display(input, s, controllerHint = "") {
     for (const b of buttons) b.classList.toggle("down", !!input[b.dataset.key]);
     const on = !!input.shift;
     if (creep.getAttribute("aria-pressed") !== String(on)) {
@@ -357,7 +357,7 @@ export function operatorPanel(footer) {
                           : s.limit ||
                             (s.locked
                               ? "Drive locked"
-                              : "Hold buttons or drag stick"),
+                              : controllerHint || "Hold buttons or drag stick"),
     );
     if (owner === null || s.jam?.direction) {
       const dx = Number(input.d || 0) - Number(input.a || 0),

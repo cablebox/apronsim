@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ApronSim · Airport and gate directory</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0e1822;
+      color: #eff4f8;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 740px;
+      margin: auto;
+      padding: 26px 18px;
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    header {
+      border-bottom: 1px solid #394556;
+      padding-bottom: 16px;
+    }
+    strong {
+      font-size: 22px;
+    }
+    span,
+    output {
+      color: #ffcb69;
+    }
+    a {
+      color: #89dfcf;
+    }
+    h1 {
+      font-size: clamp(26px, 5vw, 36px);
+      margin: 30px 0 4px;
+    }
+    p,
+    footer {
+      color: #b6c4d3;
+    }
+    p {
+      margin: 6px 0 20px;
+    }
+    footer {
+      font-size: 14px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 20px 0 8px;
+    }
+    input,
+    button {
+      font: inherit;
+      color: inherit;
+      background: #1b2937;
+      border: 1px solid #465567;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    button {
+      cursor: pointer;
+      min-height: 46px;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      border-color: #70e2cf;
+      background: #183f42;
+    }
+    input {
+      width: 100%;
+      background: #101e2c;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #ffc562;
+    }
+    #results {
+      display: grid;
+      gap: 5px;
+      max-height: 245px;
+      overflow: auto;
+      margin: 8px 0;
+    }
+    #results button {
+      text-align: left;
+    }
+    b {
+      color: #7fe1ce;
+    }
+    #choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 6px;
+      max-height: 290px;
+      overflow: auto;
+    }
+    output {
+      display: block;
+      font: bold 26px monospace;
+      margin-top: 25px;
+    }
+    section {
+      border-bottom: 1px solid #394556;
+      margin-bottom: 16px;
+    }
+    small {
+      letter-spacing: 0.12em;
+      color: #bdcddd;
+    }
+  </style>
+  <main>
+    <header>
+      <strong>Apron<span>Sim</span></strong
+      ><a href="../">Open simulator ↗</a>
+    </header>
+    <h1>Choose your airport and gate</h1>
+    <p>Preview your leaderboard entry. No names or scores are collected.</p>
+    <section>
+      <label for="airport">Airport</label>
+      <input
+        type="search"
+        id="airport"
+        placeholder="Airport, city or code"
+        autocomplete="off"
+        disabled
+      />
+      <div id="results"></div>
+      <div id="gates" hidden>
+        <label for="gate">Boarding gate</label>
+        <input
+          type="search"
+          id="gate"
+          placeholder="Filter gate labels"
+          autocomplete="off"
+        />
+        <div id="choices"></div>
+      </div>
+      <output id="tag" aria-live="polite"></output>
+      <p id="note">Loading directory…</p>
+    </section>
+    <footer>
+      <a href="https://github.com/cablebox/apronsim/tree/main/leaderboard"
+        >Plan and data sources</a
+      >
+      <div>
+        <a href="https://ourairports.com/data/">OurAirports</a> · ©
+        <a href="https://www.openstreetmap.org/copyright"
+          >OpenStreetMap contributors</a
+        >
+        · <a href="gates.json">Gate data</a> (<a
+          href="https://opendatacommons.org/licenses/odbl/1-0/"
+          >ODbL</a
+        >)
+      </div>
+    </footer>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const normalize = (s) =>
+      s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+    const airport = $("airport"),
+      gate = $("gate"),
+      note = $("note"),
+      tag = $("tag");
+    function button(value, action) {
+      const b = document.createElement("button");
+      b.textContent = value;
+      b.onclick = action;
+      return b;
+    }
+    async function get(path) {
+      const r = await fetch(path);
+      if (!r.ok) throw Error(path);
+      return r.json();
+    }
+    try {
+      const [all, db] = await Promise.all([
+        get("airports.json"),
+        get("gates.json"),
+      ]);
+      const airports = all.map(([id, icao, name, city, country]) => ({
+        id,
+        icao,
+        name,
+        city,
+        country,
+        search: normalize([id, icao, city, name, country].join(" ")),
+      }));
+      airport.disabled = false;
+      const totals =
+        all.length.toLocaleString("en-US") +
+        " airports · " +
+        Object.keys(db).length +
+        " with mapped gates. Listings may be incomplete.";
+      note.textContent = totals;
+      function select(a) {
+        const info = db[a.id];
+        airport.value = a.id + " · " + a.name;
+        $("results").replaceChildren();
+        $("gates").hidden = !info;
+        tag.textContent = a.id;
+        if (!info) {
+          note.textContent =
+            "No gate labels mapped here yet. Try another airport.";
+          return;
+        }
+        gate.value = "";
+        gate.oninput = () => {
+          tag.textContent = a.id;
+          const list = info.gates.filter((g) =>
+            g.includes(gate.value.trim().toUpperCase()),
+          );
+          note.textContent =
+            list.length +
+            " matching gates. A listed gate may serve buses or walking routes.";
+          $("choices").replaceChildren(
+            ...list.map((g) => {
+              const b = button(g, () => {
+                for (const el of $("choices").children)
+                  el.setAttribute("aria-pressed", String(b === el));
+                tag.textContent = a.id + " · " + g;
+                note.textContent = info.repeated.includes(g)
+                  ? "This label appears more than once. Terminal details need verification."
+                  : info.nearBridge.includes(g)
+                    ? "A jet bridge is mapped nearby. Its gate assignment is unverified."
+                    : "No nearby bridge confirmed in the map data.";
+              });
+              return b;
+            }),
+          );
+        };
+        gate.oninput();
+      }
+      airport.onfocus = () => airport.select();
+      airport.oninput = () => {
+        $("gates").hidden = true;
+        tag.textContent = "";
+        const q = normalize(airport.value);
+        const matches = q
+          ? airports
+              .filter((a) => a.search.includes(q))
+              .sort((a, b) => priority(a) - priority(b))
+          : [];
+        function priority(a) {
+          return [a.id, a.icao].includes(q.toUpperCase())
+            ? 0
+            : a.search.startsWith(q)
+              ? 1
+              : db[a.id]
+                ? 2
+                : 3;
+        }
+        note.textContent =
+          q && !matches.length ? "No matching airports." : totals;
+        $("results").replaceChildren(
+          ...matches.slice(0, 40).map((a) => {
+            const b = button("", () => select(a));
+            const code = document.createElement("b");
+            code.textContent = a.id;
+            b.append(
+              code,
+              " · " +
+                a.name +
+                " (" +
+                a.country +
+                ") · " +
+                (db[a.id]?.gates.length ?? 0) +
+                " mapped gates",
+            );
+            return b;
+          }),
+        );
+      };
+    } catch {
+      note.textContent =
+        "Unable to load the airport directory. Refresh to retry.";
+    }
+  </script>
+</html>
