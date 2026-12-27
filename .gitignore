@@ -8,3 +8,4 @@ view.jpg
 var/cache/fontconfig/
 sites/
 dist-api/
+generated_images/

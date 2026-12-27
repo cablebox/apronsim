@@ -2,6 +2,14 @@
 
 [Open ApronSim](https://cablebox.github.io/apronsim/) in Google Chrome or a mobile browser. The standalone ApronSim.html download can also be opened directly in desktop Chrome. The simulator uses a first-person operator station, a bumper sightline and a live under-cab camera.
 
+## Love on Standby
+
+[Start the night shift](https://cablebox.github.io/apronsim/#standby) or open **Drills → Love on Standby**. Pick a cable tray collapse, a blown drive fuse or a loose access panel. **Surprise me** picks one. **The worst shift ever** puts all three on the same approach.
+
+Meet Mina or Jules, complete Pre-check, then move the bridge. On a fault, the simulator cuts the drive. Check Wheel cam for debris and choose **Call crew**. Divert the flight to end the shift early, or request a qualified crew. After the simulated handback, press **Resume** and continue docking. Complete service and withdrawal, then select **Clock out**. Your dialogue choices affect how the night ends.
+
+This fictional comedy uses compressed repair times and invented interlocks. It stays separate from training and weekly rankings. Choose a normal drill to leave the story. The cast artwork was generated for this game.
+
 ## Playing with a controller
 
 Connect a USB or Bluetooth controller that the browser recognizes with the [standard gamepad mapping](https://www.w3.org/TR/gamepad/#remapping). Focus the simulator, press a button and release all controls. The first controller stays active until disconnected.

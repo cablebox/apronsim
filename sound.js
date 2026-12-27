@@ -121,6 +121,24 @@ export function createSound(context, outputNode) {
     ],
     0.065,
   );
+  const clang = strike(
+    0.78,
+    [
+      [292, 0.095, 0.15],
+      [656, 0.056, 0.24],
+      [1364, 0.048, 0.16],
+      [2987, 0.025, 0.115],
+    ],
+    0.17,
+  );
+  const pop = strike(
+    0.12,
+    [
+      [89, 0.14, 0.025],
+      [2350, 0.06, 0.012],
+    ],
+    0.42,
+  );
   const bell = strike(
     0.96,
     [
@@ -148,6 +166,17 @@ export function createSound(context, outputNode) {
     const now = context.currentTime;
     const prev = previous?.run === s ? previous : null;
     const [, , speed, rise, steering, rotation] = models[s.m];
+    const fault = s.story?.fault;
+    if (fault === "fuse" && prev?.fault !== fault) pop();
+    const landed =
+      fault &&
+      fault !== "fuse" &&
+      s.story.age >= Math.sqrt((2 * (s.h - 0.825)) / 9.81);
+    if (landed && !prev?.landed) {
+      clang(fault === "tray" ? 0.72 : 1.2);
+      clang(1.42, 0.13);
+      relay(0.83, 0.38);
+    }
     const hold = windHeld(s);
     const off = s.stop || s.failed || hold || s.hazard?.phase === "removing";
     const manual = !off && !s.locked && !(s.wait > 0);
@@ -227,6 +256,8 @@ export function createSound(context, outputNode) {
       }
     }
     previous = {
+      fault,
+      landed,
       run: s,
       engagement: s.engagement,
       time: now,

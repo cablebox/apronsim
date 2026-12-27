@@ -1,3 +1,5 @@
+import { breakdown } from "./breakdown.js";
+let updateBreakdown;
 import { graphics, recovery, pixelRatio } from "./graphics.js";
 import { atmosphere, generator } from "./atmosphere.js";
 import { wetApron, wear } from "./pavement.js";
@@ -395,6 +397,7 @@ function build(s) {
     ? entry(plane, fleet[s.a], { group, box, beam, batch })
     : null;
   bridge = group();
+  updateBreakdown = s.story ? breakdown(bridge, { group, box, cyl }) : null;
   obstacle = s.hazard ? hazardModel(s.hazard.kind) : null;
   if (obstacle) bridge.add(obstacle);
 
@@ -726,6 +729,8 @@ export function draw(s) {
     s.hazard?.x,
     s.hazard?.phase,
     s.hazard?.delay,
+    s.story?.fault,
+    s.story?.age,
     s.training?.stage,
     s.training?.doorOpen,
     s.training?.shoe,
@@ -758,6 +763,7 @@ export function draw(s) {
     obstacle.position.set(s.hazard.x, 0, s.hazard.z);
     updateRecovery(obstacle, s.hazard);
   }
+  updateBreakdown?.(s);
   positionAircraft(plane, s);
   updateEntry?.(s.training);
   let ang = Math.atan2(s.px - s.x, s.pz - s.z),

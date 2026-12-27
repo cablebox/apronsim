@@ -1,0 +1,126 @@
+dialog:has(.novel) {
+  width: min(720px, 96vw);
+  padding: 0;
+  overflow: auto;
+  background: linear-gradient(120deg, #34214b, #17192e 83%);
+  border: 1px solid #f5a7c2aa;
+  border-radius: 18px;
+  box-shadow: 0 15px 65px #080619aa;
+  color: #fff;
+}
+dialog:has(.novel) #close {
+  z-index: 2;
+  background: #151526bb;
+  color: white;
+  border-radius: 50%;
+}
+.novel {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  min-height: 386px;
+}
+.cast {
+  background: url("./standby.webp?inline") center 32% / cover no-repeat;
+}
+.cast:not(.portrait) {
+  background-size: 100% auto;
+  background-color: #13182e;
+  background-position: center 15%;
+}
+.cast.portrait {
+  background-size: 300% auto;
+  background-color: #211935;
+}
+.speech {
+  padding: 30px 26px;
+  align-self: center;
+}
+.speech small {
+  display: block;
+  letter-spacing: 0.13em;
+  color: #ffafd0;
+  font-weight: bold;
+  padding-right: 25px;
+}
+.speech h2 {
+  font-size: clamp(22px, 3vw, 32px);
+  margin: 6px 0 12px;
+  line-height: 1.12;
+  color: #fff2d7;
+}
+.speech p {
+  color: #fff3f9;
+  line-height: 1.6;
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+.answers {
+  display: grid;
+  gap: 7px;
+}
+.answers button,
+dialog .storyStart {
+  border: 1px solid #f497bd77;
+  background: #ffb8d011;
+  color: #ffdfeb;
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 43px;
+  line-height: 1.25;
+}
+.answers button:hover,
+.answers button:focus-visible,
+dialog .storyStart:hover {
+  background: #fcbbd7;
+  color: #262039;
+}
+dialog .storyStart {
+  margin-bottom: 12px;
+  background: linear-gradient(110deg, #662f5b, #34234f);
+}
+footer.fuse .hmi,
+footer.fuse .driveLights {
+  filter: brightness(0.15);
+}
+@media (max-width: 580px) {
+  .novel {
+    display: block;
+    min-height: 0;
+  }
+  .cast {
+    height: clamp(108px, 23dvh, 196px);
+  }
+  .cast.portrait {
+    background-position-y: 20% !important;
+  }
+  .cast:not(.portrait) {
+    background-size: cover;
+  }
+  .speech {
+    padding: 15px 18px;
+  }
+  .speech p {
+    font-size: 14px;
+    line-height: 1.43;
+  }
+}
+@media (min-width: 581px) {
+  .novel:has(.cast:not(.portrait)) {
+    display: block;
+  }
+  .cast:not(.portrait) {
+    height: clamp(115px, 24dvh, 215px);
+    background-size: cover;
+  }
+  .cast:not(.portrait) + .speech {
+    padding: 18px 24px;
+  }
+  .cast:not(.portrait) + .speech .answers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cast:not(.portrait) + .speech button:last-child {
+    grid-column: 1/-1;
+  }
+}

@@ -1,3 +1,5 @@
+import { newShift, shiftTick, incidents } from "./standby.js";
+import { showEpisode, storyStatus } from "./standby-ui.js";
 import {
   loadChallenge,
   simulate,
@@ -98,6 +100,16 @@ let s = start(),
   gain,
   sound,
   backend = "Initializing";
+let shiftKind = null,
+  savedWeather;
+function changeShift(kind) {
+  if (kind && !shiftKind) {
+    savedWeather = { ...conditions };
+    Object.assign(conditions, { light: "dusk", wind: false });
+  }
+  if (!kind && shiftKind) Object.assign(conditions, savedWeather);
+  shiftKind = kind;
+}
 let course = "quick",
   selectedDrill = "random",
   activeView = 0,
@@ -108,6 +120,7 @@ function setupRun() {
   if (course !== "quick") startTraining(s, course === "fault");
   setWind(s, conditions.wind);
   applyConditions(s);
+  if (shiftKind) s.story = newShift(shiftKind);
 }
 const race = loadChallenge();
 if (race) {
@@ -173,6 +186,19 @@ $("#weather").onclick = () => {
   clearInputs();
   showConditions(dialog, (restart) => (restart ? reset() : applyConditions(s)));
 };
+function episode(t) {
+  if (race) return;
+  clearInputs();
+  function startShift(kind) {
+    course = "quick";
+    selectedDrill = "clear";
+    changeShift(kind);
+    reset();
+    if (kind) episode(s.story);
+    else dialog.close();
+  }
+  showEpisode(dialog, t, startShift, () => startShift(null));
+}
 $("#drills").onclick = () => {
   clearInputs();
   if (race) {
@@ -183,7 +209,7 @@ $("#drills").onclick = () => {
     return;
   }
   $("article").innerHTML =
-    '<small>Bridge operations</small><h2>Practice scenarios</h2><a class="boardLink" href="./gates/">Weekly leaderboard · Choose a gate ↗</a><div class="choices" id="courses"><button data-course="quick">Quick practice</button><button data-course="full">Full procedure</button><button data-course="fault">Fault exercise</button></div><p id="courseInfo"></p><h3>Select a stand or drill</h3><div class="choices">' +
+    '<small>Bridge operations</small><h2>Practice scenarios</h2><a class="boardLink" href="./gates/">Weekly leaderboard · Choose a gate ↗</a><button class="storyStart">♥ Love on Standby · Night shift</button><div class="choices" id="courses"><button data-course="quick">Quick practice</button><button data-course="full">Full procedure</button><button data-course="fault">Fault exercise</button></div><p id="courseInfo"></p><h3>Select a stand or drill</h3><div class="choices">' +
     Object.entries(drills)
       .map(
         ([id, name]) =>
@@ -199,6 +225,7 @@ $("#drills").onclick = () => {
     "</div><p>In <b>Stuck joystick</b>, hold any direction for half a second. Random can also jam the stick during travel or steering. Hit E-stop, then Reset.</p><p>Check <b>Wheel cam</b> before moving. If the path is blocked, stop all motion and use <b>Call ramp</b>. Wait for the ground crew to clear the equipment. Check the path again before you resume.</p>";
   if (location.protocol === "file:")
     $(".boardLink").href = "https://cablebox.github.io/apronsim/gates/";
+  $(".storyStart").onclick = () => episode(null);
   let draft = course;
   function choose(value) {
     draft = value;
@@ -219,6 +246,7 @@ $("#drills").onclick = () => {
     .forEach(
       (b) =>
         (b.onclick = () => {
+          changeShift(null);
           course = draft;
           selectedDrill = b.dataset.drill;
           dialog.close();
@@ -258,6 +286,7 @@ $("#meters").innerHTML = ["Bumper gap", "Lateral", "Height", "Angle error"]
   .join("");
 let views = [...document.querySelectorAll("nav button")];
 $("#radio").onclick = () => {
+  if (s.story?.fault) return dock();
   if (requestRamp(s)) {
     clearInputs();
     radioUntil = 0;
@@ -296,6 +325,7 @@ $("#sound").innerHTML = icon("VolumeX");
 refresh();
 function stop() {
   if (s.failed || (s.done && s.phase === "parked")) return;
+  if (s.story?.fault || s.story?.diverted) return;
   if (s.stop && s.jam?.direction) return;
   if (race && !s.done) capture(race, s.stop ? "resume" : "stop");
   if (s.stop) s.stop = false;
@@ -316,6 +346,13 @@ stopButton.onclick = (e) => {
   stop();
 };
 function dock() {
+  const story = storyStatus(s);
+  if (story && !dialog.open) {
+    if (story[3]) return;
+    if (!s.story.page) s.story.page = "invite";
+    episode(s.story);
+    return;
+  }
   if (dialog.open || s.stop || s.failed) return;
   if (windHeld(s)) {
     acknowledgeWind(s, readInputs());
@@ -704,6 +741,25 @@ function update(input) {
     $("#instruction").textContent = procedure.action;
     $("#mode").textContent = procedure.state;
   }
+  $("footer").classList.toggle("fuse", s.story?.fault === "fuse");
+  if (s.story) {
+    const status = storyStatus(s);
+    if (status) {
+      $("#state").textContent = status[0];
+      $("#dock").lastChild.textContent = status[1];
+      $("#notice").textContent = status[2];
+      $("#dock").disabled = !!status[3];
+      $("#instruction").textContent = status[2];
+    }
+    if (s.story.fault) {
+      $("#stop").lastChild.textContent = "Locked";
+      $("#stop").disabled = true;
+      $("#radio").disabled = !!status?.[3];
+      if (s.story.page === "dispatch")
+        $("#instruction").textContent = incidents[s.story.fault][1];
+    } else if (s.story.released && s.stop)
+      $("#notice").textContent = "Crew cleared B12 · Resume when ready";
+  }
   if (sound) sound.update(s, input);
 }
 function syncSound() {
@@ -780,7 +836,7 @@ function pollController(dt) {
   else if (pressed[2]) $("#creep").click();
   else if (pressed[8] && activeView === 2) $("#radio").click();
   else if (pressed[0] && neutral && !commands(readInputs())) {
-    if (s.stop) stop();
+    if (s.stop && !storyStatus(s)) stop();
     else dock();
   }
 }
@@ -800,6 +856,10 @@ function tick(t) {
           s.training ? trainingStep(s, input, delta, activeView) : input,
           delta,
         );
+        if (shiftTick(s, delta)) {
+          clearInputs();
+          if (s.story.fault !== "fuse") setView(2);
+        }
         dt -= 0.01;
       }
     if (t >= nextUpdate) {
@@ -818,6 +878,7 @@ try {
   await new Promise((resolve) => requestAnimationFrame(resolve));
   tick(performance.now());
   $("#loading").remove();
+  if (!race && location.hash === "#standby") episode(null);
 } catch (e) {
   console.error(e);
   $("#loadStage").textContent =
