@@ -1,0 +1,112 @@
+.ramp .cast {
+  position: relative;
+  background-position-y: 20%;
+  overflow: hidden;
+}
+.ramp .Mina {
+  --face: var(--crew-art) 0% 20% / 300% auto;
+}
+.ramp .Jules {
+  --face: var(--crew-art) 50% 20% / 300% auto;
+}
+.ramp .Alex {
+  --face: url("./alex.webp?inline") center 15% / cover;
+}
+.ramp .cast.portrait,
+.ramp .rosterChoice:before {
+  background: var(--face) no-repeat #201935;
+}
+.ramp .cast:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 61%, #211935 100%);
+}
+.ramp .station {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  font: bold 13px monospace;
+  letter-spacing: 1px;
+  color: #ffdfae;
+  z-index: 1;
+  white-space: pre;
+}
+.ramp .crew,
+.rampTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #cdc1e1;
+}
+.ramp .crew span {
+  padding: 3px 5px;
+  background: #ffffff0b;
+  border-radius: 5px;
+}
+.ramp .crew .active {
+  background: #fcafca22;
+  color: #ffbedc;
+}
+.ramp .speech {
+  padding: 26px 20px 15px;
+}
+.ramp .speech p {
+  margin: 14px 0;
+}
+.ramp .answers .rosterChoice {
+  padding: 7px 10px;
+  gap: 12px;
+}
+.ramp .rosterChoice:before {
+  content: "";
+  height: 39px;
+  width: 39px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffdae9;
+}
+.rampTools {
+  margin-top: 10px;
+  gap: 10px;
+}
+.rampTools button {
+  padding: 7px 0;
+  font-size: 12px;
+  background: none;
+  border: none;
+  color: #ffbbd1;
+  text-decoration: underline;
+}
+.rampTools span {
+  margin-left: auto;
+}
+@media (max-width: 580px) {
+  .ramp .speech {
+    padding: 12px 15px;
+  }
+  .ramp .crew {
+    font-size: 10px;
+    gap: 3px;
+  }
+  .ramp .station {
+    bottom: 5px;
+  }
+  .ramp .speech p {
+    margin: 10px 0;
+  }
+}
+.ramp .rosterChoice.Alex:before {
+  background-position: 27% 0%;
+  background-size: 160%;
+}
+@media (max-width: 580px) {
+  .ramp .cast.portrait.Alex {
+    background-position-y: 3% !important;
+  }
+  .ramp .cast.portrait.Mina {
+    background-position-y: 26% !important;
+  }
+}

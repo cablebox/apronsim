@@ -1,0 +1,61 @@
+import { chromium } from "playwright";
+import { resolve } from "node:path";
+import assert from "node:assert/strict";
+const b = await chromium.launch({
+  executablePath:
+    process.env.CHROME || resolve("scratch/chrome-linux64/chrome"),
+  args: [
+    "--enable-unsafe-webgpu",
+    "--enable-unsafe-swiftshader",
+    "--use-angle=swiftshader",
+    "--enable-features=Vulkan",
+    "--use-vulkan=swiftshader",
+    "--disable-vulkan-surface",
+    "--disable-gpu-compositing",
+  ],
+});
+try {
+  const page = await b.newPage({
+    hasTouch: true,
+    viewport: { width: 640, height: 510 },
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const url = "https://cablebox.github.io/apronsim/";
+  page.setDefaultTimeout(100000);
+  await page.route(url + "**", (r) =>
+    r.fulfill({ path: resolve("dist/index.html") }),
+  );
+  const go = async () => {
+    await page.goto(url + "?compat=1#ramp");
+    await page.waitForSelector(".ramp");
+  };
+  await page.setViewportSize({ width: 390, height: 790 });
+  await go();
+  const pick = (i) => page.locator(".answers button").nth(i).click();
+  const shot = (n) => page.screenshot({ path: "scratch/ramp-" + n + ".jpg" });
+  await shot("start");
+  await pick(2);
+  await shot("alex");
+  await pick(1);
+  await pick(0);
+  await page.reload();
+  await page.waitForSelector(".ramp");
+  assert.match(await page.innerText(".crew"), /Alex 2♥ · dating/);
+  await page.setViewportSize({ width: 850, height: 650 });
+  await shot("date");
+  await pick(0);
+  await pick(0);
+  await pick(0);
+  await shot("mina");
+  await page.getByText("Shift log", { exact: true }).click();
+  assert.match(await page.innerText(".speech p"), /breakfasts/);
+  await pick(0);
+  await page.getByText("Start over", { exact: true }).click();
+  await pick(1);
+  assert.match(await page.innerText(".crew"), /Alex 0♥ · ex/);
+  assert.deepEqual(errors, []);
+  console.log("Ramp mobile, desktop, refresh, shift log and reset passed");
+} finally {
+  await b.close();
+}

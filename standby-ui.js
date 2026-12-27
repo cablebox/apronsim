@@ -1,3 +1,4 @@
+import { ramp } from "./ramp-ui.js";
 import { stories, guests } from "./passengers.js";
 import { incidents, decide, sceneCard, names } from "./standby.js";
 import "./standby.css";
@@ -98,6 +99,7 @@ export function showEpisode(dialog, t, start, exit, passengerMenu = false) {
       add(label, () => start(key));
     add("Surprise me", () => start("random"));
     add("The worst shift ever · All three", () => start("all"));
+    add("Ramp dating sim · 7 shifts", () => ramp(dialog));
     add("Passenger drama · 6 episodes", () =>
       showEpisode(dialog, null, start, exit, true),
     );

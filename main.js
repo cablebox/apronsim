@@ -1,3 +1,4 @@
+import { ramp } from "./ramp-ui.js";
 import {
   newShift,
   shiftTick,
@@ -909,6 +910,7 @@ try {
   await new Promise((resolve) => requestAnimationFrame(resolve));
   tick(performance.now());
   $("#loading").remove();
+  if (!race && location.hash === "#ramp") ramp(dialog);
   if (!race && ["#standby", "#passengers"].includes(location.hash))
     episode(null, false, location.hash === "#passengers");
 } catch (e) {

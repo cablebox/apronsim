@@ -4,14 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node physics.test.js && node wind.test.js && node training.test.js && node controls.test.js && node gamepad.test.js && node standby.test.js && node leaderboard/build.js && node leaderboard/test.js",
+    "test": "node physics.test.js && node wind.test.js && node training.test.js && node controls.test.js && node gamepad.test.js && node standby.test.js && node ramp.test.js && node leaderboard/build.js && node leaderboard/test.js",
     "dev": "vite",
     "build:api": "node leaderboard/build.js && node leaderboard/bundle.js",
     "build": "vite build && node offline.js --site && node leaderboard/build.js"
   },
   "keywords": [],
   "author": "",
-  "license": "MIT",
+  "license": "ISC",
   "type": "module",
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

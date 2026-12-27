@@ -4,6 +4,14 @@
 
 ## Love on Standby
 
+[Play the ramp dating sim](https://cablebox.github.io/apronsim/#ramp) or open **Drills → Love on Standby → Ramp dating sim**. This seven-shift visual novel runs independently of bridge practice and the standalone passenger episodes. Bid a line at LAX and spend each shift with Mina from customer service, Jules from the ramp or Alex, your ex on the pushback crew. Relationships and memories follow you between shifts, even when you switch crews.
+
+Build at least two hearts with someone to unlock an invitation after a positive or neutral conversation. You can keep things friendly, date one person at a time, break up or reconnect. Your final station decision leads to a one-month epilogue. The airline, bid rules and union contract are fictional.
+
+Choices save automatically in this browser on this site, including mid-conversation. Open **Shift log** for a recap. **Start over** asks before erasing the season. If storage is blocked, progress lasts for the current page session only.
+
+### Breakdown episodes
+
 [Start the night shift](https://cablebox.github.io/apronsim/#standby) or open **Drills → Love on Standby**. Pick a cable tray collapse, a blown drive fuse or a loose access panel. **Surprise me** picks one. **The worst shift ever** puts all three on the same approach.
 
 Meet Mina or Jules, complete Pre-check, then move the bridge. Watch Wheel cam on your first forward move. Jules has a cone to collect and a very unfortunate open mic. Coast to a full stop and choose **Reply** to flirt back or keep it professional, or keep driving to ignore him. On a fault, the simulator cuts the drive. Check Wheel cam for debris and choose **Call crew**. Divert the flight to end the shift early, or request a qualified crew. After the simulated handback, press **Resume** and continue docking. Complete service and withdrawal, then select **Clock out**. Your dialogue choices affect how the night ends.
