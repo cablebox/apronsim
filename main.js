@@ -192,7 +192,7 @@ $("#weather").onclick = () => {
   clearInputs();
   showConditions(dialog, (restart) => (restart ? reset() : applyConditions(s)));
 };
-function episode(t, reply = false) {
+function episode(t, reply = false, passengerMenu = false) {
   if (race) return;
   clearInputs();
   function startShift(kind) {
@@ -204,7 +204,7 @@ function episode(t, reply = false) {
     else dialog.close();
   }
   if (reply) t.page = "cone";
-  showEpisode(dialog, t, startShift, () => startShift(null));
+  showEpisode(dialog, t, startShift, () => startShift(null), passengerMenu);
 }
 $("#drills").onclick = () => {
   clearInputs();
@@ -356,7 +356,13 @@ function dock() {
   const story = storyStatus(s);
   if (story && !dialog.open) {
     if (story[3]) return;
-    if (!s.story.page) s.story.page = "invite";
+    if (!s.story.page)
+      s.story.page =
+        s.phase === "service"
+          ? "boarding"
+          : s.story.friendly
+            ? "friends"
+            : "invite";
     episode(s.story);
     return;
   }
@@ -903,7 +909,8 @@ try {
   await new Promise((resolve) => requestAnimationFrame(resolve));
   tick(performance.now());
   $("#loading").remove();
-  if (!race && location.hash === "#standby") episode(null);
+  if (!race && ["#standby", "#passengers"].includes(location.hash))
+    episode(null, false, location.hash === "#passengers");
 } catch (e) {
   console.error(e);
   $("#loadStage").textContent =

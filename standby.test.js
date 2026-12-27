@@ -97,3 +97,50 @@ for (const answer of [0, 1, null]) {
 console.log(
   "Jules radio, stopped replies, uninterrupted drive and subsequent fault passed",
 );
+
+import { stories } from "./passengers.js";
+for (const [key, episode] of Object.entries(stories)) {
+  for (const manual of [true, false]) {
+    for (const romance of [true, false]) {
+      for (const management of [0, 1, 2]) {
+        const t = newShift(key);
+        const pick = (i) => {
+          assert(sceneCard(t)?.choices[i], key + " " + t.page);
+          decide(t, i);
+        };
+        pick(0);
+        assert(sceneCard(t).line.includes(episode.bid));
+        pick(romance ? 0 : 1);
+        pick(0);
+        assert.equal(sceneCard(t).clause, episode.clause);
+        pick(management);
+        if (management === 1) pick(0);
+        if (management === 2) pick(1);
+        pick(manual ? 0 : 1);
+        if (manual) {
+          assert.equal(t.page, null);
+          t.page = "boarding";
+        }
+        assert.equal(
+          sceneCard(t).line,
+          romance ? episode.interruption : episode.sequel,
+        );
+        pick(1);
+        pick(0);
+        if (manual) {
+          assert(t.boarded);
+          assert.equal(t.page, null);
+          t.page = t.friendly ? "friends" : "invite";
+        }
+        if (romance) pick(0);
+        assert.equal(t.page, romance && management !== 2 ? "date" : "friends");
+        if (t.page === "date") assert.equal(sceneCard(t).line, episode.kiss);
+        pick(0);
+        assert.equal(t.page, "end");
+      }
+    }
+  }
+}
+console.log(
+  "Six passenger episodes passed across 72 crew, grievance and operator paths",
+);

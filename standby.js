@@ -1,3 +1,4 @@
+import { stories, passengerCard } from "./passengers.js";
 // Fictional practice story only. Motion is inhibited until the crew releases the stand.
 import { emergencyStop, metrics } from "./physics.js";
 import { stopped } from "./hazards.js";
@@ -41,6 +42,16 @@ export const incidents = {
   ],
 };
 export function newShift(kind, random = Math.random) {
+  if (Object.hasOwn(stories, kind)) {
+    return {
+      episode: kind,
+      queue: [],
+      page: "counter",
+      who: stories[kind].partner,
+      hearts: 0,
+      call: 0,
+    };
+  }
   const deck = Object.keys(incidents);
   if (kind === "random") kind = deck[Math.floor(random() * deck.length)];
   return {
@@ -58,6 +69,7 @@ export function shiftTick(s, dt) {
   if (!t || s.failed) return;
   // His cone is off the travel lane. The clock runs even if you coast to a stop.
   if (
+    !t.episode &&
     !t.runner &&
     !t.fault &&
     s.phase === "drive" &&
@@ -104,6 +116,8 @@ export function shiftTick(s, dt) {
 }
 export const names = ["Mina", "Jules", "Kip"];
 export function sceneCard(t) {
+  const card = passengerCard(t);
+  if (card) return card;
   const name = names[t.who],
     mina = t.who === 0;
   const dialog = (speaker, line, ...choices) => ({ speaker, line, choices });
@@ -276,7 +290,20 @@ export function sceneCard(t) {
 export function decide(t, i) {
   const c = sceneCard(t)?.choices[i];
   if (!c) return;
-  t.hearts = Math.min(3, t.hearts + c.hearts);
+  t.hearts = Math.max(0, Math.min(3, t.hearts + c.hearts));
+  if (t.episode) {
+    if (c.next === "spark") t.spark = true;
+    if (t.page === "counter") t.opening = c.next;
+    if (t.page === "boss" || t.page === "pushback") t.record = c.next;
+    if (c.next === "steward") t.grievance = true;
+    if (c.next === "boarding") t.handoff = true;
+    if (c.next === "withdraw" || c.next === "withdrawFriends") {
+      t.boarded = true;
+      t.friendly = c.next === "withdrawFriends";
+      t.page = null;
+      return;
+    }
+  }
   if (t.page === "cone") {
     t.runner.answered = c.next;
     if (c.next === "coffee") {

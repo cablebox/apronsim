@@ -1,3 +1,4 @@
+import { stories, guests } from "./passengers.js";
 import { incidents, decide, sceneCard, names } from "./standby.js";
 import "./standby.css";
 const endings = {
@@ -5,21 +6,36 @@ const endings = {
   solo: "Last shuttle",
   friends: "Two members",
 };
-export function showEpisode(dialog, t, start, exit) {
+export function showEpisode(dialog, t, start, exit, passengerMenu = false) {
   const menu = !t;
   const card = t && sceneCard(t);
   const ending = t && (t.ending || (endings[t.page] && t.page));
   const speaker = card?.speaker ?? t?.who;
-  const name = t?.page === "backup" ? "Pip" : names[speaker];
+  const guest = speaker >= 3 && speaker <= 5;
+  const message = speaker >= 6;
+  const name =
+    t?.page === "backup"
+      ? "Pip"
+      : guest
+        ? guests[speaker - 3]
+        : message
+          ? speaker === 6
+            ? "Blake · Station manager"
+            : "Sam · Shop steward"
+          : names[speaker];
   const scene = dialog.querySelector("article");
   scene.innerHTML =
     '<div class="novel"><div class="cast"></div><div class="speech"><small></small><h2></h2><p></p><div class="answers"></div></div></div>';
   const image = scene.querySelector(".cast"),
     title = scene.querySelector("h2"),
     buttons = scene.querySelector(".answers");
-  if (!menu) {
+  if (passengerMenu || guest) image.classList.add("guestArt");
+  if (message) {
+    image.classList.add("memo");
+    image.textContent = speaker === 6 ? "OPS" : "UNION";
+  } else if (!menu) {
     image.classList.add("portrait");
-    image.style.backgroundPosition = speaker * 50 + "% 30%";
+    image.style.backgroundPosition = (speaker % 3) * 50 + "% 30%";
   }
   scene.querySelector("small").textContent = menu
     ? "B12   /   NIGHT SHIFT   ♥"
@@ -31,35 +47,60 @@ export function showEpisode(dialog, t, start, exit) {
             ? "CUSTOMER SERVICE   "
             : "RAMP   ") +
       (speaker === 2 ? "" : "♥".repeat(t.hearts) + "♡".repeat(3 - t.hearts));
+  if (guest || message)
+    scene.querySelector("small").textContent = message
+      ? "STATION CHAT  /  B12"
+      : "PASSENGER  /  " + stories[t.episode].title;
   title.textContent = menu
-    ? "Love on Standby"
+    ? passengerMenu
+      ? "I need your supervisor"
+      : "Love on Standby"
     : ending
       ? endings[ending]
       : name;
   scene.querySelector("p").textContent = menu
-    ? "The only mechanic who understood B12 quit. Pick a breakdown, drive the bridge, and see who’s still around when you clock out."
+    ? passengerMenu
+      ? "Three passengers. Six shifts. One union contract. Pick a shift with Mina or Jules, then drive B12 or let the relief operator take it."
+      : "The only mechanic who understood B12 quit. Pick a breakdown, drive the bridge, and see who’s still around when you clock out."
     : card?.line ||
-      (t.diverted ? "Flight diverted" : "Bridge parked") +
+      (t.handoff
+        ? "Relief shift"
+        : t.diverted
+          ? "Flight diverted"
+          : "Bridge parked") +
         " · " +
-        t.call +
-        " maintenance call" +
-        (t.call === 1 ? "" : "s") +
+        (t.episode
+          ? stories[t.episode].title + (t.grievance ? " · Grievance filed" : "")
+          : t.call + " maintenance call" + (t.call === 1 ? "" : "s")) +
         " · " +
         names[t.who] +
         " " +
         t.hearts +
         "/3 ♥";
+  if (card?.clause) {
+    const clause = document.createElement("div");
+    clause.className = "contract";
+    clause.textContent = "Fictional CBA · " + card.clause;
+    buttons.before(clause);
+  }
   function add(label, fn) {
     const b = document.createElement("button");
     b.textContent = label;
     b.onclick = fn;
     buttons.append(b);
   }
-  if (menu) {
+  if (passengerMenu) {
+    for (const [key, e] of Object.entries(stories))
+      add(e.title + " · " + names[e.partner], () => start(key));
+    add("Back to breakdowns", () => showEpisode(dialog, null, start, exit));
+  } else if (menu) {
     for (const [key, [label]] of Object.entries(incidents))
       add(label, () => start(key));
     add("Surprise me", () => start("random"));
     add("The worst shift ever · All three", () => start("all"));
+    add("Passenger drama · 6 episodes", () =>
+      showEpisode(dialog, null, start, exit, true),
+    );
   } else if (card) {
     card.choices.forEach(({ label }, i) =>
       add(label, () => {
@@ -69,7 +110,9 @@ export function showEpisode(dialog, t, start, exit) {
       }),
     );
   } else {
-    add("Another shift", () => showEpisode(dialog, null, start, exit));
+    add("Another shift", () =>
+      showEpisode(dialog, null, start, exit, !!t.episode),
+    );
     add("Back to practice", exit);
   }
   if (!dialog.open) dialog.showModal();
@@ -88,6 +131,12 @@ export function storyStatus(s) {
       "Crew on stand · " + Math.ceil(t.repair) + " s",
       true,
     ];
+  if (t.episode && s.phase === "service" && !t.boarded && !s.stop)
+    return [
+      "Boarding",
+      "Gate call",
+      "Passenger at the podium · Answer gate call",
+    ];
   if (t.page) {
     if (t.page === "dispatch")
       return [
@@ -96,7 +145,7 @@ export function storyStatus(s) {
         incidents[t.fault][0] + " · Drive isolated",
         t.age < 1.3,
       ];
-    if (t.diverted || s.done)
+    if (t.diverted || t.handoff || s.done)
       return ["Off duty", "Clock out", "Shift covered · Meet " + names[t.who]];
     return ["Night shift", "Story", "Talk to the night crew"];
   }

@@ -73,9 +73,9 @@ dialog .storyStart {
   min-height: 43px;
   line-height: 1.25;
 }
-.answers button:hover,
-.answers button:focus-visible,
-dialog .storyStart:hover {
+dialog .answers button:hover,
+dialog .answers button:focus-visible,
+dialog button.storyStart:hover {
   background: #fcbbd7;
   color: #262039;
 }
@@ -156,5 +156,59 @@ footer.fuse .driveLights {
   #notice.runner::before {
     width: 26px;
     height: 26px;
+  }
+}
+.cast.guestArt {
+  background-image: url("./passengers.webp?inline");
+  background-position-y: 9% !important;
+}
+.cast.guestArt:not(.portrait) {
+  background-position-y: 3% !important;
+}
+.cast.memo {
+  background:
+    repeating-linear-gradient(135deg, #ffffff05 0 2px, transparent 2px 16px),
+    linear-gradient(150deg, #26334d, #141425);
+  display: grid;
+  place-content: center;
+  color: #f9cb79;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  font-size: 23px;
+}
+.cast.memo::before {
+  content: "✉";
+  font-size: 52px;
+  text-align: center;
+}
+.contract {
+  padding: 10px 13px;
+  margin-bottom: 13px;
+  color: #a7ecdd;
+  background: #0d192e;
+  border-left: 3px solid #87d9c5;
+  line-height: 1.45;
+}
+@media (min-width: 581px) {
+  .novel:has(.cast.memo) {
+    display: grid;
+    grid-template-columns: 25% 1fr;
+  }
+  .novel .cast.memo {
+    height: auto;
+  }
+  .novel .cast.memo + .speech .answers {
+    grid-template-columns: 1fr;
+  }
+  .cast:not(.portrait) + .speech .answers button:last-child:nth-child(even) {
+    grid-column: auto;
+  }
+}
+@media (max-height: 600px) {
+  .cast.memo::before {
+    display: none;
+  }
+  .cast.memo {
+    height: 60px;
   }
 }

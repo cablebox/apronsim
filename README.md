@@ -10,6 +10,14 @@ Meet Mina or Jules, complete Pre-check, then move the bridge. Watch Wheel cam on
 
 This fictional comedy uses compressed repair times and invented interlocks. It stays separate from training and weekly rankings. Choose a normal drill to leave the story. The cast artwork was generated for this game.
 
+### Passenger drama
+
+[Play Passenger drama](https://cablebox.github.io/apronsim/#passengers) or choose it in Love on Standby. Six shifts pair you with Mina at the gate or Jules on the ramp. How you handle a passenger sets up an invitation. Flirt back or keep things friendly and see what the passenger demands when they return.
+
+Drive the bridge yourself, choose **Gate call** during service, then undock and **Clock out** once parked. For a quick story, let the relief operator drive.
+
+The California station's airline employees work under a fictional collective bargaining agreement. Each management request comes with a contract clause. You can challenge the request directly or involve Sam, the shop steward. These disputes are satire and make no legal determinations. For context, see [California Wage Order 9](https://www.dir.ca.gov/IWC/WageOrders2022/IWCArticle09.pdf), especially §§ 1(E), 11 and 12.
+
 ## Playing with a controller
 
 Connect a USB or Bluetooth controller that the browser recognizes with the [standard gamepad mapping](https://www.w3.org/TR/gamepad/#remapping). Focus the simulator, press a button and release all controls. The first controller stays active until disconnected.
