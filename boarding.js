@@ -22,7 +22,7 @@ export const calls = [
   {
     name: "ICE · Manifest request",
     title: "Just print it",
-    line: "Two stocky ICE agents with matching gym bags approach the podium. One flashes a badge. “Entire passenger manifest. Now.” The other points to the bag tag printer. “That one looks fast.” Blake texts, “Whatever gets us out on time.”",
+    line: "Two ICE agents approach the podium. One brushes crumbs off his badge and flashes it. “Entire passenger manifest. Now.” The other points to the bag tag printer. “That one looks fast.” Blake texts, “Whatever gets us out on time.”",
     safe: "Refer them to the station lead for verification and airline legal review.",
     bad: "Send the list to the personal email on their business card.",
     outcome:
