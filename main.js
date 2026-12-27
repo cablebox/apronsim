@@ -1,4 +1,10 @@
-import { newShift, shiftTick, incidents } from "./standby.js";
+import {
+  newShift,
+  shiftTick,
+  incidents,
+  runnerLine,
+  canReply,
+} from "./standby.js";
 import { showEpisode, storyStatus } from "./standby-ui.js";
 import {
   loadChallenge,
@@ -186,7 +192,7 @@ $("#weather").onclick = () => {
   clearInputs();
   showConditions(dialog, (restart) => (restart ? reset() : applyConditions(s)));
 };
-function episode(t) {
+function episode(t, reply = false) {
   if (race) return;
   clearInputs();
   function startShift(kind) {
@@ -197,6 +203,7 @@ function episode(t) {
     if (kind) episode(s.story);
     else dialog.close();
   }
+  if (reply) t.page = "cone";
   showEpisode(dialog, t, startShift, () => startShift(null));
 }
 $("#drills").onclick = () => {
@@ -354,6 +361,10 @@ function dock() {
     return;
   }
   if (dialog.open || s.stop || s.failed) return;
+  if (canReply(s) && !commands(readInputs())) {
+    episode(s.story, true);
+    return;
+  }
   if (windHeld(s)) {
     acknowledgeWind(s, readInputs());
     return;
@@ -742,6 +753,16 @@ function update(input) {
     $("#mode").textContent = procedure.state;
   }
   $("footer").classList.toggle("fuse", s.story?.fault === "fuse");
+  const line = runnerLine(s);
+  const chatter = line && !$("#notice").textContent;
+  $("#notice").classList.toggle("runner", !!chatter);
+  if (chatter) {
+    $("#notice").textContent = "Jules  ·  " + line;
+    if (stopped(s) && !commands(input)) {
+      $("#dock").disabled = false;
+      $("#dock").lastChild.textContent = "Reply";
+    }
+  }
   if (s.story) {
     const status = storyStatus(s);
     if (status) {
@@ -840,7 +861,11 @@ function pollController(dt) {
     else dock();
   }
 }
-dialog.addEventListener("close", clearInputs);
+dialog.addEventListener("close", () => {
+  clearInputs();
+  if (["cone", "coffee", "boundary"].includes(s.story?.page))
+    s.story.page = null;
+});
 function tick(t) {
   let dt = Math.min(0.25, (t - last) / 1000);
   last = t;

@@ -6,7 +6,7 @@
 
 [Start the night shift](https://cablebox.github.io/apronsim/#standby) or open **Drills → Love on Standby**. Pick a cable tray collapse, a blown drive fuse or a loose access panel. **Surprise me** picks one. **The worst shift ever** puts all three on the same approach.
 
-Meet Mina or Jules, complete Pre-check, then move the bridge. On a fault, the simulator cuts the drive. Check Wheel cam for debris and choose **Call crew**. Divert the flight to end the shift early, or request a qualified crew. After the simulated handback, press **Resume** and continue docking. Complete service and withdrawal, then select **Clock out**. Your dialogue choices affect how the night ends.
+Meet Mina or Jules, complete Pre-check, then move the bridge. Watch Wheel cam on your first forward move. Jules has a cone to collect and a very unfortunate open mic. Coast to a full stop and choose **Reply** to flirt back or keep it professional, or keep driving to ignore him. On a fault, the simulator cuts the drive. Check Wheel cam for debris and choose **Call crew**. Divert the flight to end the shift early, or request a qualified crew. After the simulated handback, press **Resume** and continue docking. Complete service and withdrawal, then select **Clock out**. Your dialogue choices affect how the night ends.
 
 This fictional comedy uses compressed repair times and invented interlocks. It stays separate from training and weekly rankings. Choose a normal drill to leave the story. The cast artwork was generated for this game.
 

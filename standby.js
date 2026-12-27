@@ -1,5 +1,28 @@
 // Fictional practice story only. Motion is inhibited until the crew releases the stand.
-import { emergencyStop } from "./physics.js";
+import { emergencyStop, metrics } from "./physics.js";
+import { stopped } from "./hazards.js";
+import { windHeld } from "./wind.js";
+
+export function runnerLine(s) {
+  const r = s.story?.runner;
+  if (
+    !r ||
+    r.answered ||
+    r.time >= 9 ||
+    s.failed ||
+    s.stop ||
+    s.phase !== "drive" ||
+    windHeld(s) ||
+    metrics(s).edge < 1.5
+  )
+    return;
+  if (r.time < 2.7) return "Hey, B12. Are you seeing anyone?";
+  if (r.time < 5.7) return "On the wheel cam. I meant on the wheel cam.";
+  return "…Unless you’re free after work? Over. Sorry. Over.";
+}
+export function canReply(s) {
+  return !!runnerLine(s) && stopped(s);
+}
 export const incidents = {
   tray: [
     "Cable tray collapse",
@@ -33,6 +56,21 @@ export function newShift(kind, random = Math.random) {
 export function shiftTick(s, dt) {
   const t = s.story;
   if (!t || s.failed) return;
+  // His cone is off the travel lane. The clock runs even if you coast to a stop.
+  if (
+    !t.runner &&
+    !t.fault &&
+    s.phase === "drive" &&
+    !s.stop &&
+    s.v > 0 &&
+    metrics(s).edge > 3
+  ) {
+    t.runner = { x: s.x + 2.05, z: s.z - 2.15, time: 0 };
+  }
+  if (t.runner && t.runner.time < 9) {
+    t.runner.time = Math.min(9, t.runner.time + dt);
+    if (!t.fault && !t.runner.answered && metrics(s).edge > 1.5) return;
+  }
   if (t.fault) {
     t.age = Math.min(3, t.age + dt);
     if (t.repair > 0) {
@@ -93,6 +131,25 @@ export function sceneCard(t) {
         choice("Want company for the midnight coffee run?", "work", 1),
         choice("Draw them a little airplane. Label both ends.", "work"),
       );
+    case "cone":
+      return dialog(
+        1,
+        "Sorry. I was going to ask you out after my shift, but I practiced it into the radio and… was that on the whole time?",
+        choice("Loud and clear. Coffee after work?", "coffee"),
+        choice("Let’s keep it professional, Jules.", "boundary"),
+      );
+    case "coffee":
+      return dialog(
+        1,
+        "Absolutely. Two coffees. One for you, one for me. Just confirming the count. I’m going to stop transmitting now.",
+        choice("See you after shift. Over.", "work", 1),
+      );
+    case "boundary":
+      return dialog(
+        1,
+        "Copy that. Sorry about the open mic. I’ll stick to cones.",
+        choice("Thanks, Jules. Back to B12.", "work"),
+      );
     case "dispatch":
       return dialog(
         2,
@@ -134,6 +191,17 @@ export function sceneCard(t) {
         choice("Head straight for the employee shuttle.", "solo"),
       );
     case "invite":
+      if (!mina && t.runner?.answered === "boundary")
+        return say(
+          "All clear. I’m handing the radio to the next shift. See you tomorrow, B12.",
+          choice("Catch the shuttle home.", "solo"),
+        );
+      if (!mina && t.runner?.answered === "coffee")
+        return say(
+          "Jules is waiting by arrivals with two cups. Each has a little traffic cone drawn on the lid.",
+          choice("You counted right. Is this a date?", "ask"),
+          choice("Coffee as friends?", "friends"),
+        );
       return say(
         mina
           ? "We’ve got forty minutes before the last train. The noodle place by arrivals is still open."
@@ -209,6 +277,13 @@ export function decide(t, i) {
   const c = sceneCard(t)?.choices[i];
   if (!c) return;
   t.hearts = Math.min(3, t.hearts + c.hearts);
+  if (t.page === "cone") {
+    t.runner.answered = c.next;
+    if (c.next === "coffee") {
+      if (t.who !== 1) t.hearts = 0;
+      t.who = 1;
+    }
+  }
   if (c.next === "jules") t.who = 1;
   if (c.next === "divert") t.diverted = true;
   if (c.next === "repair") t.repair = 5;

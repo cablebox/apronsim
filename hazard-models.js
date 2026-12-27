@@ -416,3 +416,22 @@ function collectCone({ root, torso, head, legs, arms }, cone, t) {
     cone.position.y = Math.max(0, cone.position.y - 0.62);
   }
 }
+
+// Pause between pickup and departure to look up and wave with the free hand.
+export function updateConeRunner(model, runner) {
+  const t = runner.time;
+  model.visible = t < 8.5;
+  if (!model.visible) return;
+  model.position.set(runner.x, 0, runner.z);
+  const crew = (model.userData.crew ??= makeCrew(model, false));
+  collectCone(
+    crew,
+    model.children[0],
+    t < 2.9 ? t : 2.9 + Math.max(0, t - 5.8),
+  );
+  const wave =
+    T.MathUtils.smoothstep(t, 2.9, 3.35) - T.MathUtils.smoothstep(t, 5.35, 5.8);
+  crew.head.rotation.z += 0.63 * wave;
+  crew.arms[0].arm.rotation.z -= wave * 1.96;
+  crew.arms[0].elbow.rotation.z -= wave * (0.92 + 0.36 * Math.sin(10 * t));
+}

@@ -10,8 +10,12 @@ let updateAtmosphere,
   compactMode = false;
 import { entry } from "./entry.js";
 import { undercarriage } from "./undercarriage.js";
-import { hazardModel, updateRecovery } from "./hazard-models.js";
-let obstacle, updateEntry;
+import {
+  hazardModel,
+  updateRecovery,
+  updateConeRunner,
+} from "./hazard-models.js";
+let obstacle, updateEntry, runner;
 import * as T from "three/webgpu";
 import { Fn, texture as shadowTexture, vec2 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -380,7 +384,8 @@ function build(s) {
         if (o.isMesh && ![cube, ball, rod].includes(o.geometry))
           o.geometry.dispose();
         if (o === obstacle && o.isMesh) o.material.dispose();
-        if (o.parent === obstacle && o.isMesh) o.material.dispose();
+        if ((o.parent === obstacle || o.parent === runner) && o.isMesh)
+          o.material.dispose();
         if (o === canopy) {
           o.material.dispose();
           materials.delete(o.material);
@@ -398,6 +403,7 @@ function build(s) {
     : null;
   bridge = group();
   updateBreakdown = s.story ? breakdown(bridge, { group, box, cyl }) : null;
+  runner = null;
   obstacle = s.hazard ? hazardModel(s.hazard.kind) : null;
   if (obstacle) bridge.add(obstacle);
 
@@ -731,6 +737,7 @@ export function draw(s) {
     s.hazard?.delay,
     s.story?.fault,
     s.story?.age,
+    s.story?.runner?.time,
     s.training?.stage,
     s.training?.doorOpen,
     s.training?.shoe,
@@ -762,6 +769,13 @@ export function draw(s) {
     obstacle.visible = s.hazard.phase !== "clear";
     obstacle.position.set(s.hazard.x, 0, s.hazard.z);
     updateRecovery(obstacle, s.hazard);
+  }
+  if (s.story?.runner) {
+    if (!runner) {
+      runner = hazardModel("cone");
+      bridge.add(runner);
+    }
+    updateConeRunner(runner, s.story.runner);
   }
   updateBreakdown?.(s);
   positionAircraft(plane, s);

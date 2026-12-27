@@ -51,6 +51,24 @@ try {
     );
     console.log("ready", n);
     await page.keyboard.down("w");
+    if (n === 0) {
+      await page.waitForSelector("#notice.runner");
+      assert(await page.isDisabled("#dock"));
+      await page.waitForFunction(() =>
+        document.querySelector("#notice").innerText.includes("wheel cam"),
+      );
+      await page.keyboard.up("w");
+      await page.waitForFunction(
+        () => document.querySelector("#dock").innerText === "Reply",
+      );
+      await shot("jules");
+      await page.click("#dock");
+      await choice(0);
+      await choice(0);
+      await page.waitForFunction(() => !document.querySelector("dialog").open);
+      await page.waitForTimeout(400);
+      await page.keyboard.down("w");
+    }
     await page
       .waitForFunction(
         () => document.querySelector("#state").innerText === "Lockout",

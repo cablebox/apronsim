@@ -1,3 +1,6 @@
+:root {
+  --crew-art: url("./standby.webp?inline");
+}
 dialog:has(.novel) {
   width: min(720px, 96vw);
   padding: 0;
@@ -20,7 +23,7 @@ dialog:has(.novel) #close {
   min-height: 386px;
 }
 .cast {
-  background: url("./standby.webp?inline") center 32% / cover no-repeat;
+  background: var(--crew-art) center 32% / cover no-repeat;
 }
 .cast:not(.portrait) {
   background-size: 100% auto;
@@ -122,5 +125,36 @@ footer.fuse .driveLights {
   }
   .cast:not(.portrait) + .speech button:last-child {
     grid-column: 1/-1;
+  }
+}
+#notice.runner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-color: #ef97bc;
+  background: #251934f2;
+  color: #ffdeef;
+  padding: 6px 12px 6px 7px;
+  max-width: min(92%, 470px);
+  text-align: left;
+  pointer-events: none;
+}
+#notice.runner::before {
+  content: "";
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--crew-art) center 18%/300% auto;
+}
+@media (max-height: 520px) {
+  #notice.runner {
+    font-size: 11px;
+    max-width: 55%;
+    padding: 4px 6px;
+  }
+  #notice.runner::before {
+    width: 26px;
+    height: 26px;
   }
 }
