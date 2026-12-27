@@ -4,7 +4,7 @@
 
 ## Love on Standby
 
-[Play the ramp dating sim](https://cablebox.github.io/apronsim/#ramp) or open **Drills → Love on Standby → Ramp dating sim**. This seven-shift visual novel runs independently of bridge practice and the standalone passenger episodes. Bid a line at LAX and spend each shift with Mina from customer service, Jules from the ramp or Alex, your ex on the pushback crew. Relationships and memories follow you between shifts, even when you switch crews.
+[Play the ramp dating sim](https://cablebox.github.io/apronsim/#ramp) or select **Ramp dating sim** under the gate number before pre-check. During a shift, use **Drills → Love on Standby → Ramp dating sim**. This seven-shift visual novel runs independently of bridge practice and the standalone passenger episodes. Bid a line at LAX and spend each shift with Mina from customer service, Jules from the ramp or Alex, your ex on the pushback crew. Relationships and memories follow you between shifts, even when you switch crews.
 
 Build at least two hearts with someone to unlock an invitation after a positive or neutral conversation. You can keep things friendly, date one person at a time, break up or reconnect. Your final station decision leads to a one-month epilogue. The airline, bid rules and union contract are fictional.
 

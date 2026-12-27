@@ -207,6 +207,11 @@ function episode(t, reply = false, passengerMenu = false) {
   if (reply) t.page = "cone";
   showEpisode(dialog, t, startShift, () => startShift(null), passengerMenu);
 }
+$("#rampStart").onclick = () => {
+  if (race) return;
+  clearInputs();
+  ramp(dialog);
+};
 $("#drills").onclick = () => {
   clearInputs();
   if (race) {
@@ -788,6 +793,10 @@ function update(input) {
     } else if (s.story.released && s.stop)
       $("#notice").textContent = "Crew cleared B12 · Resume when ready";
   }
+  $("#rampStart").hidden = !!(
+    race || s.story || course !== "quick" || s.phase !== "clearance" ||
+    $("#notice").textContent
+  );
   if (sound) sound.update(s, input);
 }
 function syncSound() {

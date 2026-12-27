@@ -110,3 +110,78 @@
     background-position-y: 26% !important;
   }
 }
+
+#rampStart:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -1px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 11px 6px 7px;
+  background: linear-gradient(115deg, #522448, #23182f);
+  border: 1px solid #ffafcb;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px #12102055;
+  white-space: nowrap;
+  color: white;
+  font:
+    700 14px/1.4 Inter,
+    sans-serif;
+  text-align: left;
+}
+#rampStart[hidden] {
+  display: none;
+}
+#rampStart::before {
+  content: "";
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--crew-art) 0% 20% / 300% auto;
+  border: 1px solid #fdabc9;
+}
+#rampStart small {
+  display: block;
+  color: #ffbcd6;
+  font-size: 11px;
+}
+#rampStart::after {
+  content: "›";
+  font-size: 20px;
+  color: #ffbcd6;
+}
+#rampStart:hover,
+#rampStart:focus-visible {
+  outline: 2px solid #fff;
+}
+@media (max-width: 600px), (max-height: 530px) {
+  #rampStart:not([hidden]) {
+    font-size: 12px;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  #rampStart::before {
+    width: 32px;
+    height: 32px;
+  }
+  #rampStart small {
+    font-size: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 365px) {
+  #rampStart:not([hidden]) {
+    left: calc(100% + 8px);
+    top: 0;
+    padding: 4px 8px;
+    height: 36px;
+  }
+  #rampStart small,
+  #rampStart::before {
+    display: none;
+  }
+  #rampStart::after {
+    content: "♥";
+    font-size: 14px;
+  }
+}

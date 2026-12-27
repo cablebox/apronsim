@@ -27,7 +27,19 @@ try {
     r.fulfill({ path: resolve("dist/index.html") }),
   );
   const go = async () => {
-    await page.goto(url + "?compat=1#ramp");
+    await page.goto(url);
+    const entry = page.getByRole("button", { name: /Ramp dating sim/i });
+    await entry.waitFor();
+    for (const [width, height] of [
+      [1280, 800],
+      [844, 390],
+      [390, 790],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await entry.click({ trial: true });
+      await page.screenshot({ path: "scratch/ramp-entry-" + width + ".jpg" });
+    }
+    await entry.tap();
     await page.waitForSelector(".ramp");
   };
   await page.setViewportSize({ width: 390, height: 790 });
@@ -40,6 +52,7 @@ try {
   await pick(1);
   await pick(0);
   await page.reload();
+  await page.locator("#rampStart").click();
   await page.waitForSelector(".ramp");
   assert.match(await page.innerText(".crew"), /Alex 2♥ · dating/);
   await page.setViewportSize({ width: 850, height: 650 });
