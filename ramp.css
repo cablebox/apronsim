@@ -185,3 +185,41 @@
     font-size: 14px;
   }
 }
+.ramp .cast.boarding.portrait {
+  background: url("./boarding.webp?inline") no-repeat 0% 28% / 300% auto;
+  background-color: #211935;
+  background-position-y: 28% !important;
+}
+.ramp .cast.portrait.guestArt {
+  background-image: url("./passengers.webp?inline");
+  background-size: 300% auto;
+}
+.ramp .speech p {
+  white-space: pre-line;
+}
+.ramp .cast.portrait.manifest {
+  background: url("./manifest.webp?inline") center top / contain no-repeat
+    #211935;
+}
+.ramp .cast.portrait.boarding,
+.ramp .cast.portrait.manifest {
+  align-self: center;
+  aspect-ratio: 1/2;
+  width: 100%;
+  height: auto;
+}
+.ramp .cast.portrait.manifest {
+  aspect-ratio: 2/3;
+}
+.ramp .cast.portrait.boarding:after,
+.ramp .cast.portrait.manifest:after {
+  display: none;
+}
+@media (max-width: 580px) {
+  .ramp .cast.portrait.boarding,
+  .ramp .cast.portrait.manifest {
+    width: auto;
+    height: clamp(190px, 32dvh, 300px);
+    margin: auto;
+  }
+}

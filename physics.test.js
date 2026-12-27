@@ -28,6 +28,7 @@ for (let a in aircraft)
         () => {
           let s = start(+a, +m, preset),
             [, lag, speed, lift, steer, spin] = models[m];
+          if (+m === 0) s.campaign = +a;
           advance(s);
           run(s, {}, 1.3);
           function pulse(key, seconds) {
@@ -78,6 +79,11 @@ for (let a in aircraft)
               s.sill + s.heave <= fleet[a].sills.at(-1) + 1e-8,
           );
           assert.ok(Math.abs(metrics(s).level) < 0.055);
+          if (s.campaign != null) {
+            advance(s);
+            assert.equal(s.phase, "service");
+            s.gateClear = true;
+          }
           advance(s);
           run(s, {}, 3.2);
           assert.equal(s.phase, "withdraw");

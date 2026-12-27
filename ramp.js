@@ -215,7 +215,7 @@ export function scene(s) {
         n,
         a.line,
         a.choices.map((o) =>
-          act(o.label, "reply", (t) => {
+          act(o.label, "bridge", (t) => {
             const person = t.people[n];
             person.bond = Math.max(0, Math.min(10, person.bond + o.bond));
             person.memory[d] = o.memory;
@@ -230,6 +230,13 @@ export function scene(s) {
         ),
       );
     }
+    case "bridge":
+      return card(
+        n,
+        s.message +
+          "\n\nYou’re on B12. Dock with a 2–3 inch gap, confirm the seal, answer Gate call, then undock and park to clock out. Reloading restarts the drive but keeps your choices.",
+        [{ label: "Take the bridge controls", drive: true }],
+      );
     case "reply": {
       const options = [];
       if (!p && c.bond >= 2 && s.log.at(-1).delta >= 0)

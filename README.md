@@ -4,7 +4,13 @@
 
 ## Love on Standby
 
-[Play the ramp dating sim](https://cablebox.github.io/apronsim/#ramp) or select **Ramp dating sim** under the gate number before pre-check. During a shift, use **Drills → Love on Standby → Ramp dating sim**. This seven-shift visual novel runs independently of bridge practice and the standalone passenger episodes. Bid a line at LAX and spend each shift with Mina from customer service, Jules from the ramp or Alex, your ex on the pushback crew. Relationships and memories follow you between shifts, even when you switch crews.
+[Play the ramp dating sim](https://cablebox.github.io/apronsim/#ramp) or select **Ramp dating sim** under the gate number. Bid a line at LAX and spend each of seven shifts with Mina from customer service, Jules from the ramp or Alex, your ex on the pushback crew. Relationships and memories follow you between shifts, even when you switch crews.
+
+1. Choose a crewmate and respond, then **Take the bridge controls**. Use your selected aircraft and bridge. Complete pre-check, dock with a 2–3 inch gap, engage auto-level, deploy the canopy and confirm the seal.
+2. Answer **Gate call** during service. You’re now the customer service rep at the podium. Your decision affects your crewmate's trust. The bridge stays secured until you acknowledge the outcome.
+3. Select **Undock**, confirm the withdrawal checks, reverse to 6.6–9.8 ft and stop. Select **Stand clear**, then **Clock out** to continue the conversation. Reset retries the drive. Reloading restores the conversation and gate decisions but restarts any unfinished drive.
+
+The intoxication scenes follow [14 CFR § 121.575(c)](https://www.law.cornell.edu/cfr/text/14/121.575). The airline must prevent boarding when a person appears intoxicated. The station's escalation procedures, including the response to the ICE manifest request, are fictional. The standalone Passenger drama episodes still offer a relief operator.
 
 Build at least two hearts with someone to unlock an invitation after a positive or neutral conversation. You can keep things friendly, date one person at a time, break up or reconnect. Your final station decision leads to a one-month epilogue. The airline, bid rules and union contract are fictional.
 

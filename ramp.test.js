@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { clockOutShift, resolveCall } from "./boarding.js";
+import { start, advance } from "./physics.js";
 import { fresh, restore, choose, scene, names } from "./ramp.js";
 function step(s, i = 0) {
+  if (s.page === "bridge") s = cycle(s);
   const t = choose(s, i);
   assert.deepEqual(restore(JSON.stringify(t)), JSON.parse(JSON.stringify(t)));
   assert.equal(
@@ -40,7 +43,7 @@ for (const [i, n] of names.entries()) {
 }
 let s = until(step(step(step(fresh()))), "roster");
 assert.match(scene(step(s)).line, /door scene/);
-s = step(step(s, 1));
+s = cycle(step(step(s, 1)));
 assert.equal(s.partner, "Mina");
 s = until(step(s, 1), "roster");
 assert.equal(s.people.Mina.status, "ex");
@@ -52,3 +55,28 @@ assert.deepEqual(restore("bad"), fresh());
 console.log(
   "Ramp season, transfers, dates, breakup, callbacks and save round trips passed",
 );
+function cycle(s) {
+  const run = start();
+  run.campaign = s.day;
+  run.phase = "service";
+  run.done = true;
+  advance(run);
+  assert.equal(run.phase, "service");
+  const bad = resolveCall(s, 1 - (s.day % 2));
+  assert.equal(bad.log.at(-1).gate, "Lead intervened");
+  const handled = resolveCall(s, s.day % 2);
+  assert.equal(handled.log.at(-1).gate, "Crew backed");
+  assert.equal(resolveCall(handled, 1), handled);
+  assert.equal(clockOutShift(handled, run), handled);
+  run.gateClear = true;
+  advance(run);
+  assert.equal(run.phase, "retract");
+  assert.equal(clockOutShift(handled, run), handled);
+  run.phase = "parked";
+  run.done = true;
+  assert.equal(clockOutShift(s, run), s);
+  assert.equal(clockOutShift(bad, run).page, "reply");
+  const t = clockOutShift(handled, run);
+  assert.ok(t.log.at(-1).parked);
+  return t;
+}

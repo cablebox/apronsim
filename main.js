@@ -1,4 +1,4 @@
-import { ramp } from "./ramp-ui.js";
+import { ramp, connectBridge, gateAction, handleGate } from "./ramp-ui.js";
 import {
   newShift,
   shiftTick,
@@ -107,7 +107,8 @@ let s = start(),
   gain,
   sound,
   backend = "Initializing";
-let shiftKind = null,
+let campaignDay,
+  shiftKind = null,
   savedWeather;
 function changeShift(kind) {
   if (kind && !shiftKind) {
@@ -127,7 +128,8 @@ function setupRun() {
   if (course !== "quick") startTraining(s, course === "fault");
   setWind(s, conditions.wind);
   applyConditions(s);
-  if (shiftKind) s.story = newShift(shiftKind);
+  if (shiftKind === "campaign") s.campaign = campaignDay;
+  else if (shiftKind) s.story = newShift(shiftKind);
 }
 const race = loadChallenge();
 if (race) {
@@ -138,6 +140,23 @@ if (race) {
   applyConditions(s);
 } else setupRun();
 const dialog = $("dialog");
+connectBridge((day) => {
+  if (race) return;
+  if (day === null) {
+    if (shiftKind === "campaign") {
+      changeShift(null);
+      delete s.campaign;
+      if (s.phase !== "parked") reset();
+    }
+    return;
+  }
+  if (shiftKind === "campaign" && s.campaign === day && !s.failed) return;
+  course = "quick";
+  selectedDrill = "clear";
+  campaignDay = day;
+  changeShift("campaign");
+  reset();
+});
 function icon(i) {
   return '<i data-lucide="' + i + '"></i>';
 }
@@ -359,6 +378,11 @@ stopButton.onclick = (e) => {
   stop();
 };
 function dock() {
+  if (!dialog.open && gateAction(s)) {
+    clearInputs();
+    handleGate(dialog, s);
+    return;
+  }
   const story = storyStatus(s);
   if (story && !dialog.open) {
     if (story[3]) return;
@@ -793,9 +817,24 @@ function update(input) {
     } else if (s.story.released && s.stop)
       $("#notice").textContent = "Crew cleared B12 · Resume when ready";
   }
+  const gate = gateAction(s);
+  if (gate) {
+    $("#dock").disabled = false;
+    $("#dock").lastChild.textContent = gate;
+    $("#notice").textContent =
+      gate === "Gate call"
+        ? "Boarding paused · Answer the gate call"
+        : "Bridge parked · Clock out with your crew";
+  }
+  if (s.campaign != null && !s.failed && !s.stop && s.phase === "clearance")
+    $("#state").textContent = "Shift " + (s.campaign + 1);
   $("#rampStart").hidden = !!(
-    race || s.story || course !== "quick" || s.phase !== "clearance" ||
-    $("#notice").textContent
+    race ||
+    s.story ||
+    s.campaign != null ||
+    course !== "quick" ||
+    !["clearance", "parked"].includes(s.phase) ||
+    (s.phase !== "parked" && $("#notice").textContent)
   );
   if (sound) sound.update(s, input);
 }

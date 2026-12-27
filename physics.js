@@ -153,6 +153,7 @@ export function advance(s) {
       s.done = true;
       break;
     case "service":
+      if (s.campaign != null && !s.gateClear) return;
       s.phase = "retract";
       s.done = false;
       break;
